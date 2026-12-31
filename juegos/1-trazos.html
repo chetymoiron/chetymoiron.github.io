@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis Primeros Trazos · Chety Moirón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Cairo:wght@700;900&family=Fredoka:wght@600;700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#0284c7; --verde:#10b981; --rojo:#ef4444; --amarillo:#f59e0b;
+  --morado:#8b5cf6; --fondo:#f0f9ff; --blanco:#ffffff; --texto:#0f172a;
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{
+  font-family:'Nunito',system-ui,sans-serif;
+  background:var(--fondo);color:var(--texto);
+  min-height:100vh;padding:12px;overflow-x:hidden;
+}
+.app{
+  width:100%;max-width:1060px;margin:auto;background:var(--blanco);
+  border-radius:26px;box-shadow:0 12px 35px rgba(2,132,199,.12);
+  padding:20px;border:4px solid #bae6fd;
+}
+.top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:12px;flex-wrap:wrap;
+}
+.home{
+  text-decoration:none;background:#e0f2fe;color:#0369a1;
+  font-weight:900;padding:10px 16px;border-radius:14px;
+  font-size:1.05rem;transition:background .2s;
+}
+.home:hover{background:#bae6fd}
+.title{text-align:center;flex:1}
+h1{font-size:2.1rem;color:#0369a1;font-weight:900}
+.subtitle{color:#64748b;font-size:1rem;font-weight:700}
+
+.controls-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:14px;flex-wrap:wrap;
+}
+.progress-wrap{
+  flex:1;display:flex;align-items:center;gap:10px;min-width:240px;
+}
+.progress{
+  flex:1;height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden;
+}
+.progress > div{
+  height:100%;width:5%;background:linear-gradient(90deg,#38bdf8,#0284c7);
+  transition:width .35s ease;
+}
+.badge{
+  font-weight:900;font-size:1rem;color:#0284c7;background:#e0f2fe;
+  padding:5px 14px;border-radius:999px;white-space:nowrap;
+}
+.font-switch{
+  display:flex;gap:6px;background:#f1f5f9;padding:4px;border-radius:12px;
+  border:2px solid #cbd5e1;
+}
+.font-btn{
+  border:0;background:transparent;padding:7px 14px;border-radius:8px;
+  font-weight:900;font-size:.95rem;cursor:pointer;color:#475569;
+}
+.font-btn.active{background:#0284c7;color:#fff}
+
+.word-banner{
+  background:#fffbeb;border:3px solid #fde047;border-radius:20px;
+  padding:12px 20px;margin-bottom:14px;display:flex;
+  align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.word-info{display:flex;align-items:center;gap:14px}
+.word-emoji{font-size:3.5rem;line-height:1}
+.word-texts h2{font-size:1.75rem;color:#0f172a;font-weight:900}
+.word-texts .ar-word{
+  font-family:'Cairo',sans-serif;direction:rtl;
+  font-size:1.35rem;color:#7c3aed;font-weight:900;
+}
+.audio-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-voice{
+  border:0;border-radius:12px;padding:10px 16px;font-size:1rem;
+  font-weight:900;cursor:pointer;color:#fff;display:inline-flex;
+  align-items:center;gap:6px;box-shadow:0 3px 0 rgba(0,0,0,.18);
+}
+.btn-voice:active{transform:translateY(2px);box-shadow:none}
+.btn-es{background:#f59e0b}
+.btn-ar{background:#8b5cf6;font-family:'Cairo',sans-serif;direction:rtl}
+
+/* Contenedor de Pizarra Extra Grande */
+.canvas-container{
+  position:relative;width:100%;height:420px;background:#ffffff;
+  border:4px solid #38bdf8;border-radius:24px;overflow:hidden;
+  box-shadow:inset 0 4px 14px rgba(0,0,0,.04);
+  margin-bottom:16px;
+  touch-action:none; /* Bloquea el scroll al dibujar en móviles */
+}
+canvas{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  display:block;
+}
+#guideCanvas{z-index:1;pointer-events:none}
+#drawCanvas{z-index:2;cursor:crosshair;touch-action:none}
+
+.toolbar{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;flex-wrap:wrap;
+}
+.colors{display:flex;gap:12px;align-items:center}
+.color-dot{
+  width:44px;height:44px;border-radius:50%;cursor:pointer;
+  border:4px solid #e2e8f0;transition:transform .15s;
+}
+.color-dot.active{transform:scale(1.18);border-color:#0f172a}
+
+.action-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn-tool{
+  border:0;border-radius:14px;padding:13px 24px;font-size:1.15rem;
+  font-weight:900;cursor:pointer;display:inline-flex;align-items:center;
+  gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .1s;
+}
+.btn-tool:active{transform:translateY(3px);box-shadow:none}
+.btn-clear{background:#e2e8f0;color:#1e293b}
+.btn-check{background:#10b981;color:#fff}
+.btn-next{background:#0284c7;color:#fff}
+.hidden{display:none!important}
+
+.feedback{
+  margin-top:14px;padding:15px 20px;border-radius:16px;
+  text-align:center;font-size:1.3rem;font-weight:900;display:none;
+}
+.feedback.show{display:block}
+.feedback.ok{background:#dcfce7;color:#14532d;border:2px solid #86efac}
+.feedback.retry{background:#fef3c7;color:#92400e;border:2px solid #fde68a}
+
+.final-screen{text-align:center;padding:40px 15px}
+.final-trophy{font-size:6rem;margin-bottom:10px}
+.final-screen h2{font-size:2.4rem;color:#0284c7;margin-bottom:10px}
+.final-screen p{font-size:1.3rem;color:#64748b;margin-bottom:24px}
+
+@media(max-width:680px){
+  h1{font-size:1.6rem}
+  .canvas-container{height:320px}
+  .word-banner{flex-direction:column;align-items:flex-start}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .colors{justify-content:center}
+  .action-btns{justify-content:center}
+}
+
+/* === Mejoras responsive ChetyMoiron (ordenador, tableta y móvil en vertical) === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+@media (max-width: 680px) {
+  body { padding: 8px !important; }
+  .app { padding: 14px 12px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.25rem, 5.5vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .hud { flex-wrap: wrap; gap: 6px; padding: 10px 12px !important; font-size: 1rem !important; }
+  .feature-grid { grid-template-columns: 1fr !important; }
+  .options-grid { grid-template-columns: 1fr !important; }
+  .final-score { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .progress-wrap { min-width: 0 !important; }
+}
+@media (max-width: 680px) {
+  .font-switch { width: 100%; justify-content: center; }
+  .canvas-container { height: 280px !important; }
+  .btn-tool { padding: 11px 16px !important; font-size: 1rem !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="home" href="../index.html" onclick="stopAllAudio()">← Inicio</a>
+    <div class="title">
+      <h1>✍️ Mis Primeros Trazos</h1>
+      <div class="subtitle">Letras gigantes y claras para repasar con ratón o pantalla táctil</div>
+    </div>
+    <div class="font-switch">
+      <button class="font-btn active" id="btnRound" onclick="setFontMode('round')">Letra Redonda</button>
+      <button class="font-btn" id="btnPrint" onclick="setFontMode('print')">Letra Imprenta</button>
+    </div>
+  </div>
+
+  <main id="gameArea">
+    <div class="controls-top">
+      <div class="progress-wrap">
+        <div class="progress"><div id="progressBar"></div></div>
+        <span class="badge" id="counterBadge">Trazo 1 de 20</span>
+      </div>
+    </div>
+
+    <div class="word-banner">
+      <div class="word-info">
+        <div class="word-emoji" id="itemEmoji">🐝</div>
+        <div class="word-texts">
+          <h2 id="itemTitle">La letra a · abeja</h2>
+          <div class="ar-word" id="itemAr">حرف a · نحلة</div>
+        </div>
+      </div>
+      <div class="audio-btns">
+        <button class="btn-voice btn-es" onclick="speakCurrent('es')">🔊 Escuchar en español</button>
+        <button class="btn-voice btn-ar" onclick="speakCurrent('ar')">🇸🇦 استمع بالعربية</button>
+      </div>
+    </div>
+
+    <!-- Pizarra Gigante -->
+    <div class="canvas-container" id="boardBox">
+      <canvas id="guideCanvas"></canvas>
+      <canvas id="drawCanvas"></canvas>
+    </div>
+
+    <!-- Herramientas -->
+    <div class="toolbar">
+      <div class="colors">
+        <span style="font-weight:900;color:#475569;margin-right:4px">Color:</span>
+        <div class="color-dot active" style="background:#0284c7" onclick="setColor('#0284c7', this)"></div>
+        <div class="color-dot" style="background:#ef4444" onclick="setColor('#ef4444', this)"></div>
+        <div class="color-dot" style="background:#10b981" onclick="setColor('#10b981', this)"></div>
+        <div class="color-dot" style="background:#8b5cf6" onclick="setColor('#8b5cf6', this)"></div>
+      </div>
+
+      <div class="action-btns">
+        <button class="btn-tool btn-clear" onclick="clearUserDrawing()">🧽 Borrar</button>
+        <button class="btn-tool btn-check" id="btnCheck" onclick="verifyTrace()">✅ Comprobar trazo</button>
+        <button class="btn-tool btn-next hidden" id="btnNext" onclick="nextItem()">Siguiente ➡️</button>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedbackBox"></div>
+  </main>
+
+  <section class="final-screen hidden" id="finalScreen">
+    <div class="final-trophy">🏆✍️🌟</div>
+    <h2>¡Has completado todos los trazos!</h2>
+    <p>¡Tienes una letra preciosa! Has repasado las vocales, las letras P, M, L, S y tus primeras palabras.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a class="home" href="../index.html" style="font-size:1.2rem;padding:14px 24px" onclick="stopAllAudio()">Volver al menú principal</a>
+      <button class="btn-tool btn-check" onclick="restartGame()">Volver a jugar 🔄</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const levels = [
+  { trace: "a", title: "Vocal a · abeja", emoji: "🐝", sayEs: "Repasa la letra a, de abeja", sayAr: "اكتب حرف a، نحلة" },
+  { trace: "e", title: "Vocal e · elefante", emoji: "🐘", sayEs: "Repasa la letra e, de elefante", sayAr: "اكتب حرف e، فيل" },
+  { trace: "i", title: "Vocal i · isla", emoji: "🏝️", sayEs: "Repasa la letra i, de isla", sayAr: "اكتب حرف i، جزيرة" },
+  { trace: "o", title: "Vocal o · oso", emoji: "🐻", sayEs: "Repasa la letra o, de oso", sayAr: "اكتب حرف o، دب" },
+  { trace: "u", title: "Vocal u · uvas", emoji: "🍇", sayEs: "Repasa la letra u, de uvas", sayAr: "اكتب حرف u، عنب" },
+
+  { trace: "p", title: "Letra p · papá", emoji: "👨", sayEs: "Repasa la letra p, de papá", sayAr: "اكتب حرف p، أب" },
+  { trace: "m", title: "Letra m · mamá", emoji: "👩", sayEs: "Repasa la letra m, de mamá", sayAr: "اكتب حرف m، أم" },
+  { trace: "l", title: "Letra l · león", emoji: "🦁", sayEs: "Repasa la letra l, de león", sayAr: "اكتب حرف l، أسد" },
+  { trace: "s", title: "Letra s · sol", emoji: "☀️", sayEs: "Repasa la letra s, de sol", sayAr: "اكتب حرف s، شمس" },
+
+  { trace: "pa", title: "Sílaba pa · pato", emoji: "🦆", sayEs: "Escribe la sílaba pa", sayAr: "اكتب المقطع pa" },
+  { trace: "pe", title: "Sílaba pe · pelota", emoji: "⚽", sayEs: "Escribe la sílaba pe", sayAr: "اكتب المقطع pe" },
+  { trace: "ma", title: "Sílaba ma · mano", emoji: "✋", sayEs: "Escribe la sílaba ma", sayAr: "اكتب المقطع ma" },
+  { trace: "mi", title: "Sílaba mi · miel", emoji: "🍯", sayEs: "Escribe la sílaba mi", sayAr: "اكتب المقطع mi" },
+
+  { trace: "papá", title: "Palabra · papá", emoji: "👨👦", sayEs: "Escribe la palabra papá", sayAr: "اكتب كلمة بابا" },
+  { trace: "mamá", title: "Palabra · mamá", emoji: "👩👧", sayEs: "Escribe la palabra mamá", sayAr: "اكتب كلمة ماما" },
+  { trace: "pipa", title: "Palabra · pipa", emoji: "🌻", sayEs: "Escribe la palabra pipa", sayAr: "اكتب كلمة بذرة" },
+  { trace: "puma", title: "Palabra · puma", emoji: "🐆", sayEs: "Escribe la palabra puma", sayAr: "اكتب كلمة بوما" },
+  { trace: "palo", title: "Palabra · palo", emoji: "🪵", sayEs: "Escribe la palabra palo", sayAr: "اكتب كلمة عصا" },
+  { trace: "sopa", title: "Palabra · sopa", emoji: "🍲", sayEs: "Escribe la palabra sopa", sayAr: "اكتب كلمة حساء" },
+  { trace: "sol", title: "Palabra · sol", emoji: "☀️", sayEs: "Escribe la palabra sol", sayAr: "اكتب كلمة شمس" }
+];
+
+let currentIdx = 0;
+let fontMode = 'round'; 
+let strokeColor = '#0284c7';
+let isDrawing = false;
+let lastX = 0, lastY = 0;
+
+// Resolución interna fija y segura (1200x480) - Evita el borrado en móviles
+const CANVAS_W = 1200;
+const CANVAS_H = 480;
+
+const guideCanvas = document.getElementById('guideCanvas');
+const drawCanvas = document.getElementById('drawCanvas');
+const gCtx = guideCanvas.getContext('2d');
+const dCtx = drawCanvas.getContext('2d');
+
+function initCanvases() {
+  guideCanvas.width = CANVAS_W;
+  guideCanvas.height = CANVAS_H;
+  drawCanvas.width = CANVAS_W;
+  drawCanvas.height = CANVAS_H;
+}
+
+// --- MOTOR DE VOZ ---
+let currentAudio = null;
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+let voicesList = [];
+
+function updateVoices() {
+  if (synth) voicesList = synth.getVoices();
+}
+if (synth) {
+  updateVoices();
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = updateVoices;
+}
+
+function stopAllAudio() {
+  if (synth) synth.cancel();
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+}
+window.addEventListener('beforeunload', stopAllAudio);
+
+function sayLang(text, lang = 'es-ES', rate = 0.78) {
+  stopAllAudio();
+  if (!voicesList.length) updateVoices();
+  const prefix = lang.toLowerCase().slice(0, 2);
+  const matched = voicesList.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+
+  if (matched && synth) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = matched;
+    u.lang = matched.lang;
+    u.rate = rate;
+    synth.speak(u);
+    return;
+  }
+
+  const clean = encodeURIComponent(text.trim());
+  const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${clean}&tl=${prefix}&client=tw-ob`;
+  currentAudio = new Audio(url);
+  currentAudio.play().catch(() => {
+    if (synth) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      synth.speak(u);
+    }
+  });
+}
+
+function speakCurrent(lang) {
+  const item = levels[currentIdx];
+  if (lang === 'es') sayLang(item.sayEs, 'es-ES', 0.78);
+  else sayLang(item.sayAr, 'ar-SA', 0.80);
+}
+
+// --- TIPOGRAFÍA Y RENDERIZADO DE GUÍA ---
+function getFontConfig(text) {
+  const fontName = fontMode === 'round' 
+    ? "'Fredoka', 'Nunito', sans-serif" 
+    : "'Andika', 'Nunito', sans-serif";
+
+  let fontSize = CANVAS_H * 0.76;
+  if (text.length >= 4) fontSize = CANVAS_W * 0.22;
+  else if (text.length >= 2) fontSize = CANVAS_W * 0.32;
+
+  return { fontName, fontSize };
+}
+
+function setFontMode(mode) {
+  fontMode = mode;
+  document.getElementById('btnRound').classList.toggle('active', mode === 'round');
+  document.getElementById('btnPrint').classList.toggle('active', mode === 'print');
+  clearUserDrawing();
+  renderGuide();
+}
+
+function setColor(color, el) {
+  strokeColor = color;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function renderGuide() {
+  gCtx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+  const midY = CANVAS_H * 0.54;
+  const bandHalf = CANVAS_H * 0.23;
+
+  gCtx.fillStyle = '#f0f9ff';
+  gCtx.fillRect(0, midY - bandHalf, CANVAS_W, bandHalf * 2);
+
+  gCtx.strokeStyle = '#7dd3fc';
+  gCtx.lineWidth = 4;
+  gCtx.setLineDash([]);
+  gCtx.beginPath();
+  gCtx.moveTo(0, midY - bandHalf); gCtx.lineTo(CANVAS_W, midY - bandHalf);
+  gCtx.moveTo(0, midY + bandHalf); gCtx.lineTo(CANVAS_W, midY + bandHalf);
+  gCtx.stroke();
+
+  gCtx.strokeStyle = '#cbd5e1';
+  gCtx.lineWidth = 3;
+  gCtx.setLineDash([12, 12]);
+  gCtx.beginPath();
+  gCtx.moveTo(0, midY - bandHalf * 1.95); gCtx.lineTo(CANVAS_W, midY - bandHalf * 1.95);
+  gCtx.moveTo(0, midY + bandHalf * 1.85); gCtx.lineTo(CANVAS_W, midY + bandHalf * 1.85);
+  gCtx.stroke();
+  gCtx.setLineDash([]);
+
+  const text = levels[currentIdx].trace;
+  const { fontName, fontSize } = getFontConfig(text);
+
+  gCtx.font = `700 ${fontSize}px ${fontName}`;
+  gCtx.textAlign = 'center';
+  gCtx.textBaseline = 'alphabetic';
+
+  const baselineY = midY + bandHalf - 6;
+
+  gCtx.fillStyle = '#e2e8f0';
+  gCtx.fillText(text, CANVAS_W / 2, baselineY);
+
+  gCtx.strokeStyle = '#64748b';
+  gCtx.lineWidth = 5;
+  gCtx.setLineDash([12, 10]);
+  gCtx.strokeText(text, CANVAS_W / 2, baselineY);
+  gCtx.setLineDash([]);
+}
+
+// --- DIBUJO CON RATÓN Y PANTALLA TÁCTIL (CORREGIDO) ---
+function getCoords(e) {
+  const rect = drawCanvas.getBoundingClientRect();
+  const scaleX = CANVAS_W / rect.width;
+  const scaleY = CANVAS_H / rect.height;
+
+  let clientX = e.clientX;
+  let clientY = e.clientY;
+
+  if (e.touches && e.touches.length > 0) {
+    clientX = e.touches[0].clientX;
+    clientY = e.touches[0].clientY;
+  }
+
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY
+  };
+}
+
+function startStroke(e) {
+  if (e.type === 'mousedown' && e.button !== 0) return;
+  if (e.type.startsWith('touch') && e.cancelable) e.preventDefault(); // Evita scroll en móviles
+  
+  isDrawing = true;
+  const pos = getCoords(e);
+  lastX = pos.x;
+  lastY = pos.y;
+
+  dCtx.fillStyle = strokeColor;
+  dCtx.beginPath();
+  dCtx.arc(lastX, lastY, 18, 0, Math.PI * 2);
+  dCtx.fill();
+}
+
+function moveStroke(e) {
+  if (!isDrawing) return;
+  if (e.type.startsWith('touch') && e.cancelable) e.preventDefault();
+  
+  const pos = getCoords(e);
+
+  dCtx.strokeStyle = strokeColor;
+  dCtx.lineWidth = 36;
+  dCtx.lineCap = 'round';
+  dCtx.lineJoin = 'round';
+
+  dCtx.beginPath();
+  dCtx.moveTo(lastX, lastY);
+  dCtx.lineTo(pos.x, pos.y);
+  dCtx.stroke();
+
+  lastX = pos.x;
+  lastY = pos.y;
+}
+
+function endStroke() {
+  isDrawing = false;
+}
+
+// Escuchadores de Ratón
+drawCanvas.addEventListener('mousedown', startStroke);
+window.addEventListener('mousemove', moveStroke);
+window.addEventListener('mouseup', endStroke);
+
+// Escuchadores Táctiles seguros (bloquean el scroll sin romper el navegador)
+drawCanvas.addEventListener('touchstart', startStroke, { passive: false });
+drawCanvas.addEventListener('touchmove', moveStroke, { passive: false });
+drawCanvas.addEventListener('touchend', endStroke, { passive: false });
+drawCanvas.addEventListener('touchcancel', endStroke, { passive: false });
+
+function clearUserDrawing() {
+  dCtx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback';
+  document.getElementById('btnNext').classList.add('hidden');
+  document.getElementById('btnCheck').classList.remove('hidden');
+}
+
+function verifyTrace() {
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = CANVAS_W;
+  tempCanvas.height = CANVAS_H;
+  const tCtx = tempCanvas.getContext('2d');
+
+  const midY = CANVAS_H * 0.54;
+  const bandHalf = CANVAS_H * 0.23;
+  const baselineY = midY + bandHalf - 6;
+  const text = levels[currentIdx].trace;
+  const { fontName, fontSize } = getFontConfig(text);
+
+  tCtx.font = `700 ${fontSize}px ${fontName}`;
+  tCtx.textAlign = 'center';
+  tCtx.textBaseline = 'alphabetic';
+  tCtx.fillStyle = '#000000';
+  tCtx.fillText(text, CANVAS_W / 2, baselineY);
+
+  const maskData = tCtx.getImageData(0, 0, CANVAS_W, CANVAS_H).data;
+  const userData = dCtx.getImageData(0, 0, CANVAS_W, CANVAS_H).data;
+
+  let targetPixels = 0;
+  let coveredPixels = 0;
+  let outsidePixels = 0;
+
+  for (let i = 3; i < maskData.length; i += 16) {
+    const isTarget = maskData[i] > 100;
+    const isDrawn = userData[i] > 100;
+
+    if (isTarget) {
+      targetPixels++;
+      if (isDrawn) coveredPixels++;
+    } else if (isDrawn) {
+      outsidePixels++;
+    }
+  }
+
+  const coverageRatio = targetPixels > 0 ? (coveredPixels / targetPixels) : 0;
+  const fb = document.getElementById('feedbackBox');
+  fb.classList.add('show');
+
+  if (coverageRatio >= 0.40 && outsidePixels < targetPixels * 3.8) {
+    fb.className = 'feedback show ok';
+    fb.textContent = '🌟 ¡Muy bien escrito! Has seguido el trazo estupendamente.';
+    sayLang('¡Muy bien escrito! Lo has hecho genial.', 'es-ES', 0.85);
+    document.getElementById('btnCheck').classList.add('hidden');
+    document.getElementById('btnNext').classList.remove('hidden');
+  } else if (coverageRatio < 0.40) {
+    fb.className = 'feedback show retry';
+    fb.textContent = '✍️ ¡Casi! Rellena un poquito más toda la letra grande.';
+    sayLang('Repasa un poquito más por encima de la letra.', 'es-ES', 0.82);
+  } else {
+    fb.className = 'feedback show retry';
+    fb.textContent = '🧽 Te has salido mucho de la letra. Borra e inténtalo despacio.';
+    sayLang('Intenta no salirte de la letra.', 'es-ES', 0.82);
+  }
+}
+
+function loadLevel() {
+  const item = levels[currentIdx];
+  const pct = ((currentIdx + 1) / levels.length) * 100;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+  document.getElementById('counterBadge').textContent = `Trazo ${currentIdx + 1} de ${levels.length}`;
+
+  document.getElementById('itemEmoji').textContent = item.emoji;
+  document.getElementById('itemTitle').textContent = item.title;
+  document.getElementById('itemAr').textContent = item.sayAr;
+
+  clearUserDrawing();
+  renderGuide();
+}
+
+function nextItem() {
+  currentIdx++;
+  if (currentIdx < levels.length) {
+    loadLevel();
+  } else {
+    stopAllAudio();
+    document.getElementById('gameArea').classList.add('hidden');
+    document.getElementById('finalScreen').classList.remove('hidden');
+    sayLang('¡Enhorabuena! Has completado todos los trazos de escritura.', 'es-ES', 0.84);
+  }
+}
+
+function restartGame() {
+  currentIdx = 0;
+  document.getElementById('finalScreen').classList.add('hidden');
+  document.getElementById('gameArea').classList.remove('hidden');
+  loadLevel();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCanvases();
+  loadLevel();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => renderGuide());
+  }
+});
+</script>
+
+  <!-- GoatCounter: estadísticas de visitas -->
+  <script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
