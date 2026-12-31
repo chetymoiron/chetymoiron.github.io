@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lee y Relaciona (Imágenes Propias)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Comic+Neue:wght@700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primario: #3a86ff; --verde: #10b981; --rojo: #ef476f; 
+  --amarillo: #ffd166; --morado: #8b5cf6; --fondo: #f8fafc;
+  --blanco: #ffffff; --texto: #0f172a; --borde: #cbd5e1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: var(--fondo); color: var(--texto);
+  min-height: 100vh; padding: 12px; display: flex; flex-direction: column;
+}
+.app {
+  width: 100%; max-width: 1000px; margin: auto; background: var(--blanco);
+  border-radius: 26px; box-shadow: 0 12px 35px rgba(0,0,0,0.08);
+  padding: 20px; min-height: 88vh; border: 4px solid var(--borde);
+  display: flex; flex-direction: column; position: relative; overflow: hidden;
+}
+.top {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
+}
+.home {
+  text-decoration: none; background: #e2e8f0; color: #475569;
+  font-weight: 900; padding: 10px 16px; border-radius: 14px;
+  font-size: 1.1rem; transition: background .2s;
+}
+.home:hover { background: #cbd5e1; }
+.title-box { text-align: center; flex: 1; }
+h1 { font-size: 2.1rem; color: #1e40af; font-weight: 900; line-height: 1.2;}
+.subtitle { color: #64748b; font-size: 1.1rem; font-weight: 700; margin-top: 2px;}
+
+/* Pantalla de inicio */
+.start-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex-grow: 1; text-align: center;
+}
+.btn-start {
+  background: var(--verde); color: #fff; border: 0; border-radius: 16px;
+  padding: 18px 45px; font-size: 1.6rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 6px 0 #047857; transition: transform 0.1s; margin-top: 20px;
+}
+.btn-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #047857; }
+
+/* Interfaz del juego */
+.game-container {
+  display: none; flex-direction: column; align-items: center; flex-grow: 1;
+}
+
+/* Panel de Pista y Marcador */
+.hud-target {
+  display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 900px;
+  background: #eff6ff; border: 4px solid #bfdbfe; border-radius: 20px;
+  padding: 15px 25px; margin-bottom: 25px; gap: 15px; text-align: center; position: relative;
+}
+.level-badge {
+  position: absolute; top: -15px; left: 20px; background: var(--amarillo);
+  color: #b45309; font-weight: 900; font-size: 1.1rem; padding: 5px 15px;
+  border-radius: 12px; border: 3px solid #f59e0b;
+}
+.clue-text { 
+  font-family: 'Comic Neue', cursive, sans-serif; font-size: 2.4rem; font-weight: 700; 
+  color: #1e3a8a; line-height: 1.2; margin: 15px 0 5px 0;
+}
+.stats-bar { display: flex; gap: 15px; align-items: center; align-self: center;}
+.progress { font-size: 1.4rem; font-weight: 900; color: #15803d; background: #dcfce7; padding: 8px 20px; border-radius: 14px;}
+
+.btn-read {
+  background: var(--primario); color: white; border: 0; border-radius: 12px;
+  padding: 8px 15px; font-size: 1.1rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 0 #1e40af; display: flex; align-items: center; gap: 8px;
+}
+.btn-read:active { transform: translateY(4px); box-shadow: 0 0 0 #1e40af; }
+
+/* Área de Opciones (Grid) */
+.options-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px;
+  width: 100%; max-width: 950px; padding: 10px; flex-grow: 1;
+}
+
+/* Tarjetas */
+.option-card {
+  background: white; border: 4px solid #cbd5e1; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 15px; cursor: pointer; transition: all 0.2s; box-shadow: 0 6px 0 #94a3b8;
+  min-height: 160px;
+}
+.option-card:hover { border-color: var(--primario); background: #f8fafc; }
+.option-card:active { transform: translateY(6px); box-shadow: 0 0 0 #94a3b8; }
+.option-card.correct { border-color: var(--verde); background: #dcfce7; box-shadow: 0 6px 0 #059669; transform: scale(1.05); z-index: 10;}
+.option-card.wrong { border-color: var(--rojo); background: #ffe4e6; box-shadow: 0 6px 0 #e11d48; animation: shake 0.4s ease-in-out; }
+.option-card.hidden { opacity: 0; pointer-events: none; transform: scale(0.5); box-shadow: none;}
+
+/* Imágenes y Emojis */
+.card-img { max-width: 100%; max-height: 125px; object-fit: contain; border-radius: 8px; pointer-events: none; }
+.card-emoji { font-size: 5.5rem; line-height: 1.1; pointer-events: none; text-align: center; }
+
+/* Transición de Nivel */
+.level-transition {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255,255,255,0.95); display: flex; align-items: center;
+  justify-content: center; flex-direction: column; z-index: 90;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s; text-align: center;
+}
+.level-transition.show { opacity: 1; pointer-events: auto; }
+.level-transition h2 { font-size: 5rem; color: var(--primario); margin-bottom: 10px; font-family: 'Comic Neue', cursive; animation: pop 0.5s ease-out;}
+
+/* Pantalla final */
+.overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255,255,255,0.95); display: flex; align-items: center;
+  justify-content: center; flex-direction: column; z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s; text-align: center;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.overlay h2 { font-size: 4.5rem; color: #15803d; margin-bottom: 10px; font-family: 'Comic Neue', cursive; }
+.overlay .trophy { font-size: 7rem; margin-bottom: 15px; animation: bounce 1s infinite alternate;}
+.btn-action {
+  background: var(--primario); color: #fff; border: 0; border-radius: 14px;
+  padding: 16px 32px; font-size: 1.4rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 5px 0 #1d4ed8; margin: 10px; display: inline-block; text-decoration: none;
+}
+
+@keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-20px); } }
+
+@media(max-width: 850px) {
+  .options-grid { grid-template-columns: repeat(3, 1fr); }
+  .clue-text { font-size: 1.8rem; }
+  .card-emoji { font-size: 5.5rem; }
+}
+@media(max-width: 550px) {
+  .options-grid { grid-template-columns: repeat(2, 1fr); }
+  .clue-text { font-size: 1.5rem; }
+  .option-card { min-height: 130px; }
+  .card-emoji { font-size: 4.5rem; }
+  .progress { font-size: 1.1rem; }
+}
+
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { overflow: visible !important; }
+.options-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 850px) {
+  .options-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  body { padding: 8px !important; }
+  .app { padding: 12px 10px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  h1 { font-size: clamp(1.25rem, 5.2vw, 1.7rem) !important; }
+  .hud-target { padding: 18px 12px 12px !important; }
+  .clue-text { font-size: 1.35rem !important; }
+  .options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; padding: 4px !important; }
+  .option-card { min-height: 118px !important; padding: 10px !important; }
+  .card-emoji { font-size: 3.6rem !important; }
+  .level-transition h2, .overlay h2 { font-size: clamp(2rem, 8vw, 3.2rem) !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top">
+    <a class="home" href="../index.html">← Volver al inicio</a>
+    <div class="title-box">
+      <h1>🧐 Prueba de Lectura</h1>
+      <div class="subtitle">Lee la frase y toca el dibujo que le corresponde.</div>
+    </div>
+    <div style="width: 140px;"></div>
+  </div>
+
+  <div class="start-screen" id="startScreen">
+    <div style="font-size: 6rem; margin-bottom: 10px;">📖</div>
+    <h2 style="color: #64748b; margin-bottom: 15px;">Demuestra todo lo que sabes leer</h2>
+    <button class="btn-start" onclick="startGame()">▶️ Empezar Prueba</button>
+  </div>
+
+  <div class="game-container" id="gameContainer">
+    
+    <div class="hud-target">
+      <div class="level-badge" id="levelBadge">Ficha 1 / 6</div>
+      <div class="clue-text" id="clueText">...</div>
+      <div class="stats-bar">
+        <button class="btn-read" onclick="readClueAloud()">🔊 Leer en voz alta</button>
+        <div class="progress">⭐ Aciertos: <span id="scoreDisplay">0</span> / 30</div>
+      </div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid">
+      <!-- Tarjetas generadas por JS -->
+    </div>
+  </div>
+
+  <!-- Transición de Nivel -->
+  <div class="level-transition" id="levelTransition">
+    <h2>¡Ficha Completada!</h2>
+    <p style="font-size: 1.5rem; color: #64748b; font-weight: bold;">Pasando a la siguiente...</p>
+  </div>
+
+  <!-- Pantalla final -->
+  <div class="overlay" id="overlay">
+    <div class="trophy">🏆🏅</div>
+    <h2>¡PRUEBA SUPERADA!</h2>
+    <p style="font-size: 1.6rem; color: #64748b; margin-bottom: 25px; font-weight: bold;">¡Has leído las 30 frases sin parar!</p>
+    <div>
+      <a class="btn-action" href="../index.html">Volver al Menú</a>
+      <button class="btn-action" style="background: var(--verde); box-shadow: 0 5px 0 #047857;" onclick="resetGame()">Jugar otra vez 🔄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* -------------------------------------------------------------
+   SISTEMA DE AUDIO SINTETIZADO
+--------------------------------------------------------------*/
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+
+function say(text) {
+  if (!synth) return;
+  synth.cancel(); 
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES'; 
+  u.rate = 0.9; 
+  synth.speak(u);
+}
+
+// BASE DE DATOS CON TUS IMÁGENES
+// Si alguna imagen no coincide con su frase, intercambia los enlaces que empiezan por "https://iili.io/..."
+const categories = [
+  {
+    name: "Juguetes 1",
+    items: [
+      { id: "j1_1", clue: "El tren pita.", img: "https://iili.io/oJUzdJ4.jpg", emoji: "🚂" },
+      { id: "j1_2", clue: "Yo chuto la pelota.", img: "https://iili.io/oJUxDxt.jpg", emoji: "⚽" },
+      { id: "j1_3", clue: "El oso es suave.", img: "https://iili.io/oJUzBse.jpg", emoji: "🧸" },
+      { id: "j1_4", clue: "La muñeca ríe.", img: "https://iili.io/oJUx60J.jpg", emoji: "🪆" },
+      { id: "j1_5", clue: "El dinosaurio verde.", img: "https://iili.io/oJUxmsn.jpg", emoji: "🦖" }
+    ]
+  },
+  {
+    name: "Juguetes 2",
+    items: [
+      { id: "j2_1", clue: "Las dos muñecas.", img: "", emoji: "🎎" },
+      { id: "j2_2", clue: "Yo leo un libro.", img: "", emoji: "📚" },
+      { id: "j2_3", clue: "Pongo los patines.", img: "", emoji: "🛼" },
+      { id: "j2_4", clue: "Uso el mando.", img: "", emoji: "🎮" },
+      { id: "j2_5", clue: "Toco el tambor.", img: "", emoji: "🥁" }
+    ]
+  },
+  {
+    name: "Prendas 1",
+    items: [
+      { id: "p1_1", clue: "Llevo una gorra rosa.", img: "", emoji: "🧢" },
+      { id: "p1_2", clue: "Me pongo el abrigo.", img: "", emoji: "🧥" },
+      { id: "p1_3", clue: "Ato mi zapatilla.", img: "", emoji: "👟" },
+      { id: "p1_4", clue: "Un pantalón largo.", img: "", emoji: "👖" },
+      { id: "p1_5", clue: "La camiseta azul.", img: "", emoji: "👕" }
+    ]
+  },
+  {
+    name: "Prendas 2",
+    items: [
+      { id: "p2_1", clue: "El vestido bonito.", img: "", emoji: "👗" },
+      { id: "p2_2", clue: "La falda rosa.", img: "", emoji: "🥻" },
+      { id: "p2_3", clue: "La camiseta roja.", img: "", emoji: "🎽" },
+      { id: "p2_4", clue: "El cinturón marrón.", img: "", emoji: "🟤" },
+      { id: "p2_5", clue: "El pantalón corto.", img: "", emoji: "🩳" }
+    ]
+  },
+  {
+    name: "Animales 1",
+    items: [
+      { id: "a1_1", clue: "El pájaro canta.", img: "", emoji: "🐦" },
+      { id: "a1_2", clue: "El perro dice guau.", img: "", emoji: "🐶" },
+      { id: "a1_3", clue: "El gato dice miau.", img: "", emoji: "🐱" },
+      { id: "a1_4", clue: "La tortuga nada.", img: "", emoji: "🐢" },
+      { id: "a1_5", clue: "El león ruge.", img: "", emoji: "🦁" }
+    ]
+  },
+  {
+    name: "Animales 2",
+    items: [
+      { id: "a2_1", clue: "La gallina come.", img: "", emoji: "🐔" },
+      { id: "a2_2", clue: "El perro pasea.", img: "", emoji: "🐕" },
+      { id: "a2_3", clue: "El ciervo salta.", img: "", emoji: "🦌" },
+      { id: "a2_4", clue: "El caballo corre.", img: "", emoji: "🐎" },
+      { id: "a2_5", clue: "El conejo es blanco.", img: "", emoji: "🐇" }
+    ]
+  }
+];
+
+let globalScore = 0;
+let currentCategoryIndex = 0;
+let currentRoundSequence = [];
+let roundIndex = 0;
+let isAnimating = false;
+
+const startScreen = document.getElementById('startScreen');
+const gameContainer = document.getElementById('gameContainer');
+const optionsGrid = document.getElementById('optionsGrid');
+const clueText = document.getElementById('clueText');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const levelBadge = document.getElementById('levelBadge');
+const levelTransition = document.getElementById('levelTransition');
+const overlay = document.getElementById('overlay');
+
+function startGame() {
+  if (synth) {
+    let unlock = new SpeechSynthesisUtterance(' ');
+    unlock.volume = 0;
+    synth.speak(unlock);
+  }
+
+  startScreen.style.display = 'none';
+  gameContainer.style.display = 'flex';
+  
+  globalScore = 0;
+  currentCategoryIndex = 0;
+  scoreDisplay.textContent = globalScore;
+  
+  loadCategory();
+}
+
+function resetGame() {
+  overlay.classList.remove('show');
+  startGame();
+}
+
+function loadCategory() {
+  const category = categories[currentCategoryIndex];
+  levelBadge.textContent = `Ficha ${currentCategoryIndex + 1} / 6`;
+  
+  currentRoundSequence = [...category.items].sort(() => Math.random() - 0.5);
+  roundIndex = 0;
+  
+  renderGrid(category.items);
+  loadNextClue();
+}
+
+function renderGrid(items) {
+  optionsGrid.innerHTML = '';
+  let visualOptions = [...items].sort(() => Math.random() - 0.5);
+
+  visualOptions.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'option-card';
+    card.id = `card-${item.id}`;
+    
+    if (item.img !== "") {
+      card.innerHTML = `
+        <img src="${item.img}" class="card-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <div class="card-emoji" style="display:none;">${item.emoji}</div>
+      `;
+    } else {
+      card.innerHTML = `<div class="card-emoji">${item.emoji}</div>`;
+    }
+
+    card.onpointerdown = () => checkAnswer(item, card);
+    optionsGrid.appendChild(card);
+  });
+}
+
+function loadNextClue() {
+  isAnimating = false;
+  
+  if (roundIndex >= currentRoundSequence.length) {
+    currentCategoryIndex++;
+    
+    if (currentCategoryIndex < categories.length) {
+      say("¡Ficha completada!");
+      levelTransition.classList.add('show');
+      
+      setTimeout(() => {
+        levelTransition.classList.remove('show');
+        loadCategory();
+      }, 1500);
+    } else {
+      say("¡Prueba de 30 preguntas superada! Eres increíble.");
+      overlay.classList.add('show');
+    }
+    return;
+  }
+
+  const currentItem = currentRoundSequence[roundIndex];
+  clueText.textContent = currentItem.clue;
+}
+
+function readClueAloud() {
+  const currentItem = currentRoundSequence[roundIndex];
+  if(currentItem) say(currentItem.clue);
+}
+
+function checkAnswer(selectedItem, cardElement) {
+  if (isAnimating || cardElement.classList.contains('hidden')) return;
+  
+  const currentTarget = currentRoundSequence[roundIndex];
+
+  if (selectedItem.id === currentTarget.id) {
+    isAnimating = true;
+    cardElement.classList.add('correct');
+    
+    const frasesAcierto = ["¡Muy bien!", "¡Correcto!", "¡Genial!", "¡Eso es!"];
+    say(frasesAcierto[Math.floor(Math.random() * frasesAcierto.length)]);
+    
+    globalScore++;
+    scoreDisplay.textContent = globalScore;
+
+    setTimeout(() => {
+      cardElement.className = 'option-card hidden';
+      roundIndex++;
+      loadNextClue();
+    }, 1000);
+
+  } else {
+    isAnimating = true;
+    cardElement.classList.add('wrong');
+    
+    const frasesFallo = ["Vuelve a leer", "Fíjate bien", "Ese no es"];
+    say(frasesFallo[Math.floor(Math.random() * frasesFallo.length)]);
+    
+    setTimeout(() => {
+      cardElement.classList.remove('wrong');
+      isAnimating = false;
+    }, 800);
+  }
+}
+</script>
+</body>
+</html>
