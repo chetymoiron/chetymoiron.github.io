@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>El Topo Lector Avanzado · Chety Moirón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Comic+Neue:wght@700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primario: #3a86ff; --verde: #10b981; --rojo: #ef476f; 
+  --amarillo: #ffd166; --morado: #8b5cf6; --fondo: #f0fdf4;
+  --blanco: #ffffff; --texto: #0f172a; --borde: #bbf7d0;
+  --tierra-clara: #a16207; --tierra-oscura: #713f12;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: var(--fondo); color: var(--texto);
+  min-height: 100vh; padding: 12px; display: flex; flex-direction: column;
+}
+.app {
+  width: 100%; max-width: 950px; margin: auto; background: var(--blanco);
+  border-radius: 26px; box-shadow: 0 12px 35px rgba(16,185,129,.12);
+  padding: 20px; min-height: 88vh; border: 4px solid var(--borde);
+  display: flex; flex-direction: column; position: relative; overflow: hidden;
+}
+.top {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
+}
+.home {
+  text-decoration: none; background: #dcfce7; color: #15803d;
+  font-weight: 900; padding: 10px 16px; border-radius: 14px;
+  font-size: 1.1rem; transition: background .2s; white-space: nowrap;
+}
+.home:hover { background: #bbf7d0; }
+.title-box { text-align: center; flex: 1; }
+h1 { font-size: 2.1rem; color: #15803d; font-weight: 900; line-height: 1.2;}
+.subtitle { color: #64748b; font-size: 1.1rem; font-weight: 700; margin-top: 2px;}
+
+/* Pantalla de inicio */
+.start-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex-grow: 1; text-align: center;
+}
+.btn-start {
+  background: var(--verde); color: #fff; border: 0; border-radius: 16px;
+  padding: 18px 45px; font-size: 1.5rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 6px 0 #047857; transition: transform 0.1s; margin-top: 20px;
+}
+.btn-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #047857; }
+
+/* Interfaz del juego */
+.game-container {
+  display: none; flex-direction: column; align-items: center; flex-grow: 1;
+}
+
+/* Panel de Objetivo y Marcador */
+.hud-target {
+  display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 750px;
+  background: #eff6ff; border: 4px solid #bfdbfe; border-radius: 20px;
+  padding: 14px 24px; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;
+}
+.target-info { display: flex; align-items: center; gap: 18px; }
+.target-emoji { font-size: 4.5rem; line-height: 1; animation: pulse 1s infinite alternate; }
+.target-words { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.target-label { font-size: 0.95rem; font-weight: 900; color: #64748b; letter-spacing: 0.5px; }
+.target-es {
+  font-family: 'Comic Neue', cursive, sans-serif;
+  font-size: 2.4rem; font-weight: 900; color: #1e40af;
+  line-height: 1.05; letter-spacing: 1px;
+}
+.target-ar {
+  font-family: 'Cairo', sans-serif; font-size: 1.55rem; font-weight: 900;
+  color: var(--morado); direction: rtl; line-height: 1.15; cursor: pointer;
+}
+
+.controls-group { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.audio-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.btn-call {
+  background: var(--primario); color: white; border: 0; border-radius: 12px;
+  padding: 10px 16px; font-size: 1.05rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 0 #1e40af; display: flex; align-items: center; gap: 6px;
+}
+.btn-call:active { transform: translateY(4px); box-shadow: 0 0 0 #1e40af; }
+.btn-call-ar {
+  background: #f3e8ff; color: #6b21a8; border: 2px solid #d8b4fe;
+  border-radius: 12px; padding: 8px 14px; font-size: 1rem; font-weight: 900;
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+}
+.btn-call-ar:active { transform: scale(0.96); }
+
+.stats-bar { display: flex; gap: 12px; align-items: center; }
+.progress { font-size: 1.25rem; font-weight: 900; color: #15803d; background: #dcfce7; padding: 6px 15px; border-radius: 12px; }
+.timer { font-size: 1.25rem; font-weight: 900; color: #b45309; background: #fef3c7; padding: 6px 15px; border-radius: 12px; }
+
+/* Área de los Topos (Grid 3x2) */
+.moles-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px 20px;
+  width: 100%; max-width: 800px; padding: 10px; flex-grow: 1;
+}
+
+/* El Agujero (Hole) */
+.hole-container {
+  position: relative; width: 100%; height: 165px; overflow: hidden;
+  display: flex; justify-content: center; align-items: flex-end;
+}
+/* La Tierra (Frontal) */
+.dirt-front {
+  position: absolute; bottom: 0; width: 95%; height: 40px;
+  background: var(--tierra-oscura); border-radius: 50%; z-index: 3;
+  box-shadow: inset 0 8px 0 var(--tierra-clara);
+}
+
+/* El Topo MÁS GRANDE */
+.mole {
+  position: absolute; bottom: -140px; /* Escondido por defecto */
+  width: 140px; height: 135px; background: #57534e; border-radius: 70px 70px 20px 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 15px; z-index: 2; transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer; border: 3px solid #292524;
+}
+.mole.up { bottom: 15px; } /* Sale del agujero */
+
+/* Ojos del topo */
+.mole-eyes { display: flex; gap: 15px; margin-bottom: 8px; }
+.eye { width: 12px; height: 12px; background: white; border-radius: 50%; position: relative; }
+.eye::after { content: ''; width: 6px; height: 6px; background: black; border-radius: 50%; position: absolute; right: 2px; top: 3px; }
+
+/* Cartel que sujeta el topo (TEXTO MÁS GRANDE) */
+.mole-sign {
+  background: white; border: 4px solid #d97706; border-radius: 12px;
+  padding: 8px 16px; font-family: 'Comic Neue', cursive, sans-serif;
+  font-size: 2.2rem; font-weight: 900; color: #0f172a; white-space: nowrap;
+  box-shadow: 0 4px 0 #b45309; pointer-events: none;
+  transition: all 0.2s; letter-spacing: 1px;
+}
+
+/* Efectos de acierto y fallo */
+.mole.correct .mole-sign { background: #dcfce7; border-color: var(--verde); box-shadow: 0 4px 0 #059669; color: #047857; }
+.mole.wrong .mole-sign { background: #ffe4e6; border-color: var(--rojo); box-shadow: 0 4px 0 #e11d48; color: #be123c; }
+.mole.wrong { animation: shake 0.3s; }
+
+/* Pantalla final con Estadísticas */
+.overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255,255,255,0.95); display: flex; align-items: center;
+  justify-content: center; flex-direction: column; z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s; text-align: center;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.overlay h2 { font-size: 4.2rem; color: #15803d; margin-bottom: 10px; font-family: 'Comic Neue', cursive; }
+.overlay .trophy { font-size: 6rem; margin-bottom: 15px; animation: bounce 1s infinite alternate; }
+.results-box {
+  background: #f8fafc; border: 4px solid #cbd5e1; border-radius: 20px;
+  padding: 20px 40px; margin-bottom: 25px; display: flex; gap: 30px;
+}
+.res-item { display: flex; flex-direction: column; font-size: 1.5rem; font-weight: 900; }
+.res-item span { font-size: 3rem; }
+.res-item.green span { color: var(--verde); }
+.res-item.red span { color: var(--rojo); }
+.res-item.blue span { color: var(--primario); }
+
+.btn-action {
+  background: var(--primario); color: #fff; border: 0; border-radius: 14px;
+  padding: 14px 28px; font-size: 1.3rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 5px 0 #1d4ed8; margin: 10px; display: inline-block; text-decoration: none;
+}
+
+@keyframes pulse { 0% { transform: scale(0.95); } 100% { transform: scale(1.05); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-20px); } }
+
+@media(max-width: 750px) {
+  .top { flex-direction: column; gap: 8px; }
+  .hud-target { flex-direction: column; gap: 15px; text-align: center; }
+  .target-info { flex-direction: column; gap: 8px; }
+  .target-words { align-items: center; }
+  .controls-group { flex-direction: column; width: 100%; align-items: center; }
+  .audio-btns { justify-content: center; }
+  .moles-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+  .hole-container { height: 140px; }
+  .mole { width: 125px; height: 120px; padding-top: 10px; }
+  .mole-sign { font-size: 1.8rem; padding: 6px 12px; }
+  .results-box { flex-direction: column; gap: 15px; padding: 15px; }
+}
+
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { overflow: visible !important; }
+@media (max-width: 720px) {
+  body { padding: 8px !important; }
+  .app { padding: 12px 10px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.2rem, 5.2vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .overlay h2 { font-size: clamp(1.8rem, 7vw, 2.8rem) !important; }
+  .overlay .trophy { font-size: clamp(3.5rem, 12vw, 5rem) !important; }
+}
+.moles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 680px) {
+  .hud-target { padding: 12px !important; gap: 10px !important; justify-content: center !important; }
+  .target-info { gap: 10px !important; }
+  .target-emoji { font-size: 3.2rem !important; }
+  .target-es { font-size: 1.8rem !important; }
+  .controls-group { align-items: center !important; width: 100%; }
+  .audio-btns { justify-content: center !important; }
+  .moles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 10px !important; padding: 4px !important; }
+  .hole-container { height: 140px !important; }
+  .mole { width: clamp(100px, 36vw, 128px) !important; height: 118px !important; }
+  .mole-sign { font-size: clamp(1.25rem, 5vw, 1.7rem) !important; padding: 5px 10px !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top">
+    <a class="home" href="../index.html" onclick="stopAllAudio()">← Inicio</a>
+    <div class="title-box">
+      <h1>🕳️ El Topo Lector</h1>
+      <div class="subtitle">¡Acierta 10 palabras rápido y sin fallar! · By ChetyMoiron</div>
+    </div>
+    <div style="width: 100px;"></div>
+  </div>
+
+  <div class="start-screen" id="startScreen">
+    <div style="font-size: 5rem; margin-bottom: 10px;">🎧</div>
+    <h2 style="color: #64748b; margin-bottom: 15px;">Lee, escucha y atrapa al topo correcto</h2>
+    <button class="btn-start" onclick="startGame()">▶️ Empezar el Reto</button>
+  </div>
+
+  <div class="game-container" id="gameContainer">
+    
+    <div class="hud-target">
+      <div class="target-info">
+        <div class="target-emoji" id="targetEmoji">⏳</div>
+        <div class="target-words">
+          <div class="target-label">BUSCAMOS:</div>
+          <div class="target-es" id="targetEs">...</div>
+          <div class="target-ar" id="targetAr" onclick="playTargetArabic()" title="Escuchar en árabe">...</div>
+        </div>
+      </div>
+      <div class="controls-group">
+        <div class="audio-btns">
+          <button class="btn-call" onclick="playTargetWord()">🔊 Escuchar</button>
+          <button class="btn-call-ar" onclick="playTargetArabic()">🌐 Árabe</button>
+        </div>
+        <div class="stats-bar">
+          <div class="timer">⏱️ <span id="timeDisplay">0</span>s</div>
+          <div class="progress">⭐ <span id="scoreDisplay">0</span> / 10</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="moles-grid" id="molesGrid">
+      <!-- 6 Agujeros generados por JS -->
+    </div>
+  </div>
+
+  <!-- Pantalla de Resultados y Puntuación -->
+  <div class="overlay" id="overlay">
+    <div class="trophy">🏆🔨</div>
+    <h2>¡Reto Superado!</h2>
+    
+    <div class="results-box">
+      <div class="res-item green">Aciertos<span id="finalScore">10</span></div>
+      <div class="res-item red">Errores<span id="finalErrors">0</span></div>
+      <div class="res-item blue">Tiempo<span id="finalTime">0s</span></div>
+    </div>
+
+    <div>
+      <a class="btn-action" href="../index.html" onclick="stopAllAudio()">Volver al Menú</a>
+      <button class="btn-action" style="background: var(--verde); box-shadow: 0 5px 0 #047857;" onclick="resetGame()">Jugar otra vez 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reproductor HTML5 oculto para respaldo de audio en árabe -->
+<audio id="arabicAudio" preload="none"></audio>
+
+<script>
+const vocabulario = [
+  { es: "pato", ar: "بطة", emoji: "🦆", trampas: ["palo", "pavo", "gato", "paso"] },
+  { es: "moto", ar: "دراجة", emoji: "🏍️", trampas: ["mono", "foto", "mito", "roto"] },
+  { es: "rana", ar: "ضفدع", emoji: "🐸", trampas: ["rama", "rata", "lupa", "cuna"] },
+  { es: "nido", ar: "عش", emoji: "🪺", trampas: ["nudo", "dado", "niño", "mimo"] },
+  { es: "sol", ar: "شمس", emoji: "☀️", trampas: ["sal", "son", "sur", "col"] },
+  { es: "luna", ar: "قمر", emoji: "🌙", trampas: ["lupa", "lona", "cuna", "lana"] },
+  { es: "sopa", ar: "حساء", emoji: "🥣", trampas: ["sapo", "solo", "ropa", "copa"] },
+  { es: "tomate", ar: "طماطم", emoji: "🍅", trampas: ["zapato", "pato", "topo", "toma"] },
+  { es: "mamá", ar: "ماما", emoji: "👩", trampas: ["mapa", "mesa", "mimo", "masa"] },
+  { es: "dado", ar: "نرد", emoji: "🎲", trampas: ["dedo", "duda", "lado", "dato"] },
+  { es: "casa", ar: "منزل", emoji: "🏠", trampas: ["cama", "cara", "caja", "taza"] },
+  { es: "loro", ar: "ببغاء", emoji: "🦜", trampas: ["lobo", "loco", "lloro", "lodo"] },
+  { es: "pelo", ar: "شعر", emoji: "💇", trampas: ["palo", "peso", "perro", "peca"] },
+  { es: "bota", ar: "حذاء", emoji: "👢", trampas: ["gota", "bata", "bola", "boca"] },
+  { es: "nube", ar: "سحابة", emoji: "☁️", trampas: ["sube", "nuez", "nave", "nido"] },
+  { es: "vaca", ar: "بقرة", emoji: "🐄", trampas: ["maca", "saca", "bala", "vaso"] },
+  { es: "foca", ar: "فقمة", emoji: "🦭", trampas: ["loca", "boca", "foco", "foto"] },
+  { es: "gato", ar: "قطة", emoji: "🐱", trampas: ["pato", "gota", "gallo", "garra"] },
+  { es: "perro", ar: "كلب", emoji: "🐶", trampas: ["puerro", "pelo", "zorro", "jarro"] },
+  { es: "queso", ar: "جبن", emoji: "🧀", trampas: ["beso", "peso", "hueso", "quema"] }
+];
+
+let vocabQueue = []; 
+let score = 0;
+let errores = 0;
+let timeElapsed = 0;
+const MAX_SCORE = 10;
+
+let currentTarget = {};
+let gameLoopInterval;
+let timerInterval;
+let isPlaying = false;
+let molesState = []; 
+
+// Sistema híbrido de voz: nativo para español + respaldo HTML5 en la nube para árabe
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+const arabicAudioEl = document.getElementById('arabicAudio');
+let vocesDisponibles = [];
+
+if (synth) {
+  synth.onvoiceschanged = () => {
+    vocesDisponibles = synth.getVoices();
+  };
+  vocesDisponibles = synth.getVoices(); 
+}
+
+function stopAllAudio() {
+  if (synth) synth.cancel();
+  if (arabicAudioEl) {
+    arabicAudioEl.pause();
+    arabicAudioEl.currentTime = 0;
+  }
+}
+window.addEventListener('beforeunload', stopAllAudio);
+
+function say(text) {
+  if (!synth || !text) return;
+  stopAllAudio();
+  
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES'; 
+  u.rate = 0.85;
+  
+  if (vocesDisponibles.length === 0) {
+    vocesDisponibles = synth.getVoices();
+  }
+
+  const vozEspanolaLocal = vocesDisponibles.find(v => 
+    v.lang && v.lang.toLowerCase().startsWith('es') && v.localService === true
+  ) || vocesDisponibles.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+
+  if (vozEspanolaLocal) {
+    u.voice = vozEspanolaLocal;
+  }
+
+  synth.speak(u);
+}
+
+function sayArabic(text) {
+  if (!text) return;
+  stopAllAudio();
+
+  if (synth) {
+    if (vocesDisponibles.length === 0) vocesDisponibles = synth.getVoices();
+    const arVoice = vocesDisponibles.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+    if (arVoice) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = arVoice;
+      u.lang = arVoice.lang;
+      u.rate = 0.85;
+      synth.speak(u);
+      return;
+    }
+  }
+
+  arabicAudioEl.src = `https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text=${encodeURIComponent(text)}`;
+  arabicAudioEl.play().catch(() => {});
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+const startScreen = document.getElementById('startScreen');
+const gameContainer = document.getElementById('gameContainer');
+const molesGrid = document.getElementById('molesGrid');
+const targetEmoji = document.getElementById('targetEmoji');
+const targetEs = document.getElementById('targetEs');
+const targetAr = document.getElementById('targetAr');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const timeDisplay = document.getElementById('timeDisplay');
+const overlay = document.getElementById('overlay');
+
+function initGrid() {
+  molesGrid.innerHTML = '';
+  molesState = [];
+  
+  for (let i = 0; i < 6; i++) {
+    const hole = document.createElement('div');
+    hole.className = 'hole-container';
+    hole.innerHTML = `
+      <div class="mole" id="mole-${i}" onpointerdown="whackMole(${i})">
+        <div class="mole-eyes"><div class="eye"></div><div class="eye"></div></div>
+        <div class="mole-sign" id="sign-${i}">...</div>
+      </div>
+      <div class="dirt-front"></div>
+    `;
+    molesGrid.appendChild(hole);
+    molesState.push({ 
+      active: false, word: "", isCorrect: false, timeout: null, 
+      domMole: document.getElementById(`mole-${i}`), 
+      domSign: document.getElementById(`sign-${i}`) 
+    });
+  }
+}
+
+function startGame() {
+  startScreen.style.display = 'none';
+  gameContainer.style.display = 'flex';
+  
+  score = 0;
+  errores = 0;
+  timeElapsed = 0;
+  scoreDisplay.textContent = score;
+  timeDisplay.textContent = timeElapsed;
+  
+  vocabQueue = shuffleArray(vocabulario);
+  
+  initGrid();
+  setNewTarget();
+  isPlaying = true;
+  
+  timerInterval = setInterval(() => {
+    if (isPlaying) {
+      timeElapsed++;
+      timeDisplay.textContent = timeElapsed;
+    }
+  }, 1000);
+
+  gameLoopInterval = setInterval(spawnRandomMole, 900);
+}
+
+function resetGame() {
+  overlay.classList.remove('show');
+  clearInterval(gameLoopInterval);
+  clearInterval(timerInterval);
+  molesState.forEach(m => clearTimeout(m.timeout));
+  startGame();
+}
+
+function setNewTarget() {
+  if (vocabQueue.length === 0) {
+    vocabQueue = shuffleArray(vocabulario);
+  }
+  currentTarget = vocabQueue.pop();
+  
+  targetEmoji.textContent = currentTarget.emoji;
+  targetEs.textContent = currentTarget.es;
+  targetAr.textContent = currentTarget.ar;
+  playTargetWord();
+}
+
+function playTargetWord() {
+  say(currentTarget.es);
+}
+
+function playTargetArabic() {
+  sayArabic(currentTarget.ar);
+}
+
+function spawnRandomMole() {
+  if (!isPlaying) return;
+
+  const freeHoles = molesState.map((m, idx) => m.active ? -1 : idx).filter(idx => idx !== -1);
+  if (freeHoles.length === 0) return; 
+  
+  const activeCount = molesState.filter(m => m.active).length;
+  if (activeCount >= 3) return;
+
+  const randomHoleIdx = freeHoles[Math.floor(Math.random() * freeHoles.length)];
+  const moleData = molesState[randomHoleIdx];
+
+  const spawnCorrect = Math.random() < 0.4;
+  
+  if (spawnCorrect) {
+    moleData.word = currentTarget.es;
+    moleData.isCorrect = true;
+  } else {
+    moleData.word = currentTarget.trampas[Math.floor(Math.random() * currentTarget.trampas.length)];
+    moleData.isCorrect = false;
+  }
+
+  moleData.active = true;
+  moleData.domSign.textContent = moleData.word;
+  moleData.domMole.classList.remove('correct', 'wrong');
+  moleData.domMole.classList.add('up');
+
+  moleData.timeout = setTimeout(() => {
+    hideMole(randomHoleIdx);
+  }, 2200);
+}
+
+function hideMole(index) {
+  const moleData = molesState[index];
+  moleData.domMole.classList.remove('up');
+  
+  setTimeout(() => {
+    moleData.active = false;
+    moleData.isCorrect = false;
+  }, 350);
+}
+
+function whackMole(index) {
+  if (!isPlaying) return;
+  const moleData = molesState[index];
+  
+  if (!moleData.active) return; 
+
+  clearTimeout(moleData.timeout);
+
+  if (moleData.isCorrect) {
+    moleData.domMole.classList.add('correct');
+    say("¡Bien!");
+    score++;
+    scoreDisplay.textContent = score;
+
+    setTimeout(() => { hideMole(index); }, 400);
+
+    molesState.forEach((m, i) => {
+      if (m.active && i !== index) {
+        clearTimeout(m.timeout);
+        hideMole(i);
+      }
+    });
+
+    if (score >= MAX_SCORE) {
+      endGame();
+    } else {
+      setTimeout(setNewTarget, 600);
+    }
+
+  } else {
+    errores++;
+    moleData.domMole.classList.add('wrong');
+    say(moleData.word + ", ¡uy!"); 
+    
+    moleData.timeout = setTimeout(() => {
+      hideMole(index);
+    }, 800);
+  }
+}
+
+function endGame() {
+  isPlaying = false;
+  clearInterval(gameLoopInterval);
+  clearInterval(timerInterval);
+  
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalErrors').textContent = errores;
+  document.getElementById('finalTime').textContent = timeElapsed + "s";
+  
+  setTimeout(() => {
+    say("¡Reto superado!");
+    overlay.classList.add('show');
+  }, 500);
+}
+</script>
+
+<!-- GoatCounter: estadísticas de visitas -->
+<script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
