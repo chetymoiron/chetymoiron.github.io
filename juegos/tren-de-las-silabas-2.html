@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>El Tren de las Sílabas (Juego 2) · Chety Moirón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Comic+Neue:wght@700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primario: #3a86ff;
+  --verde: #10b981;
+  --verde-osc: #047857;
+  --rojo: #ef476f;
+  --amarillo: #ffd166;
+  --morado: #8b5cf6;
+  --fondo: #f0fdf4;
+  --blanco: #ffffff;
+  --texto: #0f172a;
+  --borde: #bbf7d0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  padding: 8px;
+}
+
+.app {
+  width: 100%;
+  max-width: 860px;
+  height: 100%;
+  margin: auto;
+  background: var(--blanco);
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(16, 185, 129, .14);
+  padding: clamp(10px, 2vh, 20px) clamp(12px, 2.5vw, 24px);
+  border: 4px solid var(--borde);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Cabecera compacta en una sola fila */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+
+.home {
+  text-decoration: none;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 900;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.98rem;
+  transition: background .2s;
+  white-space: nowrap;
+}
+.home:hover { background: #bbf7d0; }
+
+.title-box { text-align: center; flex: 1; min-width: 0; }
+h1 {
+  font-size: clamp(1.25rem, 3vw, 1.9rem);
+  color: #15803d;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.subtitle {
+  color: #64748b;
+  font-size: clamp(0.85rem, 1.8vw, 1rem);
+  font-weight: 700;
+}
+
+.counter-pill {
+  background: #fef3c7;
+  color: #b45309;
+  font-weight: 900;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+/* Pantalla de inicio */
+.start-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  text-align: center;
+  gap: 12px;
+}
+.btn-start {
+  background: var(--verde);
+  color: #fff;
+  border: 0;
+  border-radius: 16px;
+  padding: 16px 42px;
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--verde-osc);
+  transition: transform 0.1s;
+  margin-top: 8px;
+}
+.btn-start:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--verde-osc); }
+
+/* Área principal distribuida sin desbordamiento */
+.game-area {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+}
+
+/* Tarjeta visual (Emoji + Español audio + Árabe) */
+.target-card {
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  border-radius: 20px;
+  padding: clamp(10px, 1.8vh, 18px) clamp(22px, 4vw, 40px);
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.target-card:hover { border-color: #93c5fd; }
+.target-card:active { transform: scale(0.97); }
+
+.target-emoji {
+  font-size: clamp(3.3rem, 11vh, 5.4rem);
+  line-height: 1.05;
+}
+
+.target-ar {
+  font-family: 'Cairo', sans-serif;
+  font-size: clamp(1.35rem, 3.6vh, 1.9rem);
+  font-weight: 900;
+  color: var(--morado);
+  direction: rtl;
+  line-height: 1.2;
+  padding: 2px 10px;
+  border-radius: 10px;
+}
+.target-ar:hover { background: #f3e8ff; }
+
+.audio-hint {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #64748b;
+}
+
+/* Tren (Huecos para las sílabas) */
+.train {
+  display: flex;
+  gap: clamp(8px, 1.8vw, 14px);
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.wagon {
+  width: clamp(62px, 11vh, 82px);
+  height: clamp(62px, 11vh, 82px);
+  border: 4px dashed #cbd5e1;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  font-family: 'Comic Neue', cursive, sans-serif;
+  font-size: clamp(1.7rem, 4.2vh, 2.3rem);
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.wagon.filled {
+  border-style: solid;
+  border-color: var(--primario);
+  background: #eff6ff;
+  box-shadow: 0 4px 0 #bfdbfe;
+}
+.wagon.correct {
+  border-color: var(--verde);
+  background: #dcfce7;
+  color: #14532d;
+  box-shadow: 0 4px 0 #86efac;
+}
+.wagon.error {
+  border-color: var(--rojo);
+  background: #ffe4e6;
+  color: #9f1239;
+  animation: shake 0.4s ease-in-out;
+}
+
+/* Sílabas disponibles */
+.syllable-pool {
+  display: flex;
+  gap: clamp(10px, 2vw, 18px);
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.syllable-btn {
+  background: #ffffff;
+  border: 4px solid var(--amarillo);
+  border-radius: 16px;
+  padding: clamp(10px, 1.8vh, 15px) clamp(18px, 3vw, 28px);
+  font-family: 'Comic Neue', cursive, sans-serif;
+  font-size: clamp(1.7rem, 4.2vh, 2.3rem);
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #d97706;
+  transition: transform 0.1s, box-shadow 0.1s, opacity 0.15s;
+}
+.syllable-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #d97706; }
+.syllable-btn.hidden { opacity: 0; pointer-events: none; transform: scale(0.6); }
+
+/* Barra inferior reservada para feedback y botón Siguiente (evita saltos y scroll) */
+.bottom-bar {
+  min-height: 54px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.feedback-msg {
+  font-size: clamp(1.15rem, 2.6vh, 1.45rem);
+  font-weight: 900;
+  color: #15803d;
+  text-align: center;
+}
+
+.btn-next {
+  background: var(--verde);
+  color: #fff;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 28px;
+  font-family: inherit;
+  font-size: clamp(1.05rem, 2.3vh, 1.25rem);
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--verde-osc);
+  display: none;
+  white-space: nowrap;
+}
+.btn-next:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--verde-osc); }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+/* Pantalla final */
+.final-screen {
+  text-align: center;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  gap: 12px;
+}
+.final-screen .trophy { font-size: clamp(4rem, 13vh, 6rem); }
+.final-screen h2 { font-size: clamp(1.9rem, 5vh, 2.6rem); color: #15803d; }
+
+@media (max-width: 560px) {
+  html, body { padding: 4px; }
+  .app { border-radius: 18px; border-width: 3px; }
+  .home { padding: 6px 10px; font-size: 0.85rem; }
+  .subtitle { display: none; }
+  .counter-pill { padding: 5px 9px; font-size: 0.82rem; }
+}
+
+/* === Mejoras responsive ChetyMoiron (ordenador, tableta y móvil en vertical) === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+@media (max-width: 680px) {
+  body { padding: 8px !important; }
+  .app { padding: 14px 12px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.25rem, 5.5vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .hud { flex-wrap: wrap; gap: 6px; padding: 10px 12px !important; font-size: 1rem !important; }
+  .feature-grid { grid-template-columns: 1fr !important; }
+  .options-grid { grid-template-columns: 1fr !important; }
+  .final-score { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .progress-wrap { min-width: 0 !important; }
+}
+html, body { height: auto !important; min-height: 100dvh !important; overflow-y: auto !important; overflow-x: hidden !important; display: flex; align-items: center; justify-content: center; }
+.app { height: auto !important; min-height: min(560px, calc(100dvh - 20px)) !important; overflow: visible !important; gap: 12px; }
+.game-area { gap: 14px !important; }
+.train { flex-wrap: wrap !important; }
+.pool { flex-wrap: wrap !important; }
+.wagon { width: clamp(64px, 20vw, 84px) !important; height: clamp(62px, 10.5vh, 82px) !important; }
+.syllable-btn { min-width: clamp(68px, 21vw, 90px) !important; height: clamp(58px, 9.5vh, 74px) !important; }
+@media (max-width: 600px) {
+  .top { display: grid !important; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 8px !important; }
+  .top .home { grid-column: 1; grid-row: 1; justify-self: start; }
+  .top .counter-pill { grid-column: 2; grid-row: 1; justify-self: end; }
+  .top .title-box { grid-column: 1 / -1; grid-row: 2; }
+  h1 { white-space: normal !important; }
+  .subtitle { display: block !important; }
+}
+@media (max-height: 540px) {
+  body { align-items: flex-start !important; }
+  .app { min-height: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top">
+    <a class="home" href="../index.html" onclick="stopAllAudio()">← Inicio</a>
+    <div class="title-box">
+      <h1>🚂 El Tren de las Sílabas (Juego 2)</h1>
+      <div class="subtitle">Escucha la palabra y ordena sus sílabas</div>
+    </div>
+    <div class="counter-pill" id="counter">1 / 10</div>
+  </div>
+
+  <div class="start-screen" id="startScreen">
+    <div style="font-size: clamp(3.5rem, 12vh, 5rem);">🎧🚂</div>
+    <h2 style="color: #475569; font-size: clamp(1.2rem, 3vh, 1.6rem);">Enciende los altavoces y ordena cada palabra</h2>
+    <button class="btn-start" onclick="startGame()">▶️ Empezar</button>
+  </div>
+
+  <div class="game-area" id="gameArea">
+    <div class="target-card" onclick="repeatAudio()" title="Toca para volver a escuchar en español">
+      <div class="target-emoji" id="emojiDisp">🐄</div>
+      <div class="target-ar" id="arDisp" onclick="speakArabicWord(event)" title="Escuchar en árabe">بقرة</div>
+      <div class="audio-hint">🔊 Toca el dibujo para oírla</div>
+    </div>
+
+    <div class="train" id="train"></div>
+
+    <div class="syllable-pool" id="pool"></div>
+
+    <div class="bottom-bar">
+      <div class="feedback-msg" id="feedback"></div>
+      <button class="btn-next" id="btnNext" onclick="nextWord()">Siguiente ➡️</button>
+    </div>
+  </div>
+
+  <div class="final-screen" id="finalScreen">
+    <div class="trophy">🏆🚂🌟</div>
+    <h2>¡Completado!</h2>
+    <p style="font-size: 1.15rem; color: #64748b;">Has formado todas las palabras correctamente.</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top: 8px;">
+      <a class="home" href="../index.html" style="padding: 12px 22px; font-size: 1.1rem;" onclick="stopAllAudio()">Volver al menú</a>
+      <button class="btn-next" style="display:inline-block;" onclick="resetGame()">Repetir 🔄</button>
+    </div>
+  </div>
+</div>
+
+<audio id="arabicAudio" preload="none"></audio>
+
+<script>
+const words = [
+  { wordEs: "vaca", wordAr: "بقرة", emoji: "🐄", syllables: ["va", "ca"] },
+  { wordEs: "lobo", wordAr: "ذئب", emoji: "🐺", syllables: ["lo", "bo"] },
+  { wordEs: "palo", wordAr: "عصا", emoji: "🪵", syllables: ["pa", "lo"] },
+  { wordEs: "boca", wordAr: "فم", emoji: "👄", syllables: ["bo", "ca"] },
+  { wordEs: "mano", wordAr: "يد", emoji: "🖐️", syllables: ["ma", "no"] },
+  { wordEs: "coche", wordAr: "سيارة", emoji: "🚗", syllables: ["co", "che"] },
+  { wordEs: "camisa", wordAr: "قميص", emoji: "👕", syllables: ["ca", "mi", "sa"] },
+  { wordEs: "zapato", wordAr: "حذاء", emoji: "👞", syllables: ["za", "pa", "to"] },
+  { wordEs: "taza", wordAr: "كوب", emoji: "☕", syllables: ["ta", "za"] },
+  { wordEs: "sopa", wordAr: "حساء", emoji: "🥣", syllables: ["so", "pa"] }
+];
+
+let currentIndex = 0;
+let currentWord = {};
+let selectedSyllables = [];
+let poolElements = [];
+let isChecking = false;
+
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+const arabicAudioEl = document.getElementById('arabicAudio');
+
+const emojiDisp = document.getElementById('emojiDisp');
+const arDisp = document.getElementById('arDisp');
+const train = document.getElementById('train');
+const pool = document.getElementById('pool');
+const feedback = document.getElementById('feedback');
+const btnNext = document.getElementById('btnNext');
+const counter = document.getElementById('counter');
+const startScreen = document.getElementById('startScreen');
+const gameArea = document.getElementById('gameArea');
+const finalScreen = document.getElementById('finalScreen');
+
+function stopAllAudio() {
+  if (synth) synth.cancel();
+  if (arabicAudioEl) {
+    arabicAudioEl.pause();
+    arabicAudioEl.currentTime = 0;
+  }
+}
+window.addEventListener('beforeunload', stopAllAudio);
+
+function say(text) {
+  if (!synth || !text) return;
+  stopAllAudio();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  u.rate = 0.82;
+  const v = synth.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('es'));
+  if (v) u.voice = v;
+  synth.speak(u);
+}
+
+function speakArabicWord(e) {
+  if (e) e.stopPropagation();
+  const text = currentWord.wordAr;
+  if (!text) return;
+  stopAllAudio();
+
+  if (synth) {
+    const arVoice = synth.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+    if (arVoice) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = arVoice;
+      u.lang = arVoice.lang;
+      u.rate = 0.85;
+      synth.speak(u);
+      return;
+    }
+  }
+  arabicAudioEl.src = `https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text=${encodeURIComponent(text)}`;
+  arabicAudioEl.play().catch(() => {});
+}
+
+// Garantiza que las sílabas salgan realmente desordenadas
+function getScrambledSyllables(syllables) {
+  const items = syllables.map((s, i) => ({ text: s, id: i }));
+  if (items.length <= 1) return items;
+  let attempts = 0;
+  do {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    attempts++;
+  } while (items.every((item, idx) => item.id === idx) && attempts < 10);
+  return items;
+}
+
+function startGame() {
+  startScreen.style.display = 'none';
+  gameArea.style.display = 'flex';
+  loadWord();
+}
+
+function resetGame() {
+  currentIndex = 0;
+  finalScreen.style.display = 'none';
+  gameArea.style.display = 'flex';
+  loadWord();
+}
+
+function repeatAudio() {
+  say(currentWord.wordEs);
+}
+
+function loadWord() {
+  isChecking = false;
+  currentWord = words[currentIndex];
+  selectedSyllables = new Array(currentWord.syllables.length).fill(null);
+
+  counter.textContent = `${currentIndex + 1} / ${words.length}`;
+  emojiDisp.textContent = currentWord.emoji;
+  arDisp.textContent = currentWord.wordAr;
+  feedback.textContent = '';
+  btnNext.style.display = 'none';
+
+  train.innerHTML = '';
+  currentWord.syllables.forEach((_, idx) => {
+    const wagon = document.createElement('div');
+    wagon.className = 'wagon';
+    wagon.dataset.index = idx;
+    wagon.onclick = () => removeSyllable(idx);
+    train.appendChild(wagon);
+  });
+
+  pool.innerHTML = '';
+  poolElements = [];
+
+  const shuffled = getScrambledSyllables(currentWord.syllables);
+  shuffled.forEach(syl => {
+    const btn = document.createElement('button');
+    btn.className = 'syllable-btn';
+    btn.textContent = syl.text;
+    btn.onclick = () => addSyllable(syl, btn);
+    pool.appendChild(btn);
+    poolElements.push({ btn: btn, id: syl.id });
+  });
+
+  setTimeout(() => {
+    say(currentWord.wordEs);
+  }, 400);
+}
+
+function addSyllable(syl, btnElement) {
+  if (isChecking) return;
+  const emptyIndex = selectedSyllables.indexOf(null);
+  if (emptyIndex === -1) return;
+
+  btnElement.classList.add('hidden');
+  selectedSyllables[emptyIndex] = { text: syl.text, id: syl.id };
+  updateTrainVisuals();
+  checkCompletion();
+}
+
+function removeSyllable(wagonIndex) {
+  if (isChecking) return;
+  const syl = selectedSyllables[wagonIndex];
+  if (!syl) return;
+
+  const poolItem = poolElements.find(p => p.id === syl.id);
+  if (poolItem) poolItem.btn.classList.remove('hidden');
+
+  selectedSyllables[wagonIndex] = null;
+  updateTrainVisuals();
+  feedback.textContent = '';
+}
+
+function updateTrainVisuals() {
+  const wagons = train.children;
+  for (let i = 0; i < wagons.length; i++) {
+    const syl = selectedSyllables[i];
+    wagons[i].textContent = syl ? syl.text : '';
+    wagons[i].className = syl ? 'wagon filled' : 'wagon';
+  }
+}
+
+function checkCompletion() {
+  if (selectedSyllables.includes(null)) return;
+
+  const formedWord = selectedSyllables.map(s => s.text).join('').toLowerCase();
+  const targetWord = currentWord.wordEs.toLowerCase();
+  const wagons = train.children;
+
+  if (formedWord === targetWord) {
+    isChecking = true;
+    for (let i = 0; i < wagons.length; i++) {
+      wagons[i].classList.add('correct');
+    }
+    feedback.style.color = '#15803d';
+    feedback.textContent = '⭐ ¡Muy bien!';
+    say(currentWord.wordEs + ". ¡Muy bien!");
+    btnNext.style.display = 'inline-block';
+  } else {
+    isChecking = true;
+    for (let i = 0; i < wagons.length; i++) {
+      wagons[i].classList.add('error');
+    }
+    feedback.style.color = '#be123c';
+    feedback.textContent = '🔄 ¡Casi!';
+    say("Casi");
+    setTimeout(() => {
+      isChecking = false;
+      selectedSyllables.forEach((syl, idx) => {
+        if (syl) removeSyllable(idx);
+      });
+    }, 800);
+  }
+}
+
+function nextWord() {
+  currentIndex++;
+  if (currentIndex < words.length) {
+    loadWord();
+  } else {
+    gameArea.style.display = 'none';
+    finalScreen.style.display = 'flex';
+    say("¡Muy bien! Completado.");
+  }
+}
+</script>
+</body>
+</html>
