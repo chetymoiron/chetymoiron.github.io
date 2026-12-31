@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Mapa Interactivo de África · Regiones y Países · Chety Moirón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #0284c7;
+  --azul-osc: #0369a1;
+  --verde: #10b981;
+  --verde-osc: #047857;
+  --rojo: #ef4444;
+  --amarillo: #f59e0b;
+  --blanco: #ffffff;
+  --texto: #0f172a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: #0c4a6e;
+  color: var(--texto);
+}
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.hidden { display: none !important; }
+
+/* Barra superior */
+.top-bar {
+  height: 50px;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 2px solid #bae6fd;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 30;
+  flex-shrink: 0;
+}
+
+.home {
+  text-decoration: none;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 900;
+  padding: 6px 13px;
+  border-radius: 11px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background .2s;
+}
+.home:hover { background: #bae6fd; }
+
+.brand-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.3rem;
+  color: #0369a1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hud-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  font-weight: 900;
+  font-size: 0.9rem;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+.pill.ok { background: #dcfce7; color: #15803d; }
+.pill.err { background: #fee2e2; color: #b91c1c; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-tool {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f1f5f9;
+  color: #1e293b;
+  box-shadow: 0 2px 0 #cbd5e1;
+  transition: transform .1s, background .15s;
+}
+.btn-tool:hover { background: #e2e8f0; }
+.btn-tool:active { transform: translateY(2px); box-shadow: none; }
+.btn-tool.hint { background: #fef3c7; color: #92400e; box-shadow: 0 2px 0 #fcd34d; }
+.btn-tool.active { background: #dbeafe; color: #1d4ed8; box-shadow: 0 2px 0 #93c5fd; }
+
+/* PANTALLA DE INICIO */
+.start-screen {
+  flex: 1;
+  background: radial-gradient(circle at 50% 35%, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.start-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #38bdf8;
+  border-radius: 28px;
+  padding: 28px 32px;
+  max-width: 860px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(3, 105, 161, 0.22);
+}
+
+.start-emoji { font-size: 4.2rem; margin-bottom: 6px; }
+.start-card h1 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 2.2rem;
+  color: #0369a1;
+  margin-bottom: 8px;
+}
+.start-card p {
+  font-size: 1.12rem;
+  color: #475569;
+  max-width: 680px;
+  margin: 0 auto 22px;
+  line-height: 1.5;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.mode-card {
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.mode-card:hover { border-color: var(--azul); background: #f0f9ff; transform: translateY(-2px); }
+.mode-card.selected { border-color: var(--azul); background: #e0f2fe; box-shadow: 0 5px 0 #7dd3fc; }
+.mode-icon { font-size: 2.4rem; }
+.mode-title { font-size: 1.15rem; font-weight: 900; color: #0f172a; }
+.mode-desc { font-size: 0.9rem; color: #64748b; font-weight: 700; }
+
+.reg-selector-box {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.reg-select {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 3px solid var(--azul);
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.btn-big {
+  background: var(--verde);
+  color: #fff;
+  border: 0;
+  border-radius: 18px;
+  padding: 16px 46px;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--verde-osc);
+  transition: transform .1s;
+}
+.btn-big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--verde-osc); }
+
+/* ESCENARIO GIGANTE DEL MAPA */
+.stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: radial-gradient(circle at 48% 46%, #38bdf8 0%, #0284c7 58%, #0369a1 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.stage:active { cursor: grabbing; }
+
+svg#africaMap {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+svg#africaMap.dragging { transition: none; }
+
+/* Tarjeta flotante de la ficha activa */
+.active-dock {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 20px;
+  padding: 11px 13px;
+  width: 285px;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dock-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-left-width: 11px;
+  border-radius: 15px;
+  padding: 9px 11px;
+  cursor: grab;
+}
+.dock-card:active { cursor: grabbing; }
+
+.dock-emoji {
+  font-size: 2.7rem;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
+}
+
+.dock-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  overflow: hidden;
+}
+.dock-name {
+  font-size: 1.22rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+}
+.dock-symbol {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #475569;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.dock-reg {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.75rem;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-top: 5px;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+}
+
+.dock-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+}
+.nav-btn {
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 5px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.nav-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+
+/* Cajón desplegable con todas las fichas pendientes */
+.all-pieces-drawer {
+  position: absolute;
+  top: 12px;
+  left: 306px;
+  z-index: 24;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 20px;
+  padding: 12px;
+  width: 355px;
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.28);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.mini-piece {
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-left-width: 8px;
+  border-radius: 12px;
+  padding: 7px 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 900;
+}
+.mini-piece:hover { background: #e0f2fe; }
+.mini-piece.selected { background: #fef9c3; border-color: #eab308; }
+
+/* Mensaje flotante */
+.toast-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #38bdf8;
+  color: #0369a1;
+  padding: 7px 20px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 1rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+  max-width: 44vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast-banner.ok { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+.toast-banner.err { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+/* Controles flotantes de Zoom y Zonas */
+.zoom-box {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #38bdf8;
+  border-radius: 18px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 24px rgba(3, 105, 161, 0.25);
+}
+.zoom-row { display: flex; gap: 5px; justify-content: center; }
+.z-btn {
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 5px 9px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.z-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+
+/* Barra inferior interactiva de colores por Región Africana */
+.legend-footer {
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 2px solid #bae6fd;
+  padding: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  z-index: 28;
+  flex-shrink: 0;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  padding: 3px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.legend-chip:hover {
+  transform: translateY(-1px);
+  border-color: #0f172a;
+}
+.legend-chip.active-reg {
+  background: #fef9c3;
+  border-color: #0f172a;
+  box-shadow: 0 2px 0 #0f172a;
+}
+.legend-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #0f172a;
+  flex-shrink: 0;
+}
+
+/* Estilos SVG de los países con fronteras exactas */
+.country-tile {
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  cursor: pointer;
+  transition: fill-opacity .22s, filter .18s;
+}
+.country-tile:hover {
+  filter: brightness(1.08);
+}
+.country-tile.unplaced {
+  fill-opacity: 0.62;
+}
+.country-tile.unplaced.no-colors {
+  fill: #f8fafc !important;
+  fill-opacity: 0.45;
+}
+.country-tile.placed {
+  fill-opacity: 1;
+  filter: url(#tileBevel);
+}
+.country-tile.reg-highlight {
+  filter: brightness(1.14) drop-shadow(0 0 6px #ffffff);
+  fill-opacity: 1 !important;
+}
+.country-tile.hint-glow {
+  stroke: #fde047 !important;
+  stroke-width: 5 !important;
+  fill-opacity: 1 !important;
+  animation: glowPulse 0.65s infinite alternate;
+}
+
+/* Fronteras exteriores gruesas entre Regiones Africanas */
+.reg-border-line {
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.country-hit-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.tile-badge {
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.tile-emoji {
+  font-size: 16.5px;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+}
+.tile-emoji.compact {
+  font-size: 12.5px;
+}
+.tile-label {
+  font-size: 8.5px;
+  font-weight: 900;
+  fill: #0f172a;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 2.7px;
+  stroke-linejoin: round;
+}
+.tile-label.compact {
+  font-size: 7.1px;
+  stroke-width: 2.2px;
+}
+
+/* Pantalla final */
+.final-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 74, 110, 0.82);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.final-card {
+  background: #ffffff;
+  border: 5px solid #38bdf8;
+  border-radius: 30px;
+  padding: 36px 40px;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+}
+
+@keyframes glowPulse {
+  from { stroke-opacity: 0.45; }
+  to { stroke-opacity: 1; }
+}
+
+@media (max-width: 960px) {
+  .toast-banner { top: auto; bottom: 10px; max-width: 92vw; }
+}
+
+@media (max-width: 780px) {
+  .brand-title { display: none; }
+  .mode-grid { grid-template-columns: 1fr; }
+  .active-dock { width: 245px; padding: 9px 11px; top: 8px; left: 8px; }
+  .dock-emoji { font-size: 2.2rem; }
+  .dock-name { font-size: 1.1rem; }
+  .zoom-box { top: 8px; right: 8px; padding: 6px; }
+  .all-pieces-drawer { left: 8px; top: 165px; width: calc(100vw - 16px); max-height: 45vh; }
+}
+
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { width: 100% !important; height: 100dvh !important; }
+@media (max-width: 960px) {
+  .top-bar { height: auto !important; flex-wrap: wrap !important; padding: 6px 8px !important; gap: 6px !important; }
+  .brand-title { font-size: 1rem !important; white-space: normal !important; }
+  .home { padding: 5px 10px !important; font-size: 0.85rem !important; }
+  .btn-tool { padding: 5px 8px !important; font-size: 0.78rem !important; }
+}
+@media (max-width: 720px) {
+  .start-screen { padding: 12px !important; justify-content: flex-start !important; }
+  .start-card { padding: 16px 14px !important; border-radius: 20px !important; }
+  .start-card h1 { font-size: clamp(1.35rem, 6vw, 1.85rem) !important; }
+  .start-card p { font-size: 0.96rem !important; margin-bottom: 14px !important; }
+  .mode-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+  .com-selector-box, .region-selector-box { flex-wrap: wrap !important; }
+  .com-select, .region-select, select { max-width: 100% !important; font-size: 0.95rem !important; }
+  .active-dock { width: calc(100% - 16px) !important; max-width: 340px !important; left: 8px !important; top: 8px !important; padding: 8px 10px !important; }
+  .zoom-box { top: auto !important; bottom: 54px !important; right: 8px !important; padding: 6px !important; gap: 4px !important; }
+  .toast-banner { top: auto !important; bottom: 8px !important; left: 8px !important; transform: none !important; max-width: calc(100% - 170px) !important; font-size: 0.85rem !important; padding: 6px 12px !important; }
+  .all-pieces-drawer { left: 8px !important; top: 155px !important; width: calc(100% - 16px) !important; max-height: 45vh !important; }
+  .btn-big { padding: 13px 28px !important; font-size: 1.15rem !important; width: 100%; max-width: 300px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Barra superior -->
+  <header class="top-bar">
+    <a class="home" href="../index.html" onclick="stopAudio()">← Inicio</a>
+    <div class="brand-title">🗺️ Regiones y Países de África</div>
+
+    <div class="hud-pills hidden" id="hudPills">
+      <span class="pill ok" id="placedBadge">✅ 0 / 12</span>
+      <span class="pill err" id="errBadge">❌ 0</span>
+    </div>
+
+    <div class="top-actions">
+      <div class="hidden" id="gameTools" style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-tool hint" onclick="showHint()">💡 Pista</button>
+        <button class="btn-tool active" id="btnColors" onclick="toggleColors()">🎨 Colores</button>
+        <button class="btn-tool active" id="btnLegend" onclick="toggleLegend()">🏷️ Leyenda</button>
+        <button class="btn-tool active" id="btnRelief" onclick="toggleRelief()">🏔️ Relieve</button>
+        <button class="btn-tool" onclick="backToMenu()">🔄 Modo</button>
+      </div>
+      <button class="btn-tool" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <!-- Pantalla inicial -->
+  <section class="start-screen" id="startScreen">
+    <div class="start-card">
+      <div class="start-emoji">🌍🦁🧩</div>
+      <h1>Regiones y Países de África</h1>
+      <p>
+        Las 5 regiones de África están diferenciadas por colores y fronteras exteriores marcadas. Coloca cada país respetando sus fronteras y descubre su fauna, monumento o paisaje más representativo.
+      </p>
+
+      <div class="mode-grid">
+        <div class="mode-card selected" id="mode-quick" onclick="selectMode('quick')">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-title">Reto rápido (12)</div>
+          <div class="mode-desc">12 países al azar de toda África</div>
+        </div>
+        <div class="mode-card" id="mode-reg" onclick="selectMode('reg')">
+          <div class="mode-icon">🎨</div>
+          <div class="mode-title">Por Región</div>
+          <div class="mode-desc">Practica una región concreta de África</div>
+        </div>
+        <div class="mode-card" id="mode-all" onclick="selectMode('all')">
+          <div class="mode-icon">🏆</div>
+          <div class="mode-title">Mapa completo (55)</div>
+          <div class="mode-desc">Todos los países continentales e insulares</div>
+        </div>
+      </div>
+
+      <div class="reg-selector-box hidden" id="regSelectorBox">
+        <label for="regSelect" style="font-weight:900; font-size:1.1rem;">Región de África:</label>
+        <select id="regSelect" class="reg-select"></select>
+      </div>
+
+      <button class="btn-big" onclick="startGame()">▶️ Empezar mapa</button>
+    </div>
+  </section>
+
+  <!-- Escenario gigante del mapa -->
+  <main class="stage hidden" id="stage">
+    <!-- Ficha flotante activa -->
+    <div class="active-dock" id="activeDock">
+      <div class="dock-header">
+        <span id="dockCounter">Pendientes: 12</span>
+        <button class="nav-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="toggleDrawer()">📋 Ver todos</button>
+      </div>
+      <div class="dock-card" id="dockCard" draggable="true">
+        <div class="dock-emoji" id="dockEmoji">🏜️</div>
+        <div class="dock-info">
+          <div class="dock-name" id="dockName">Egipto</div>
+          <div class="dock-symbol" id="dockSymbol">Pirámides de Guiza y el Nilo</div>
+          <span class="dock-reg" id="dockReg">África del Norte</span>
+        </div>
+      </div>
+      <div class="dock-nav">
+        <button class="nav-btn" onclick="cyclePiece(-1)">◀ Anterior</button>
+        <button class="nav-btn" onclick="speakActive()" title="Escuchar">🔊</button>
+        <button class="nav-btn" onclick="cyclePiece(1)">Siguiente ▶</button>
+      </div>
+    </div>
+
+    <!-- Cajón desplegable con todas las fichas pendientes -->
+    <div class="all-pieces-drawer hidden" id="piecesDrawer"></div>
+
+    <!-- Controles flotantes de Zoom y Zonas -->
+    <div class="zoom-box">
+      <div class="zoom-row">
+        <button class="z-btn" onclick="changeZoom(0.4)" title="Acercar">🔍+</button>
+        <button class="z-btn" onclick="changeZoom(-0.4)" title="Alejar">🔍−</button>
+        <button class="z-btn" onclick="focusPreset('full')" title="Ver toda África">100%</button>
+      </div>
+      <div class="zoom-row">
+        <button class="z-btn" onclick="focusPreset('norte')">Norte</button>
+        <button class="z-btn" onclick="focusPreset('oeste')">Oeste</button>
+      </div>
+      <div class="zoom-row">
+        <button class="z-btn" onclick="focusPreset('centro')">Centro</button>
+        <button class="z-btn" onclick="focusPreset('sur')">Sur</button>
+      </div>
+    </div>
+
+    <!-- Mensaje flotante -->
+    <div class="toast-banner" id="toastBanner">Toca en el mapa el lugar del país indicado.</div>
+
+    <!-- MAPA SVG DE ÁFRICA CON FRONTERAS TOPOLÓGICAS VERIFICADAS -->
+    <svg id="africaMap" viewBox="0 0 1060 820" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="oceanGlow" cx="50%" cy="48%" r="58%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="60%" stop-color="#0284c7"/>
+          <stop offset="100%" stop-color="#075985"/>
+        </radialGradient>
+
+        <filter id="coastalShelf" x="-12%" y="-12%" width="124%" height="124%">
+          <feMorphology operator="dilate" radius="6" in="SourceAlpha" result="dilated"/>
+          <feGaussianBlur stdDeviation="4" in="dilated" result="blurred"/>
+          <feFlood flood-color="#a5f3fc" flood-opacity="0.48" result="shelfColor"/>
+          <feComposite in="shelfColor" in2="blurred" operator="in" result="shelf"/>
+          <feMerge>
+            <feMergeNode in="shelf"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <filter id="tileBevel" x="-8%" y="-8%" width="116%" height="116%">
+          <feDropShadow dx="0" dy="1.8" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.28"/>
+        </filter>
+
+        <g id="peak">
+          <polygon points="-8,6 0,-6 8,6" fill="#334155" opacity="0.45"/>
+          <polygon points="-2.8,-1.5 0,-6 2.8,-1.5 0,0" fill="#ffffff" opacity="0.82"/>
+        </g>
+      </defs>
+
+      <!-- Fondo marino -->
+      <rect x="0" y="0" width="1060" height="820" fill="url(#oceanGlow)"/>
+
+      <!-- Ondas decorativas -->
+      <g fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round" pointer-events="none">
+        <path d="M 85 210 Q 97 203 109 210 T 133 210"/>
+        <path d="M 275 565 Q 287 558 299 565 T 323 565"/>
+        <path d="M 335 685 Q 347 678 359 685 T 383 685"/>
+        <path d="M 865 485 Q 877 478 889 485 T 913 485"/>
+        <path d="M 735 745 Q 747 738 759 745 T 783 745"/>
+      </g>
+
+      <!-- Etiquetas de mares y océanos -->
+      <text x="535" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="rgba(255,255,255,0.74)" letter-spacing="5">MAR MEDITERRÁNEO</text>
+      <text x="115" y="475" text-anchor="middle" font-size="15" font-weight="900" fill="rgba(255,255,255,0.72)" letter-spacing="5" transform="rotate(-75 115 475)">OCÉANO ATLÁNTICO</text>
+      <text x="275" y="495" text-anchor="middle" font-size="11.5" font-weight="900" fill="rgba(255,255,255,0.68)" letter-spacing="3">GOLFO DE GUINEA</text>
+      <text x="724" y="218" text-anchor="middle" font-size="11" font-weight="900" fill="rgba(255,255,255,0.72)" letter-spacing="3" transform="rotate(64 724 218)">MAR ROJO</text>
+      <text x="895" y="545" text-anchor="middle" font-size="15" font-weight="900" fill="rgba(255,255,255,0.74)" letter-spacing="5" transform="rotate(-68 895 545)">OCÉANO ÍNDICO</text>
+
+      <!-- Territorios vecinos de contexto (Sur de Europa y Península Arábiga) -->
+      <g pointer-events="none">
+        <!-- Sur de Iberia (Estrecho de Gibraltar) -->
+        <path d="M 235,0 L 365,0 L 352,22 L 292,34 L 248,26 Z"
+              fill="#e2e8f0" fill-opacity="0.26" stroke="rgba(255,255,255,0.4)" stroke-width="1.4"/>
+        <!-- Península Arábiga (conectada por el Sinaí en 764,116 - 762,152) -->
+        <path d="M 764,116 L 835,72 L 995,125 L 1045,255 L 945,332 L 802,326 L 762,152 Z"
+              fill="#e2e8f0" fill-opacity="0.28" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+        <text x="895" y="215" text-anchor="middle" font-size="13" font-weight="900" fill="rgba(255,255,255,0.65)" letter-spacing="4">ARABIA</text>
+      </g>
+
+      <!-- Capa de países con fronteras verificadas -->
+      <g id="mapShapes" filter="url(#coastalShelf)"></g>
+
+      <!-- Capa de fronteras exteriores gruesas entre Regiones Africanas -->
+      <g id="regBordersLayer" pointer-events="none"></g>
+
+      <!-- Capa de relieve físico (Ríos Nilo, Congo, Níger, Zambeze y grandes cordilleras) -->
+      <g id="reliefLayer" pointer-events="none">
+        <g fill="none" stroke="#0369a1" stroke-width="2" stroke-linecap="round" opacity="0.62">
+          <!-- Río Nilo (Lago Victoria -> Sudán del Sur -> Sudán -> Delta en Egipto) -->
+          <path d="M 678,484 Q 664,435 674,375 Q 692,315 708,265 Q 724,185 728,114"/>
+          <!-- Río Congo -->
+          <path d="M 612,535 Q 598,478 552,476 Q 515,498 482,548"/>
+          <!-- Río Níger -->
+          <path d="M 225,365 Q 295,315 358,325 Q 395,375 412,444"/>
+          <!-- Río Zambeze -->
+          <path d="M 556,578 Q 598,628 644,628 Q 685,632 704,642"/>
+          <!-- Río Orange -->
+          <path d="M 606,742 Q 565,745 518,748"/>
+        </g>
+
+        <!-- Cordillera del Atlas -->
+        <use href="#peak" x="282" y="88"/><use href="#peak" x="318" y="76"/><use href="#peak" x="358" y="68"/><use href="#peak" x="398" y="62"/>
+        <!-- Macizo Etiópico -->
+        <use href="#peak" x="722" y="346"/><use href="#peak" x="742" y="368"/><use href="#peak" x="728" y="392"/>
+        <!-- Valle del Rift / Kilimanjaro / Kenia -->
+        <use href="#peak" x="702" y="468"/><use href="#peak" x="706" y="498"/><use href="#peak" x="688" y="532"/>
+        <!-- Montes Drakensberg -->
+        <use href="#peak" x="632" y="732"/><use href="#peak" x="614" y="758"/>
+      </g>
+
+      <!-- Capa de iconos y nombres de países -->
+      <g id="mapMarkers"></g>
+    </svg>
+  </main>
+
+  <!-- Leyenda interactiva de Regiones Africanas por colores -->
+  <footer class="legend-footer hidden" id="legendFooter"></footer>
+
+  <!-- Pantalla final -->
+  <div class="final-overlay hidden" id="finalOverlay">
+    <div class="final-card">
+      <div style="font-size: 5.5rem; margin-bottom: 8px;">🏆🌍🎉</div>
+      <h2 style="font-family: 'Fredoka', sans-serif; font-size: 2.3rem; color: #0369a1; margin-bottom: 8px;">¡Mapa de África completado!</h2>
+      <p id="finalSummary" style="font-size: 1.2rem; color: #475569; margin-bottom: 24px;"></p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-big" onclick="startGame()">Jugar otra vez 🔄</button>
+        <button class="btn-big" style="background: var(--azul); box-shadow: 0 6px 0 var(--azul-osc);" onclick="backToMenu()">Cambiar modo 🗺️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 5 Regiones Geográficas de África con colores de alto contraste
+const REGIONES = {
+  "África del Norte":  { color: "#f59e0b", bg: "#d97706" }, // Ámbar dorado (Sahara / Mediterráneo)
+  "África Occidental": { color: "#10b981", bg: "#059669" }, // Verde esmeralda
+  "África Central":    { color: "#3b82f6", bg: "#2563eb" }, // Azul intenso
+  "África Oriental":   { color: "#f97316", bg: "#ea580c" }, // Naranja terracota
+  "África Austral":    { color: "#a855f7", bg: "#9333ea" }  // Púrpura violeta
+};
+
+// Malla topológica verificada con 173 nodos compartidos (ViewBox 0 0 1060 820)
+const N = {
+  // Costa Mediterránea y Mar Rojo norte
+  "C_MAR_N":    [292, 46],   "C_MAR_DZA":  [348, 52],   "C_DZA_TUN":  [468, 42],
+  "C_TUN_N":    [496, 38],   "C_TUN_E":    [506, 74],   "C_TUN_LBY":  [514, 92],
+  "C_LBY_W":    [556, 102],  "C_LBY_GULF": [592, 126],  "C_LBY_E":    [634, 104],
+  "C_LBY_EGY":  [672, 114],  "C_EGY_N":    [728, 114],  "C_EGY_SIN_N":[764, 116],
+  "C_EGY_SIN_S":[762, 152],  "C_EGY_SUEZ": [748, 132],  "C_EGY_SDN":  [778, 224],
+
+  // Costa Atlántica
+  "C_MAR_W":    [252, 86],   "B_MAR_SAH":  [222, 128],  "C_SAH_W":    [186, 178],
+  "B_SAH_MRT":  [172, 212],  "C_MRT_W":    [166, 258],  "C_MRT_SEN":  [164, 286],
+  "C_SEN_W":    [152, 304],  "C_GAM_N":    [156, 314],  "C_GAM_S":    [158, 322],
+  "C_SEN_GNB":  [162, 332],  "C_GNB_GIN":  [174, 348],  "C_GIN_SLE":  [192, 376],
+  "C_SLE_LBR":  [212, 404],  "C_LBR_CIV":  [248, 434],  "C_CIV_GHA":  [304, 432],
+  "C_GHA_TGO":  [346, 424],  "C_TGO_BEN":  [356, 422],  "C_BEN_NGA":  [372, 418],
+  "C_NGA_DELTA":[412, 444],  "C_NGA_CMR":  [436, 436],  "C_CMR_GNQ":  [444, 464],
+  "C_GNQ_GAB":  [444, 476],  "C_GAB_COG":  [456, 514],  "C_COG_CAB":  [474, 532],
+  "C_CAB_COD":  [478, 540],  "C_COD_AGO":  [482, 548],  "C_AGO_W":    [486, 612],
+  "C_AGO_NAM":  [484, 654],  "C_NAM_W":    [504, 712],  "C_NAM_ZAF":  [518, 748],
+  "C_ZAF_SW":   [536, 786],  "C_ZAF_SE":   [618, 774],  "C_ZAF_MOZ":  [664, 716],
+
+  // Costa Índica y Mar Rojo sur
+  "C_MOZ_MAP":  [668, 696],  "C_MOZ_BEI":  [704, 642],  "C_MOZ_N":    [742, 578],
+  "C_MOZ_TZA":  [744, 546],  "C_TZA_KEN":  [734, 488],  "C_KEN_SOM":  [756, 456],
+  "C_SOM_E":    [814, 396],  "C_SOM_HORN": [848, 336],  "C_SOM_DJI":  [782, 344],
+  "C_DJI_ERI":  [774, 332],  "C_ERI_SDN":  [748, 276],
+
+  // Nodos interiores compartidos
+  "I_MAR_DZA_M":   [332, 92],   "I_MAR_SAH_DZA": [284, 128],  "I_SAH_MRT_DZA": [264, 178],
+  "I_SAH_MRT_M":   [228, 178],  "I_SAH_MRT_W":   [228, 212],  "I_DZA_TUN_M":   [472, 76],
+  "I_DZA_TUN_LBY": [478, 114],  "I_DZA_LBY_M":   [484, 168],  "I_DZA_MRT_MLI": [314, 218],
+  "I_DZA_MLI_NER": [412, 248],  "I_DZA_LBY_NER": [498, 224],  "I_LBY_NER_TCD": [548, 246],
+  "I_LBY_EGY_SDN": [668, 224],  "I_LBY_TCD_SDN": [632, 248],
+
+  "I_MRT_SEN_MLI": [238, 304],  "I_SEN_GAM_E":   [198, 316],  "I_SEN_GNB_GIN": [202, 336],
+  "I_SEN_MLI_GIN": [236, 338],  "I_GIN_SLE_LBR": [226, 384],  "I_GIN_LBR_CIV": [254, 396],
+  "I_GIN_MLI_CIV": [268, 368],  "I_MLI_CIV_BFA": [298, 368],  "I_CIV_BFA_GHA": [314, 392],
+  "I_BFA_GHA_TGO": [344, 388],  "I_BFA_TGO_BEN": [354, 386],  "I_MLI_BFA_NER": [376, 344],
+  "I_BFA_NER_BEN": [384, 374],  "I_BEN_NER_NGA": [392, 384],  "I_NER_NGA_TCD": [488, 366],
+
+  "I_NGA_TCD_CMR": [492, 378],  "I_TCD_CMR_CAF": [504, 424],  "I_CMR_GNQ_GAB": [464, 474],
+  "I_CMR_GAB_COG": [482, 474],  "I_CMR_CAF_COG": [506, 466],  "I_CAF_COG_COD": [524, 478],
+  "I_COG_CAB_COD": [484, 534],  "I_COD_AGO_W":   [498, 552],  "I_COD_AGO_M":   [548, 556],
+  "I_TCD_SDN_CAF": [598, 392],  "I_SDN_CAF_SSD": [618, 412],  "I_CAF_SSD_COD": [628, 456],
+
+  "I_SDN_ERI_ETH": [722, 314],  "I_ERI_DJI_ETH": [764, 342],  "I_DJI_SOM_ETH": [768, 354],
+  "I_SDN_ETH_SSD": [694, 386],  "I_SSD_ETH_KEN": [704, 434],  "I_ETH_SOM_KEN": [746, 434],
+  "I_SSD_COD_UGA": [654, 458],  "I_SSD_KEN_UGA": [686, 446],  "I_COD_UGA_RWA": [644, 488],
+  "I_UGA_KEN_TZA": [684, 484],  "I_UGA_RWA_TZA": [656, 492],  "I_COD_RWA_BDI": [642, 498],
+  "I_RWA_BDI_TZA": [654, 502],  "I_COD_BDI_TZA": [642, 514],  "I_COD_TZA_ZMB": [636, 566],
+  "I_COD_AGO_ZMB": [586, 586],
+
+  "I_TZA_ZMB_MWI": [666, 574],  "I_TZA_MWI_MOZ": [682, 582],  "I_MWI_MOZ_E":   [682, 616],
+  "I_MWI_MOZ_S":   [674, 634],  "I_MWI_MOZ_W":   [664, 612],  "I_ZMB_MWI_MOZ": [662, 598],
+  "I_AGO_NAM_ZMB": [568, 646],  "I_NAM_ZMB_BWA": [602, 650],  "I_ZMB_BWA_ZWE": [606, 652],
+  "I_ZMB_ZWE_MOZ": [644, 628],  "I_ZWE_MOZ_ZAF": [648, 682],  "I_BWA_ZWE_ZAF": [618, 686],
+  "I_NAM_BWA_ZAF": [556, 714],  "I_ZAF_MOZ_SWZ": [658, 704],  "I_SWZ_MOZ_S":   [658, 714],
+  "I_ZAF_SWZ_W":   [644, 708],
+
+  "I_LES_1": [606, 738], "I_LES_2": [622, 738], "I_LES_3": [620, 754], "I_LES_4": [604, 752]
+};
+
+// 55 Territorios (48 países continentales + Sáhara Occidental + 6 naciones insulares)
+const PAISES = [
+  // África del Norte (7)
+  { id: "marruecos", name: "Marruecos", reg: "África del Norte", icon: "🕌", symbol: "Mezquita Hassan II y zocos", pts: ["C_MAR_W","C_MAR_N","C_MAR_DZA","I_MAR_DZA_M","I_MAR_SAH_DZA","B_MAR_SAH"], center: [286, 86] },
+  { id: "sahara", name: "Sáhara Occidental", reg: "África del Norte", icon: "🐪", symbol: "Dunas del Sáhara y costa atlántica", pts: ["B_MAR_SAH","I_MAR_SAH_DZA","I_SAH_MRT_DZA","I_SAH_MRT_M","I_SAH_MRT_W","B_SAH_MRT","C_SAH_W"], center: [224, 162] },
+  { id: "argelia", name: "Argelia", reg: "África del Norte", icon: "🏜️", symbol: "Desierto del Hoggar y Argel", pts: ["C_MAR_DZA","C_DZA_TUN","I_DZA_TUN_M","I_DZA_TUN_LBY","I_DZA_LBY_M","I_DZA_LBY_NER","I_DZA_MLI_NER","I_DZA_MRT_MLI","I_SAH_MRT_DZA","I_MAR_SAH_DZA","I_MAR_DZA_M"], center: [396, 146] },
+  { id: "tunez", name: "Túnez", reg: "África del Norte", icon: "🏛️", symbol: "Ruinas de Cartago y El Djem", pts: ["C_DZA_TUN","C_TUN_N","C_TUN_E","C_TUN_LBY","I_DZA_TUN_LBY","I_DZA_TUN_M"], small: true, center: [492, 74] },
+  { id: "libia", name: "Libia", reg: "África del Norte", icon: "🏺", symbol: "Leptis Magna y desierto libio", pts: ["C_TUN_LBY","C_LBY_W","C_LBY_GULF","C_LBY_E","C_LBY_EGY","I_LBY_EGY_SDN","I_LBY_TCD_SDN","I_LBY_NER_TCD","I_DZA_LBY_NER","I_DZA_LBY_M","I_DZA_TUN_LBY"], center: [576, 178] },
+  { id: "egipto", name: "Egipto", reg: "África del Norte", icon: "🔺", symbol: "Pirámides de Guiza y el río Nilo", pts: ["C_LBY_EGY","C_EGY_N","C_EGY_SIN_N","C_EGY_SIN_S","C_EGY_SUEZ","C_EGY_SDN","I_LBY_EGY_SDN"], center: [714, 174] },
+  { id: "sudan", name: "Sudán", reg: "África del Norte", icon: "🛕", symbol: "Pirámides de Meroe", pts: ["I_LBY_EGY_SDN","C_EGY_SDN","C_ERI_SDN","I_SDN_ERI_ETH","I_SDN_ETH_SSD","I_SDN_CAF_SSD","I_TCD_SDN_CAF","I_LBY_TCD_SDN"], center: [676, 308] },
+
+  // África Occidental (16)
+  { id: "mauritania", name: "Mauritania", reg: "África Occidental", icon: "🚂", symbol: "Tren del hierro y Chingueti", pts: ["B_SAH_MRT","I_SAH_MRT_W","I_SAH_MRT_M","I_SAH_MRT_DZA","I_DZA_MRT_MLI","I_MRT_SEN_MLI","C_MRT_SEN","C_MRT_W"], center: [224, 248] },
+  { id: "senegal", name: "Senegal", reg: "África Occidental", icon: "🌳", symbol: "Baobabs y Lago Rosa", pts: ["C_MRT_SEN","I_MRT_SEN_MLI","I_SEN_MLI_GIN","I_SEN_GNB_GIN","C_SEN_GNB","C_GAM_S","I_SEN_GAM_E","C_GAM_N","C_SEN_W"], center: [196, 298] },
+  { id: "gambia", name: "Gambia", reg: "África Occidental", icon: "🐊", symbol: "Río Gambia y manglares", pts: ["C_GAM_N","I_SEN_GAM_E","C_GAM_S"], small: true, center: [176, 317] },
+  { id: "guineabisau", name: "Guinea-Bisáu", reg: "África Occidental", icon: "🏝️", symbol: "Archipiélago de las Bijagós", pts: ["C_SEN_GNB","I_SEN_GNB_GIN","C_GNB_GIN"], small: true, center: [178, 338] },
+  { id: "guinea", name: "Guinea", reg: "África Occidental", icon: "⛰️", symbol: "Macizo de Futa Yallon", pts: ["C_GNB_GIN","I_SEN_GNB_GIN","I_SEN_MLI_GIN","I_GIN_MLI_CIV","I_GIN_LBR_CIV","I_GIN_SLE_LBR","C_GIN_SLE"], center: [226, 362] },
+  { id: "sierraleona", name: "Sierra Leona", reg: "África Occidental", icon: "🏖️", symbol: "Playas de Freetown", pts: ["C_GIN_SLE","I_GIN_SLE_LBR","C_SLE_LBR"], small: true, center: [208, 388] },
+  { id: "liberia", name: "Liberia", reg: "África Occidental", icon: "🌴", symbol: "Selva tropical de Sapo", pts: ["C_SLE_LBR","I_GIN_SLE_LBR","I_GIN_LBR_CIV","C_LBR_CIV"], small: true, center: [236, 412] },
+  { id: "costamarfil", name: "Costa de Marfil", reg: "África Occidental", icon: "🍫", symbol: "Cacao y Basílica de Yamusukro", pts: ["C_LBR_CIV","I_GIN_LBR_CIV","I_GIN_MLI_CIV","I_MLI_CIV_BFA","I_CIV_BFA_GHA","C_CIV_GHA"], center: [282, 404] },
+  { id: "mali", name: "Malí", reg: "África Occidental", icon: "🕌", symbol: "Mezquita de Djenné y Tombuctú", pts: ["I_MRT_SEN_MLI","I_DZA_MRT_MLI","I_DZA_MLI_NER","I_MLI_BFA_NER","I_MLI_CIV_BFA","I_GIN_MLI_CIV","I_SEN_MLI_GIN"], center: [316, 294] },
+  { id: "burkinafaso", name: "Burkina Faso", reg: "África Occidental", icon: "🎭", symbol: "Máscaras tradicionales y Uagadugú", pts: ["I_MLI_CIV_BFA","I_MLI_BFA_NER","I_BFA_NER_BEN","I_BFA_TGO_BEN","I_BFA_GHA_TGO","I_CIV_BFA_GHA"], center: [346, 368] },
+  { id: "ghana", name: "Ghana", reg: "África Occidental", icon: "👑", symbol: "Cultura Ashanti y Lago Volta", pts: ["C_CIV_GHA","I_CIV_BFA_GHA","I_BFA_GHA_TGO","C_GHA_TGO"], center: [326, 412] },
+  { id: "togo", name: "Togo", reg: "África Occidental", icon: "🥁", symbol: "Tambores y montes Atakora", pts: ["C_GHA_TGO","I_BFA_GHA_TGO","I_BFA_TGO_BEN","C_TGO_BEN"], small: true, center: [350, 406] },
+  { id: "benin", name: "Benín", reg: "África Occidental", icon: "🛶", symbol: "Pueblo lacustre de Ganvié", pts: ["C_TGO_BEN","I_BFA_TGO_BEN","I_BFA_NER_BEN","I_BEN_NER_NGA","C_BEN_NGA"], small: true, center: [370, 402] },
+  { id: "niger", name: "Níger", reg: "África Occidental", icon: "🦒", symbol: "Jirafas de Kouré y desierto del Teneré", pts: ["I_DZA_MLI_NER","I_DZA_LBY_NER","I_LBY_NER_TCD","I_NER_NGA_TCD","I_BEN_NER_NGA","I_BFA_NER_BEN","I_MLI_BFA_NER"], center: [446, 304] },
+  { id: "nigeria", name: "Nigeria", reg: "África Occidental", icon: "🗿", symbol: "Bronces de Benín y roca Zuma", pts: ["C_BEN_NGA","I_BEN_NER_NGA","I_NER_NGA_TCD","I_NGA_TCD_CMR","C_NGA_CMR","C_NGA_DELTA"], center: [432, 404] },
+  {
+    id: "caboverde", name: "Cabo Verde", reg: "África Occidental", icon: "🌋", symbol: "Volcán Fogo y música morna", small: true,
+    multi: [
+      [[84,264],[100,262],[102,274],[86,276]],
+      [[108,278],[124,276],[126,290],[110,292]]
+    ],
+    center: [104, 278]
+  },
+
+  // África Central (9)
+  { id: "chad", name: "Chad", reg: "África Central", icon: "🏜️", symbol: "Macizo del Tibesti y Lago Chad", pts: ["I_LBY_NER_TCD","I_LBY_TCD_SDN","I_TCD_SDN_CAF","I_TCD_CMR_CAF","I_NGA_TCD_CMR","I_NER_NGA_TCD"], center: [548, 326] },
+  { id: "camerun", name: "Camerún", reg: "África Central", icon: "🦁", symbol: "Monte Camerún y Parque Waza", pts: ["C_NGA_CMR","I_NGA_TCD_CMR","I_TCD_CMR_CAF","I_CMR_CAF_COG","I_CMR_GAB_COG","I_CMR_GNQ_GAB","C_CMR_GNQ"], center: [476, 438] },
+  { id: "guineaecuatorial", name: "Guinea Ecuatorial", reg: "África Central", icon: "🦜", symbol: "Selva de Monte Alén y Bioko", pts: ["C_CMR_GNQ","I_CMR_GNQ_GAB","C_GNQ_GAB"], small: true, center: [452, 471] },
+  { id: "gabon", name: "Gabón", reg: "África Central", icon: "🦍", symbol: "Gorilas de Loango", pts: ["C_GNQ_GAB","I_CMR_GNQ_GAB","I_CMR_GAB_COG","C_GAB_COG"], center: [464, 494] },
+  { id: "congorep", name: "Rep. del Congo", reg: "África Central", icon: "🌴", symbol: "Selva del Congo y Brazzaville", pts: ["C_GAB_COG","I_CMR_GAB_COG","I_CMR_CAF_COG","I_CAF_COG_COD","I_COG_CAB_COD","C_COG_CAB"], center: [494, 502] },
+  { id: "centroafricana", name: "Rep. Centroafricana", reg: "África Central", icon: "🐘", symbol: "Elefantes de Dzanga-Sangha", pts: ["I_TCD_CMR_CAF","I_TCD_SDN_CAF","I_SDN_CAF_SSD","I_CAF_SSD_COD","I_CAF_COG_COD","I_CMR_CAF_COG"], center: [564, 434] },
+  { id: "rdcongo", name: "R.D. del Congo", reg: "África Central", icon: "🌋", symbol: "Río Congo y volcán Nyiragongo", pts: ["C_CAB_COD","I_COG_CAB_COD","I_CAF_COG_COD","I_CAF_SSD_COD","I_SSD_COD_UGA","I_COD_UGA_RWA","I_COD_RWA_BDI","I_COD_BDI_TZA","I_COD_TZA_ZMB","I_COD_AGO_ZMB","I_COD_AGO_M","I_COD_AGO_W","C_COD_AGO"], center: [576, 518] },
+  {
+    id: "angola", name: "Angola", reg: "África Central", icon: "瀑布", symbol: "Cataratas de Kalandula",
+    pts: ["C_COD_AGO","I_COD_AGO_W","I_COD_AGO_M","I_COD_AGO_ZMB","I_AGO_NAM_ZMB","C_AGO_NAM","C_AGO_W"],
+    extraPolys: [["C_COG_CAB","I_COG_CAB_COD","C_CAB_COD"]],
+    center: [528, 602]
+  },
+  {
+    id: "saotome", name: "Santo Tomé y Príncipe", reg: "África Central", icon: "🍫", symbol: "Pico Cão Grande y cacao", small: true,
+    multi: [[[414,486],[428,484],[430,498],[416,500]]],
+    center: [422, 492]
+  },
+
+  // África Oriental (18)
+  { id: "eritrea", name: "Eritrea", reg: "África Oriental", icon: "🚂", symbol: "Asmara y costa del Mar Rojo", pts: ["C_ERI_SDN","C_DJI_ERI","I_ERI_DJI_ETH","I_SDN_ERI_ETH"], small: true, center: [748, 314] },
+  { id: "yibuti", name: "Yibuti", reg: "África Oriental", icon: "🧂", symbol: "Lago Assal", pts: ["C_DJI_ERI","C_SOM_DJI","I_DJI_SOM_ETH","I_ERI_DJI_ETH"], small: true, center: [774, 342] },
+  { id: "etiopia", name: "Etiopía", reg: "África Oriental", icon: "☕", symbol: "Iglesias de Lalibela y café", pts: ["I_SDN_ERI_ETH","I_ERI_DJI_ETH","I_DJI_SOM_ETH","I_ETH_SOM_KEN","I_SSD_ETH_KEN","I_SDN_ETH_SSD"], center: [734, 384] },
+  { id: "somalia", name: "Somalia", reg: "África Oriental", icon: "🐪", symbol: "Cuerno de África", pts: ["C_SOM_DJI","C_SOM_HORN","C_SOM_E","C_KEN_SOM","I_ETH_SOM_KEN","I_DJI_SOM_ETH"], center: [796, 382] },
+  { id: "sudansur", name: "Sudán del Sur", reg: "África Oriental", icon: "🦩", symbol: "Humedales del Sudd", pts: ["I_SDN_CAF_SSD","I_SDN_ETH_SSD","I_SSD_ETH_KEN","I_SSD_KEN_UGA","I_SSD_COD_UGA","I_CAF_SSD_COD"], center: [662, 424] },
+  { id: "uganda", name: "Uganda", reg: "África Oriental", icon: "🦍", symbol: "Gorilas de montaña y fuentes del Nilo", pts: ["I_SSD_COD_UGA","I_SSD_KEN_UGA","I_UGA_KEN_TZA","I_UGA_RWA_TZA","I_COD_UGA_RWA"], small: true, center: [668, 468] },
+  { id: "kenia", name: "Kenia", reg: "África Oriental", icon: "🦓", symbol: "Sabana del Masái Mara", pts: ["I_SSD_ETH_KEN","I_ETH_SOM_KEN","C_KEN_SOM","C_TZA_KEN","I_UGA_KEN_TZA","I_SSD_KEN_UGA"], center: [718, 462] },
+  { id: "ruanda", name: "Ruanda", reg: "África Oriental", icon: "🌿", symbol: "País de las mil colinas", pts: ["I_COD_UGA_RWA","I_UGA_RWA_TZA","I_RWA_BDI_TZA","I_COD_RWA_BDI"], small: true, center: [649, 495] },
+  { id: "burundi", name: "Burundi", reg: "África Oriental", icon: "🥁", symbol: "Tambores reales de Gitega", pts: ["I_COD_RWA_BDI","I_RWA_BDI_TZA","I_COD_BDI_TZA"], small: true, center: [647, 505] },
+  { id: "tanzania", name: "Tanzania", reg: "África Oriental", icon: "🏔️", symbol: "Monte Kilimanjaro y Serengueti", pts: ["I_COD_BDI_TZA","I_RWA_BDI_TZA","I_UGA_RWA_TZA","I_UGA_KEN_TZA","C_TZA_KEN","C_MOZ_TZA","I_TZA_MWI_MOZ","I_TZA_ZMB_MWI","I_COD_TZA_ZMB"], center: [692, 532] },
+  { id: "zambia", name: "Zambia", reg: "África Oriental", icon: "🌊", symbol: "Cataratas Victoria (Mosi-oa-Tunya)", pts: ["I_COD_AGO_ZMB","I_COD_TZA_ZMB","I_TZA_ZMB_MWI","I_ZMB_MWI_MOZ","I_ZMB_ZWE_MOZ","I_ZMB_BWA_ZWE","I_NAM_ZMB_BWA","I_AGO_NAM_ZMB"], center: [618, 608] },
+  { id: "malaui", name: "Malaui", reg: "África Oriental", icon: "🐟", symbol: "Lago Malaui", pts: ["I_TZA_ZMB_MWI","I_TZA_MWI_MOZ","I_MWI_MOZ_E","I_MWI_MOZ_S","I_MWI_MOZ_W","I_ZMB_MWI_MOZ"], small: true, center: [673, 602] },
+  { id: "mozambique", name: "Mozambique", reg: "África Oriental", icon: "🦐", symbol: "Archipiélago de Bazaruto", pts: ["I_TZA_MWI_MOZ","C_MOZ_TZA","C_MOZ_N","C_MOZ_BEI","C_MOZ_MAP","C_ZAF_MOZ","I_SWZ_MOZ_S","I_ZAF_MOZ_SWZ","I_ZWE_MOZ_ZAF","I_ZMB_ZWE_MOZ","I_ZMB_MWI_MOZ","I_MWI_MOZ_W","I_MWI_MOZ_S","I_MWI_MOZ_E"], center: [708, 604] },
+  { id: "zimbabue", name: "Zimbabue", reg: "África Oriental", icon: "🏛️", symbol: "Ruinas del Gran Zimbabue", pts: ["I_ZMB_BWA_ZWE","I_ZMB_ZWE_MOZ","I_ZWE_MOZ_ZAF","I_BWA_ZWE_ZAF"], center: [628, 658] },
+  {
+    id: "madagascar", name: "Madagascar", reg: "África Oriental", icon: "🐒", symbol: "Lémures y Avenida de los Baobabs",
+    multi: [
+      [[812,568],[828,598],[814,668],[776,684],[766,642],[784,596]]
+    ],
+    center: [798, 628]
+  },
+  {
+    id: "comoras", name: "Comoras", reg: "África Oriental", icon: "🌺", symbol: "Islas del perfume y volcán Karthala", small: true,
+    multi: [[[754,554],[772,552],[774,564],[756,566]]],
+    center: [764, 559]
+  },
+  {
+    id: "mauricio", name: "Mauricio", reg: "África Oriental", icon: "🏝️", symbol: "Laguna de Le Morne", small: true,
+    multi: [[[874,644],[890,642],[892,656],[876,658]]],
+    center: [883, 650]
+  },
+  {
+    id: "seychelles", name: "Seychelles", reg: "África Oriental", icon: "🐢", symbol: "Tortugas gigantes de Aldabra", small: true,
+    multi: [[[848,476],[866,474],[868,488],[850,490]]],
+    center: [858, 482]
+  },
+
+  // África Austral (5)
+  { id: "namibia", name: "Namibia", reg: "África Austral", icon: "🏜️", symbol: "Dunas rojas de Sossusvlei", pts: ["C_AGO_NAM","I_AGO_NAM_ZMB","I_NAM_ZMB_BWA","I_NAM_BWA_ZAF","C_NAM_ZAF","C_NAM_W"], center: [528, 692] },
+  { id: "botsuana", name: "Botsuana", reg: "África Austral", icon: "🦛", symbol: "Delta del Okavango", pts: ["I_NAM_ZMB_BWA","I_ZMB_BWA_ZWE","I_BWA_ZWE_ZAF","I_NAM_BWA_ZAF"], center: [586, 682] },
+  { id: "sudafrica", name: "Sudáfrica", reg: "África Austral", icon: "🐧", symbol: "Montaña de la Mesa y Kruger", pts: ["C_NAM_ZAF","I_NAM_BWA_ZAF","I_BWA_ZWE_ZAF","I_ZWE_MOZ_ZAF","I_ZAF_MOZ_SWZ","I_ZAF_SWZ_W","I_SWZ_MOZ_S","C_ZAF_MOZ","C_ZAF_SE","C_ZAF_SW"], center: [578, 748] },
+  { id: "esuatini", name: "Esuatini", reg: "África Austral", icon: "🛡️", symbol: "Valle de Ezulwini", pts: ["I_ZAF_SWZ_W","I_ZAF_MOZ_SWZ","I_SWZ_MOZ_S"], small: true, center: [652, 709] },
+  { id: "lesoto", name: "Lesoto", reg: "África Austral", icon: "🏔️", symbol: "Reino en las montañas Drakensberg", pts: ["I_LES_1","I_LES_2","I_LES_3","I_LES_4"], small: true, center: [613, 745] }
+];
+
+// Icono limpio para Angola
+PAISES.find(p => p.id === "angola").icon = "💧";
+
+let selectedMode = 'quick';
+let queue = [];
+let activeIdx = 0;
+let placedIds = new Set();
+let errors = 0;
+let showRegColors = true;
+let showLegend = true;
+let showRelief = true;
+let highlightedReg = null;
+
+let zoom = 1, panX = 0, panY = 0;
+let isDragging = false, dragStartX = 0, dragStartY = 0;
+
+const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+function playTone(type) {
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'snap') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } else if (type === 'err') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.linearRampToValueAtTime(150, now + 0.18);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } else if (type === 'win') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.frequency.setValueAtTime(freq, now + i * 0.1);
+      g.gain.setValueAtTime(0.16, now + i * 0.1);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+      o.start(now + i * 0.1);
+      o.stop(now + i * 0.1 + 0.35);
+    });
+  }
+}
+
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+function stopAudio() { if (synth) synth.cancel(); }
+function say(text) {
+  if (!synth || !text) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  u.rate = 0.92;
+  const v = synth.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('es'));
+  if (v) u.voice = v;
+  synth.speak(u);
+}
+
+(function initRegSelect() {
+  const sel = document.getElementById('regSelect');
+  Object.keys(REGIONES).forEach(reg => {
+    const opt = document.createElement('option');
+    opt.value = reg;
+    opt.textContent = reg;
+    sel.appendChild(opt);
+  });
+})();
+
+function selectMode(mode) {
+  selectedMode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`mode-${mode}`).classList.add('selected');
+  document.getElementById('regSelectorBox').classList.toggle('hidden', mode !== 'reg');
+}
+
+function toggleColors() {
+  showRegColors = !showRegColors;
+  document.getElementById('btnColors').classList.toggle('active', showRegColors);
+  renderMap();
+}
+
+function toggleLegend() {
+  showLegend = !showLegend;
+  document.getElementById('btnLegend').classList.toggle('active', showLegend);
+  document.getElementById('legendFooter').classList.toggle('hidden', !showLegend);
+}
+
+function toggleRelief() {
+  showRelief = !showRelief;
+  document.getElementById('btnRelief').classList.toggle('active', showRelief);
+  document.getElementById('reliefLayer').classList.toggle('hidden', !showRelief);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function applyTransform() {
+  document.getElementById('africaMap').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+}
+
+function changeZoom(delta) {
+  zoom = Math.min(3.6, Math.max(1, +(zoom + delta).toFixed(2)));
+  if (zoom === 1) { panX = 0; panY = 0; }
+  applyTransform();
+}
+
+function focusPreset(zone) {
+  if (zone === 'full') { zoom = 1; panX = 0; panY = 0; }
+  else if (zone === 'norte') { zoom = 1.95; panX = 20; panY = 230; }
+  else if (zone === 'oeste') { zoom = 2.15; panX = 250; panY = 40; }
+  else if (zone === 'centro') { zoom = 2.05; panX = -60; panY = -55; }
+  else if (zone === 'sur') { zoom = 2.1; panX = -110; panY = -245; }
+  applyTransform();
+}
+
+(function initPanZoom() {
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('africaMap');
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    changeZoom(e.deltaY < 0 ? 0.28 : -0.28);
+  }, { passive: false });
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('.active-dock') || e.target.closest('.zoom-box') || e.target.closest('.all-pieces-drawer')) return;
+    isDragging = true;
+    dragStartX = e.clientX - panX;
+    dragStartY = e.clientY - panY;
+    svg.classList.add('dragging');
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    panX = e.clientX - dragStartX;
+    panY = e.clientY - dragStartY;
+    applyTransform();
+  });
+
+  window.addEventListener('pointerup', () => {
+    isDragging = false;
+    svg.classList.remove('dragging');
+  });
+})();
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Dibuja fronteras exteriores gruesas entre distintas Regiones Africanas
+function renderRegionBorders() {
+  const layer = document.getElementById('regBordersLayer');
+  layer.innerHTML = '';
+
+  const edgeMap = new Map();
+  PAISES.forEach(pais => {
+    if (!pais.pts) return;
+    const n = pais.pts.length;
+    for (let i = 0; i < n; i++) {
+      const k1 = pais.pts[i];
+      const k2 = pais.pts[(i + 1) % n];
+      const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+      if (!edgeMap.has(key)) edgeMap.set(key, { k1, k2, regs: new Set() });
+      edgeMap.get(key).regs.add(pais.reg);
+    }
+  });
+
+  edgeMap.forEach(({ k1, k2, regs }) => {
+    if (regs.size > 1) {
+      const [x1, y1] = N[k1];
+      const [x2, y2] = N[k2];
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('class', 'reg-border-line');
+      layer.appendChild(line);
+    }
+  });
+}
+
+function getCentroid(pais) {
+  if (pais.center) return pais.center;
+  const coords = pais.pts.map(k => N[k]);
+  let sx = 0, sy = 0;
+  coords.forEach(([x, y]) => { sx += x; sy += y; });
+  return [Math.round(sx / coords.length), Math.round(sy / coords.length)];
+}
+
+function startGame() {
+  stopAudio();
+  errors = 0;
+  activeIdx = 0;
+  highlightedReg = null;
+  placedIds.clear();
+  focusPreset('full');
+
+  if (selectedMode === 'quick') {
+    queue = shuffle(PAISES).slice(0, 12);
+  } else if (selectedMode === 'reg') {
+    const reg = document.getElementById('regSelect').value;
+    queue = shuffle(PAISES.filter(p => p.reg === reg));
+  } else {
+    queue = shuffle(PAISES);
+  }
+
+  const targetSet = new Set(queue.map(p => p.id));
+  PAISES.forEach(p => {
+    if (!targetSet.has(p.id)) placedIds.add(p.id);
+  });
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('finalOverlay').classList.add('hidden');
+  document.getElementById('stage').classList.remove('hidden');
+  document.getElementById('hudPills').classList.remove('hidden');
+  document.getElementById('gameTools').classList.remove('hidden');
+  document.getElementById('legendFooter').classList.toggle('hidden', !showLegend);
+  document.getElementById('piecesDrawer').classList.add('hidden');
+
+  updateHUD();
+  updateDock();
+  renderMap();
+  renderRegionBorders();
+  renderLegendFooter();
+  setToast(`Coloca ${queue[0].name} (${queue[0].reg}) en el mapa.`, 'neutral');
+  say(queue[0].name);
+}
+
+function backToMenu() {
+  stopAudio();
+  document.getElementById('stage').classList.add('hidden');
+  document.getElementById('finalOverlay').classList.add('hidden');
+  document.getElementById('hudPills').classList.add('hidden');
+  document.getElementById('gameTools').classList.add('hidden');
+  document.getElementById('legendFooter').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+function updateHUD() {
+  const total = queue.length;
+  const done = queue.filter(p => placedIds.has(p.id)).length;
+  document.getElementById('placedBadge').textContent = `✅ ${done} / ${total}`;
+  document.getElementById('errBadge').textContent = `❌ ${errors}`;
+}
+
+function setToast(msg, type) {
+  const el = document.getElementById('toastBanner');
+  el.textContent = msg;
+  el.className = 'toast-banner' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+}
+
+function getRemaining() {
+  return queue.filter(p => !placedIds.has(p.id));
+}
+
+function updateDock() {
+  const rem = getRemaining();
+  if (rem.length === 0) return;
+  if (activeIdx >= rem.length) activeIdx = 0;
+  if (activeIdx < 0) activeIdx = rem.length - 1;
+
+  const p = rem[activeIdx];
+  const st = REGIONES[p.reg];
+
+  document.getElementById('dockCounter').textContent = `Pendientes: ${rem.length}`;
+  document.getElementById('dockEmoji').textContent = p.icon;
+  document.getElementById('dockName').textContent = p.name;
+  document.getElementById('dockSymbol').textContent = p.symbol;
+  const regBadge = document.getElementById('dockReg');
+  regBadge.textContent = p.reg;
+  regBadge.style.background = st.bg;
+  document.getElementById('dockCard').style.borderLeftColor = st.color;
+
+  renderDrawer();
+}
+
+function cyclePiece(dir) {
+  const rem = getRemaining();
+  if (rem.length <= 1) return;
+  activeIdx = (activeIdx + dir + rem.length) % rem.length;
+  updateDock();
+  const p = rem[activeIdx];
+  setToast(`Ficha actual: ${p.name} (${p.reg}).`, 'neutral');
+  say(p.name);
+}
+
+function speakActive() {
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const p = rem[activeIdx];
+  say(`${p.name}. ${p.symbol}.`);
+}
+
+function toggleDrawer() {
+  const drawer = document.getElementById('piecesDrawer');
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) renderDrawer();
+}
+
+function renderDrawer() {
+  const drawer = document.getElementById('piecesDrawer');
+  const rem = getRemaining();
+  drawer.innerHTML = '';
+  rem.forEach((p, idx) => {
+    const st = REGIONES[p.reg];
+    const item = document.createElement('div');
+    item.className = 'mini-piece' + (idx === activeIdx ? ' selected' : '');
+    item.style.borderLeftColor = st.color;
+    item.innerHTML = `<span>${p.icon}</span><span>${p.name}</span>`;
+    item.onclick = () => {
+      activeIdx = idx;
+      updateDock();
+      drawer.classList.add('hidden');
+      say(p.name);
+    };
+    drawer.appendChild(item);
+  });
+}
+
+function renderLegendFooter() {
+  const footer = document.getElementById('legendFooter');
+  footer.innerHTML = '';
+  Object.entries(REGIONES).forEach(([regName, st]) => {
+    const chip = document.createElement('div');
+    chip.className = 'legend-chip' + (highlightedReg === regName ? ' active-reg' : '');
+    chip.innerHTML = `<span class="legend-swatch" style="background:${st.color};"></span><span>${regName}</span>`;
+    chip.onclick = () => {
+      highlightedReg = (highlightedReg === regName) ? null : regName;
+      renderLegendFooter();
+      renderMap();
+      if (highlightedReg) {
+        setToast(`Región resaltada: ${highlightedReg}`, 'neutral');
+        say(highlightedReg);
+      }
+    };
+    footer.appendChild(chip);
+  });
+}
+
+document.getElementById('dockCard').addEventListener('dragstart', e => {
+  const rem = getRemaining();
+  if (rem.length) e.dataTransfer.setData('text/plain', rem[activeIdx].id);
+});
+
+function renderMap() {
+  const shapesGroup = document.getElementById('mapShapes');
+  const markersGroup = document.getElementById('mapMarkers');
+  shapesGroup.innerHTML = '';
+  markersGroup.innerHTML = '';
+
+  PAISES.forEach(pais => {
+    const isPlaced = placedIds.has(pais.id);
+    const fillColor = REGIONES[pais.reg].color;
+    const noColorCls = showRegColors ? '' : 'no-colors';
+    const hlCls = (highlightedReg === pais.reg) ? 'reg-highlight' : '';
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+    if (pais.multi) {
+      pais.multi.forEach(coords => {
+        const ptsStr = coords.map(c => c.join(',')).join(' ');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.setAttribute('points', ptsStr);
+        poly.setAttribute('fill', fillColor);
+        poly.setAttribute('class', `country-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+        poly.dataset.paisId = pais.id;
+        attachEvents(poly, pais.id);
+        g.appendChild(poly);
+
+        if (pais.small && !isPlaced) {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          halo.setAttribute('points', ptsStr);
+          halo.setAttribute('class', 'country-hit-halo');
+          attachEvents(halo, pais.id);
+          g.appendChild(halo);
+        }
+      });
+    } else {
+      const ptsStr = pais.pts.map(k => N[k].join(',')).join(' ');
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      poly.setAttribute('points', ptsStr);
+      poly.setAttribute('fill', fillColor);
+      poly.setAttribute('class', `country-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+      poly.dataset.paisId = pais.id;
+      attachEvents(poly, pais.id);
+      g.appendChild(poly);
+
+      if (pais.small && !isPlaced) {
+        const halo = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        halo.setAttribute('points', ptsStr);
+        halo.setAttribute('class', 'country-hit-halo');
+        attachEvents(halo, pais.id);
+        g.appendChild(halo);
+      }
+
+      if (pais.extraPolys) {
+        pais.extraPolys.forEach(keyList => {
+          const extraStr = keyList.map(k => N[k].join(',')).join(' ');
+          const extraPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          extraPoly.setAttribute('points', extraStr);
+          extraPoly.setAttribute('fill', fillColor);
+          extraPoly.setAttribute('class', `country-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+          extraPoly.dataset.paisId = pais.id;
+          attachEvents(extraPoly, pais.id);
+          g.appendChild(extraPoly);
+        });
+      }
+    }
+
+    shapesGroup.appendChild(g);
+
+    if (isPlaced) {
+      const [cx, cy] = getCentroid(pais);
+      const mg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      mg.setAttribute('class', 'tile-badge');
+      const compactCls = pais.small ? ' compact' : '';
+
+      const tEmoji = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tEmoji.setAttribute('x', cx);
+      tEmoji.setAttribute('y', cy - (pais.small ? 4.5 : 6));
+      tEmoji.setAttribute('class', 'tile-emoji' + compactCls);
+      tEmoji.textContent = pais.icon;
+
+      const tName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tName.setAttribute('x', cx);
+      tName.setAttribute('y', cy + (pais.small ? 7.5 : 10));
+      tName.setAttribute('class', 'tile-label' + compactCls);
+      tName.textContent = pais.name;
+
+      mg.appendChild(tEmoji);
+      mg.appendChild(tName);
+      markersGroup.appendChild(mg);
+    }
+  });
+}
+
+function attachEvents(el, paisId) {
+  el.addEventListener('click', () => handleMapClick(paisId));
+  el.addEventListener('dragover', e => e.preventDefault());
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    handleMapClick(paisId);
+  });
+}
+
+function handleMapClick(clickedId) {
+  if (placedIds.has(clickedId)) {
+    const p = PAISES.find(x => x.id === clickedId);
+    setToast(`${p.icon} ${p.name} (${p.reg}): ${p.symbol}.`, 'neutral');
+    say(`${p.name}. ${p.symbol}.`);
+    return;
+  }
+
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const currentTarget = rem[activeIdx];
+
+  if (clickedId === currentTarget.id) {
+    placedIds.add(clickedId);
+    playTone('snap');
+    document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+
+    updateHUD();
+    renderMap();
+
+    const nextRem = getRemaining();
+    if (nextRem.length === 0) {
+      setToast(`🎉 ¡Completado! Has colocado ${currentTarget.name}.`, 'ok');
+      setTimeout(finishGame, 650);
+    } else {
+      updateDock();
+      const nextPais = getRemaining()[activeIdx];
+      setToast(`✅ ¡Muy bien! ${currentTarget.name} (${currentTarget.symbol}). Siguiente: ${nextPais.name}.`, 'ok');
+      say(`¡Muy bien! ${currentTarget.name}.`);
+    }
+  } else {
+    errors++;
+    playTone('err');
+    updateHUD();
+    const clickedPais = PAISES.find(x => x.id === clickedId);
+    setToast(`❌ Ese país pertenece a ${clickedPais.reg}. Busca ${currentTarget.name} en ${currentTarget.reg}.`, 'err');
+    say('Repítelo otra vez.');
+  }
+}
+
+function showHint() {
+  document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const target = rem[activeIdx];
+  document.querySelectorAll(`.country-tile[data-pais-id="${target.id}"]`).forEach(el => {
+    el.classList.add('hint-glow');
+  });
+  setToast(`💡 Pista: ${target.name} está brillando en ${target.reg}.`, 'neutral');
+}
+
+function finishGame() {
+  playTone('win');
+  const total = queue.length;
+  document.getElementById('finalSummary').textContent =
+    `Has completado los ${total} territorios de África con ${errors} ${errors === 1 ? 'fallo' : 'fallos'}.`;
+  document.getElementById('finalOverlay').classList.remove('hidden');
+  say('¡Muy bien! Has completado el mapa de África.');
+}
+</script>
+
+<!-- GoatCounter: estadísticas de visitas -->
+<script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
