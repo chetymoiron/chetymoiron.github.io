@@ -15,7 +15,6 @@
   --suave: #475569;
   --blanco: #ffffff;
 
-  /* Colores alegres por materia (suaves para no cansar la vista) */
   --lengua-bg: #eff6ff;
   --lengua-bd: #60a5fa;
   --lengua-sh: #2563eb;
@@ -123,7 +122,7 @@ nav a:hover {
   transform: translateY(-2px);
 }
 
-/* Portada (Hero) infantil y cálida */
+/* Portada (Hero) */
 .hero {
   margin-top: 22px;
   padding: clamp(24px, 4.5vw, 48px) clamp(20px, 4vw, 44px);
@@ -160,9 +159,7 @@ nav a:hover {
   margin: 0 0 14px;
   color: #1e3a8a;
 }
-.hero h1 span {
-  color: #059669;
-}
+.hero h1 span { color: #059669; }
 .hero p {
   max-width: 560px;
   color: #334155;
@@ -263,7 +260,7 @@ nav a:hover {
   font-weight: 800;
 }
 
-/* Tarjetas grandes de materias (estilo botón táctil 3D) */
+/* Tarjetas grandes de materias */
 .subjects {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -329,7 +326,7 @@ nav a:hover {
 .subject.especial .subject-icon { background: #ffffff; border: 3px solid #fbcfe8; }
 .subject.especial .count-chip { background: #fce7f3; color: var(--especial-tx); }
 
-/* Barra rápida de filtro por materia (un toque para niños/móvil) */
+/* Barra rápida de filtro por materia */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -434,6 +431,94 @@ nav a:hover {
   white-space: nowrap;
 }
 
+/* Subgrupos por tipo de actividad (separación clara en Lengua) */
+.subgroup-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 12px;
+  background: #ffffff;
+  border: 2px dashed #93c5fd;
+  border-radius: 20px;
+}
+.sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff6ff;
+  color: #1e40af;
+  border: 2px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.sub-pill:hover {
+  background: #dbeafe;
+  transform: translateY(-2px);
+}
+
+.activity-group {
+  background: rgba(255, 255, 255, 0.82);
+  border: 3px solid #dbeafe;
+  border-radius: 24px;
+  padding: clamp(14px, 2.5vw, 20px);
+  margin-bottom: 20px;
+  scroll-margin-top: 86px;
+}
+.activity-group:last-child { margin-bottom: 0; }
+
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 3px dashed #bfdbfe;
+}
+.group-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.group-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #eff6ff;
+  border: 2px solid #93c5fd;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.group-head h3 {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(1.15rem, 2.8vw, 1.42rem);
+  color: #1e3a8a;
+  margin: 0;
+  line-height: 1.15;
+}
+.group-head p {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--suave);
+}
+.group-count {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
 /* Rejilla de tarjetas de juegos */
 .game-grid {
   display: grid;
@@ -526,49 +611,6 @@ nav a:hover {
 .theme-digital .play-pill { background: #8b5cf6; box-shadow: 0 4px 0 #6d28d9; }
 .theme-especial .play-pill { background: #ec4899; box-shadow: 0 4px 0 #be185d; }
 
-/* Banner destacado del Tren */
-.featured {
-  margin-top: 34px;
-  padding: clamp(20px, 3.5vw, 30px);
-  border-radius: 28px;
-  background: linear-gradient(120deg, #dcfce7 0%, #fef9c3 100%);
-  border: 4px solid #4ade80;
-  box-shadow: 0 8px 0 #86efac;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-.featured-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.featured-icon {
-  width: 72px;
-  height: 72px;
-  border-radius: 22px;
-  background: #ffffff;
-  border: 3px solid #4ade80;
-  display: grid;
-  place-items: center;
-  font-size: 42px;
-  flex-shrink: 0;
-}
-.featured h2 {
-  font-family: 'Fredoka', 'Nunito', sans-serif;
-  font-size: clamp(1.3rem, 3vw, 1.65rem);
-  color: #14532d;
-  margin: 0 0 4px;
-}
-.featured p {
-  margin: 0;
-  color: #166534;
-  font-weight: 800;
-  font-size: 1rem;
-}
-
 /* Sobre la web */
 .about-box {
   margin-top: 34px;
@@ -654,12 +696,12 @@ footer a {
   .subject-icon { width: 54px; height: 54px; font-size: 28px; }
   .filter-bar { gap: 8px; }
   .filter-btn { padding: 8px 13px; font-size: 0.88rem; min-height: 42px; }
-  .subject-block { padding: 14px 12px; border-radius: 22px; }
+  .subject-block { padding: 14px 10px; border-radius: 22px; }
+  .subgroup-nav { padding: 10px; gap: 6px; }
+  .sub-pill { font-size: 0.82rem; padding: 6px 10px; }
+  .activity-group { padding: 12px 10px; border-radius: 18px; margin-bottom: 14px; }
   .game-grid { grid-template-columns: 1fr; gap: 12px; }
   .game-card { min-height: auto; padding: 15px; }
-  .featured { flex-direction: column; align-items: stretch; text-align: center; }
-  .featured-info { flex-direction: column; }
-  .featured .btn-3d { width: 100%; }
   .footer-inner { flex-direction: column; text-align: center; }
 }
 </style>
@@ -743,7 +785,7 @@ footer a {
   <section id="juegos">
     <div class="section-heading">
       <h2>🎮 ¡Elige tu juego y a jugar!</h2>
-      <p>Puedes verlos todos o filtrar por materia con un solo toque.</p>
+      <p>Cada tipo de actividad está separado para encontrarlo al instante.</p>
     </div>
 
     <div class="filter-bar" role="tablist" aria-label="Filtrar juegos por materia">
@@ -761,264 +803,369 @@ footer a {
       <span class="block-emoji" aria-hidden="true">📚</span>
       <div>
         <h2>Lengua y comunicación</h2>
-        <p>Lectura, trazos, sílabas, palabras y vocabulario.</p>
+        <p>Actividades separadas por tipo para ir paso a paso.</p>
       </div>
     </div>
-    <span class="block-count">28 juegos</span>
+    <span class="block-count">28 actividades</span>
   </div>
-  <div class="game-grid">
-    <a class="game-card theme-lengua" href="juegos/1-trazos.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">✍️</span>
-        <span class="status">⭐ Jugar</span>
+  <div class="subgroup-nav" aria-label="Tipos de actividad de Lengua">
+    <a class="sub-pill" href="#grupo-trazos-silabas">✍️ Trazos y sílabas (3)</a>
+    <a class="sub-pill" href="#grupo-primeras-palabras">📝 Mis Primeras Palabras (5)</a>
+    <a class="sub-pill" href="#grupo-lecturas">📖 Lecturas comprensivas (5)</a>
+    <a class="sub-pill" href="#grupo-piensa-ordena">💬 Piensa, ordena y relaciona (4)</a>
+    <a class="sub-pill" href="#grupo-abecedario">🔤 Abecedario imprimible (1)</a>
+    <a class="sub-pill" href="#grupo-vocabulario-duelos">🎮 Vocabulario, memoria y duelos (9)</a>
+    <a class="sub-pill" href="#grupo-apoyo">🪄 Herramienta de apoyo (1)</a>
+  </div>
+  <div id="grupo-trazos-silabas" class="activity-group">
+    <div class="group-head">
+      <div class="group-title-wrap">
+        <span class="group-badge" aria-hidden="true">✍️</span>
+        <div>
+          <h3>Trazos y sílabas</h3>
+          <p>Primeros trazos y El Tren de las Sílabas (1 y 2).</p>
+        </div>
       </div>
-      <h3>1 Trazos · Mis Primeros Trazos</h3>
-      <p>Repasa vocales, letras y primeras palabras en pizarra táctil con letra redonda o imprenta.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/tren-de-las-silabas.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🚂</span>
-        <span class="status">⭐ Jugar</span>
+      <span class="group-count">3 actividades</span>
+    </div>
+    <div class="game-grid">
+      <a class="game-card theme-lengua" href="juegos/1-trazos.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">✍️</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>1 Trazos · Mis Primeros Trazos</h3>
+        <p>Repasa vocales, letras y primeras palabras en pizarra táctil con letra redonda o imprenta.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/tren-de-las-silabas.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🚂</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>El Tren de las Sílabas</h3>
+        <p>Escucha las palabras y coloca sus sílabas en el orden correcto.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/tren-de-las-silabas-2.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🚃</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>El Tren de las Sílabas (Juego 2)</h3>
+        <p>Segunda colección de palabras con audio en español y árabe para ordenar sílabas.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
+  </div>
+  <div id="grupo-primeras-palabras" class="activity-group">
+    <div class="group-head">
+      <div class="group-title-wrap">
+        <span class="group-badge" aria-hidden="true">📝</span>
+        <div>
+          <h3>Mis Primeras Palabras</h3>
+          <p>Lectura inicial guiada por letras (M, P, L, S, T, D, N y R).</p>
+        </div>
       </div>
-      <h3>El Tren de las Sílabas</h3>
-      <p>Escucha las palabras y coloca sus sílabas en el orden correcto.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/tren-de-las-silabas-2.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🚃</span>
-        <span class="status">⭐ Jugar</span>
+      <span class="group-count">5 actividades</span>
+    </div>
+    <div class="game-grid">
+      <a class="game-card theme-lengua" href="juegos/1-palabras.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📝</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mis Primeras Palabras: M y P</h3>
+        <p>Lee frases sencillas con M y P, escucha el audio y responde con apoyo visual y en árabe.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/1-palabras-2.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📝</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mis Primeras Palabras: Parte 2 (L y S)</h3>
+        <p>Practica la lectura inicial y comprensión con frases de las letras L y S.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/1-palabras-3.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📝</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mis Primeras Palabras: Parte 3 (T y D)</h3>
+        <p>Lectura guiada y preguntas con pictogramas para trabajar las letras T y D.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/1-palabras-4.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📝</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mis Primeras Palabras: Parte 4 (Letra N)</h3>
+        <p>Frases cortas con audio en español y árabe centradas en la letra N.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/1-palabras-5.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📝</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mis Primeras Palabras: Parte 5 (Letra R)</h3>
+        <p>Lecturas iniciales y comprensión con vocabulario de la letra R.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
+  </div>
+  <div id="grupo-lecturas" class="activity-group">
+    <div class="group-head">
+      <div class="group-title-wrap">
+        <span class="group-badge" aria-hidden="true">📖</span>
+        <div>
+          <h3>Lecturas comprensivas</h3>
+          <p>Niveles de Leo y comprendo y Mi Cuaderno Lector.</p>
+        </div>
       </div>
-      <h3>El Tren de las Sílabas (Juego 2)</h3>
-      <p>Segunda colección de palabras con audio en español y árabe para ordenar sílabas.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/abecedario.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🔤</span>
-        <span class="status">⭐ Jugar</span>
+      <span class="group-count">5 actividades</span>
+    </div>
+    <div class="game-grid">
+      <a class="game-card theme-lengua" href="juegos/3-lectura-1.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📖</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Leo y comprendo - Nivel 1</h3>
+        <p>Textos cortos con lectura en voz alta y preguntas de comprensión lectora.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/3-lectura-2.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📖</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Leo y comprendo - Nivel 2</h3>
+        <p>Comprensión lectora de segundo nivel con pistas de ayuda y audio.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/3-lectura-3.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📖</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Leo y comprendo - Nivel 3</h3>
+        <p>Lecturas cotidianas con preguntas de comprensión e inferencia.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/3-lectura-4.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📖</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Leo y comprendo - Nivel 4: Cultura Gitana</h3>
+        <p>Textos educativos sobre cultura gitana con preguntas de comprensión y lectura guiada.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/lecturas-comprensivas.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">📚</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mi Cuaderno Lector (1º y 2º Primaria)</h3>
+        <p>Cuaderno interactivo de cuentos con audio, preguntas de comprensión y taller creativo.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
+  </div>
+  <div id="grupo-piensa-ordena" class="activity-group">
+    <div class="group-head">
+      <div class="group-title-wrap">
+        <span class="group-badge" aria-hidden="true">💬</span>
+        <div>
+          <h3>Piensa, ordena y relaciona</h3>
+          <p>Situaciones cotidianas, secuencias de historias y lectura con dibujos.</p>
+        </div>
       </div>
-      <h3>Abecedario · Pauta Lamela</h3>
-      <p>Generador de fichas del abecedario completo y dígrafos en pauta Lamela (listas para imprimir).</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/1-palabras.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📝</span>
-        <span class="status">⭐ Jugar</span>
+      <span class="group-count">4 actividades</span>
+    </div>
+    <div class="game-grid">
+      <a class="game-card theme-lengua" href="juegos/4-mira-piensa.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">👀</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mira, piensa y elige - Nivel 1</h3>
+        <p>Observa situaciones cotidianas y elige la respuesta más adecuada.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/4-ordena-la-historia.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🧩</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Ordena la historia - Nivel 1</h3>
+        <p>Coloca las escenas en orden cronológico con apoyo de audio y traducción al árabe.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/4-que-dirias.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">💬</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>¿Qué dirías? - Nivel 1</h3>
+        <p>Aprende a elegir la expresión adecuada para comunicarte en situaciones del aula y el día a día.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/8-quien-es-quien.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🧐</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Prueba de Lectura · Lee y Relaciona</h3>
+        <p>Lee cada frase y toca el dibujo correspondiente a lo largo de 6 fichas temáticas.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
+  </div>
+  <div id="grupo-abecedario" class="activity-group">
+    <div class="group-head">
+      <div class="group-title-wrap">
+        <span class="group-badge" aria-hidden="true">🔤</span>
+        <div>
+          <h3>Abecedario imprimible</h3>
+          <p>Fichas completas del abecedario y dígrafos en pauta Lamela.</p>
+        </div>
       </div>
-      <h3>Mis Primeras Palabras: M y P</h3>
-      <p>Lee frases sencillas con M y P, escucha el audio y responde con apoyo visual y en árabe.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/1-palabras-2.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📝</span>
-        <span class="status">⭐ Jugar</span>
+      <span class="group-count">1 actividad</span>
+    </div>
+    <div class="game-grid">
+      <a class="game-card theme-lengua" href="juegos/abecedario.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🔤</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Abecedario · Pauta Lamela</h3>
+        <p>Generador de fichas del abecedario completo y dígrafos en pauta Lamela (listas para imprimir).</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
+  </div>
+  <div id="grupo-vocabulario-duelos" class="activity-group">
+    <div class="group-head">
+      <div class="group-title-wrap">
+        <span class="group-badge" aria-hidden="true">🎮</span>
+        <div>
+          <h3>Vocabulario, memoria y duelos</h3>
+          <p>Secuencias, memoria, retos de 2 jugadores y El Topo Lector.</p>
+        </div>
       </div>
-      <h3>Mis Primeras Palabras: Parte 2 (L y S)</h3>
-      <p>Practica la lectura inicial y comprensión con frases de las letras L y S.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/1-palabras-3.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📝</span>
-        <span class="status">⭐ Jugar</span>
+      <span class="group-count">9 actividades</span>
+    </div>
+    <div class="game-grid">
+      <a class="game-card theme-lengua" href="juegos/7-secuencia.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🧠</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>La Secuencia Mágica</h3>
+        <p>Memoriza y repite el orden de los dibujos y palabras que se iluminan.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/7-memori-1.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">♟️</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Memoria de Ajedrez (Simón Dice)</h3>
+        <p>Observa qué tarjetas del tablero se giran y destápalas en el mismo orden.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/7-memori-2.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">♟️</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Simón Dice - Nivel 2</h3>
+        <p>Segundo nivel de memoria visual y vocabulario en tablero de tarjetas.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/7-caza-intrusos.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🔎</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Duelo Caza-Intrusos</h3>
+        <p>Reto de memoria y vocabulario para 2 jugadores: encuentra los intrusos antes que tu rival.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/7-palabra-secreta.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🔐</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>La Palabra Secreta</h3>
+        <p>Descubre la palabra oculta usando las iniciales de los dibujos como pista.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/7-duelo.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">⚔️</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>El Duelo Lector (2 Jugadores)</h3>
+        <p>Compite a 10 puntos leyendo rápido y tocando la palabra del dibujo antes que tu rival.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/7-duelo-2.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">⚡</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Duelo Lector: Verdadero o Falso</h3>
+        <p>Comprueba a toda velocidad si la palabra coincide con el dibujo (2 jugadores).</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/atrapalasilaba.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🎯</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Duelo Lector: Atrapa la Sílaba</h3>
+        <p>Completa la palabra eligiendo la sílaba que falta antes que tu oponente.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-lengua" href="juegos/7-eltopolector.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🐾</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>El Topo Lector Avanzado</h3>
+        <p>Acierta 10 palabras rápido atrapando al topo que lleva el cartel correcto.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
+  </div>
+  <div id="grupo-apoyo" class="activity-group">
+    <div class="group-head">
+      <div class="group-title-wrap">
+        <span class="group-badge" aria-hidden="true">🪄</span>
+        <div>
+          <h3>Herramienta de apoyo</h3>
+          <p>Traductor visual con audio en español, inglés y árabe.</p>
+        </div>
       </div>
-      <h3>Mis Primeras Palabras: Parte 3 (T y D)</h3>
-      <p>Lectura guiada y preguntas con pictogramas para trabajar las letras T y D.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/1-palabras-4.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📝</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mis Primeras Palabras: Parte 4 (Letra N)</h3>
-      <p>Frases cortas con audio en español y árabe centradas en la letra N.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/1-palabras-5.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📝</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mis Primeras Palabras: Parte 5 (Letra R)</h3>
-      <p>Lecturas iniciales y comprensión con vocabulario de la letra R.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/3-lectura-1.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📖</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Leo y comprendo - Nivel 1</h3>
-      <p>Textos cortos con lectura en voz alta y preguntas de comprensión lectora.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/3-lectura-2.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📖</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Leo y comprendo - Nivel 2</h3>
-      <p>Comprensión lectora de segundo nivel con pistas de ayuda y audio.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/3-lectura-3.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📖</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Leo y comprendo - Nivel 3</h3>
-      <p>Lecturas cotidianas con preguntas de comprensión e inferencia.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/3-lectura-4.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📖</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Leo y comprendo - Nivel 4: Cultura Gitana</h3>
-      <p>Textos educativos sobre cultura gitana con preguntas de comprensión y lectura guiada.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/lecturas-comprensivas.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">📚</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mi Cuaderno Lector (1º y 2º Primaria)</h3>
-      <p>Cuaderno interactivo de cuentos con audio, preguntas de comprensión y taller creativo.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/4-mira-piensa.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">👀</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mira, piensa y elige - Nivel 1</h3>
-      <p>Observa situaciones cotidianas y elige la respuesta más adecuada.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/4-ordena-la-historia.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🧩</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Ordena la historia - Nivel 1</h3>
-      <p>Coloca las escenas en orden cronológico con apoyo de audio y traducción al árabe.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/4-que-dirias.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">💬</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>¿Qué dirías? - Nivel 1</h3>
-      <p>Aprende a elegir la expresión adecuada para comunicarte en situaciones del aula y el día a día.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/8-quien-es-quien.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🧐</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Prueba de Lectura · Lee y Relaciona</h3>
-      <p>Lee cada frase y toca el dibujo correspondiente a lo largo de 6 fichas temáticas.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/7-secuencia.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🧠</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>La Secuencia Mágica</h3>
-      <p>Memoriza y repite el orden de los dibujos y palabras que se iluminan.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/7-memori-1.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">♟️</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Memoria de Ajedrez (Simón Dice)</h3>
-      <p>Observa qué tarjetas del tablero se giran y destápalas en el mismo orden.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/7-memori-2.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">♟️</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Simón Dice - Nivel 2</h3>
-      <p>Segundo nivel de memoria visual y vocabulario en tablero de tarjetas.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/7-caza-intrusos.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🔎</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Duelo Caza-Intrusos</h3>
-      <p>Reto de memoria y vocabulario para 2 jugadores: encuentra los intrusos antes que tu rival.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/7-palabra-secreta.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🔐</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>La Palabra Secreta</h3>
-      <p>Descubre la palabra oculta usando las iniciales de los dibujos como pista.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/7-duelo.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">⚔️</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>El Duelo Lector (2 Jugadores)</h3>
-      <p>Compite a 10 puntos leyendo rápido y tocando la palabra del dibujo antes que tu rival.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/7-duelo-2.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">⚡</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Duelo Lector: Verdadero o Falso</h3>
-      <p>Comprueba a toda velocidad si la palabra coincide con el dibujo (2 jugadores).</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/atrapalasilaba.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🎯</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Duelo Lector: Atrapa la Sílaba</h3>
-      <p>Completa la palabra eligiendo la sílaba que falta antes que tu oponente.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/7-eltopolector.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🐾</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>El Topo Lector Avanzado</h3>
-      <p>Acierta 10 palabras rápido atrapando al topo que lleva el cartel correcto.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-lengua" href="juegos/0-traductor.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🪄</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Traductor Mágico</h3>
-      <p>Escribe una palabra en español y descubre su dibujo, su traducción al inglés y al árabe con audio.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
+      <span class="group-count">1 actividad</span>
+    </div>
+    <div class="game-grid">
+      <a class="game-card theme-lengua" href="juegos/0-traductor.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🪄</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Traductor Mágico</h3>
+        <p>Escribe una palabra en español y descubre su dibujo, su traducción al inglés y al árabe con audio.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
   </div>
 </section>
 <section id="matematicas" class="subject-block theme-mates" data-subject="matematicas">
@@ -1030,28 +1177,28 @@ footer a {
         <p>Problemas paso a paso para pensar y calcular.</p>
       </div>
     </div>
-    <span class="block-count">2 juegos</span>
+    <span class="block-count">2 actividades</span>
   </div>
-  <div class="game-grid">
-    <a class="game-card theme-mates" href="juegos/8-mates-0.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">➕</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>8 mates 0 · Problemas Sencillos</h3>
-      <p>Problemas sencillos de sumas y restas paso a paso con apoyo visual y audio en español y árabe.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-mates" href="juegos/8-mates.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🧮</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>8 mates · Problemas Matemáticos (4º)</h3>
-      <p>Elige la operación adecuada (sumar, restar, multiplicar o dividir) y calcula el resultado.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-  </div>
+    <div class="game-grid">
+      <a class="game-card theme-mates" href="juegos/8-mates-0.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">➕</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>8 mates 0 · Problemas Sencillos</h3>
+        <p>Problemas sencillos de sumas y restas paso a paso con apoyo visual y audio en español y árabe.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-mates" href="juegos/8-mates.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🧮</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>8 mates · Problemas Matemáticos (4º)</h3>
+        <p>Elige la operación adecuada (sumar, restar, multiplicar o dividir) y calcula el resultado.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
 </section>
 <section id="conocimiento" class="subject-block theme-conocimiento" data-subject="conocimiento">
   <div class="block-header">
@@ -1062,46 +1209,46 @@ footer a {
         <p>Mapas interactivos de España, Europa, África y América.</p>
       </div>
     </div>
-    <span class="block-count">4 juegos</span>
+    <span class="block-count">4 actividades</span>
   </div>
-  <div class="game-grid">
-    <a class="game-card theme-conocimiento" href="juegos/9-espana-y-comunidades.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🇪🇸</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mapa de España · Comunidades y Provincias</h3>
-      <p>Ubica comunidades autónomas y provincias en el mapa interactivo con pistas, zoom y relieve.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-conocimiento" href="juegos/9-europa.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🇪🇺</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mapa Interactivo de Europa</h3>
-      <p>Aprende las regiones y países de Europa jugando sobre el mapa interactivo.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-conocimiento" href="juegos/9-africa.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🌍</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mapa Interactivo de África</h3>
-      <p>Descubre y coloca los países y regiones de África en el mapa interactivo.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-conocimiento" href="juegos/9-america.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🌎</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mapa Interactivo de América</h3>
-      <p>Explora y sitúa los países de América del Norte, Central, Caribe y del Sur.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-  </div>
+    <div class="game-grid">
+      <a class="game-card theme-conocimiento" href="juegos/9-espana-y-comunidades.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🇪🇸</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mapa de España · Comunidades y Provincias</h3>
+        <p>Ubica comunidades autónomas y provincias en el mapa interactivo con pistas, zoom y relieve.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-conocimiento" href="juegos/9-europa.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🇪🇺</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mapa Interactivo de Europa</h3>
+        <p>Aprende las regiones y países de Europa jugando sobre el mapa interactivo.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-conocimiento" href="juegos/9-africa.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🌍</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mapa Interactivo de África</h3>
+        <p>Descubre y coloca los países y regiones de África en el mapa interactivo.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-conocimiento" href="juegos/9-america.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🌎</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mapa Interactivo de América</h3>
+        <p>Explora y sitúa los países de América del Norte, Central, Caribe y del Sur.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
 </section>
 <section id="digital" class="subject-block theme-digital" data-subject="digital">
   <div class="block-header">
@@ -1112,19 +1259,19 @@ footer a {
         <p>Aprende a moverte con seguridad por Internet.</p>
       </div>
     </div>
-    <span class="block-count">1 juego</span>
+    <span class="block-count">1 actividad</span>
   </div>
-  <div class="game-grid">
-    <a class="game-card theme-digital" href="juegos/6-internet.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🌐</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>¿Cuánto sabes de Internet?</h3>
-      <p>Cuestionario de verdadero o falso para aprender a navegar con seguridad y criterio.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-  </div>
+    <div class="game-grid">
+      <a class="game-card theme-digital" href="juegos/6-internet.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🌐</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>¿Cuánto sabes de Internet?</h3>
+        <p>Cuestionario de verdadero o falso para aprender a navegar con seguridad y criterio.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
 </section>
 <section id="especial" class="subject-block theme-especial" data-subject="especial">
   <div class="block-header">
@@ -1135,28 +1282,28 @@ footer a {
         <p>Enigmas de detective y mensajes cifrados.</p>
       </div>
     </div>
-    <span class="block-count">2 juegos</span>
+    <span class="block-count">2 actividades</span>
   </div>
-  <div class="game-grid">
-    <a class="game-card theme-especial" href="juegos/6-detective.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🕵️</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>El Detective Lingüístico</h3>
-      <p>Resuelve enigmas deductivos analizando pistas y razonando cada caso.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-    <a class="game-card theme-especial" href="juegos/6-mensajes.html">
-      <div class="game-top">
-        <span class="game-icon" aria-hidden="true">🔑</span>
-        <span class="status">⭐ Jugar</span>
-      </div>
-      <h3>Mensajes Cifrados</h3>
-      <p>Descifra códigos secretos aplicando reglas criptográficas y pensamiento lógico.</p>
-      <span class="play-pill">¡Empezar! ▶</span>
-    </a>
-  </div>
+    <div class="game-grid">
+      <a class="game-card theme-especial" href="juegos/6-detective.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🕵️</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>El Detective Lingüístico</h3>
+        <p>Resuelve enigmas deductivos analizando pistas y razonando cada caso.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+      <a class="game-card theme-especial" href="juegos/6-mensajes.html">
+        <div class="game-top">
+          <span class="game-icon" aria-hidden="true">🔑</span>
+          <span class="status">⭐ Jugar</span>
+        </div>
+        <h3>Mensajes Cifrados</h3>
+        <p>Descifra códigos secretos aplicando reglas criptográficas y pensamiento lógico.</p>
+        <span class="play-pill">¡Empezar! ▶</span>
+      </a>
+    </div>
 </section>
   </section>
 
