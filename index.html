@@ -2,306 +2,120 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diviértete con el español · Chety Moirón</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ChetyMoiron: juegos educativos interactivos para Educación Primaria.">
+<title>ChetyMoiron | Juegos educativos para Primaria</title>
 <style>
-:root{
-  --navy:#123b7a; --blue:#2f7de1; --green:#22a56a; --pink:#ef6f9b;
-  --yellow:#f4c84a; --purple:#8c73df; --sky:#dff2ff; --mint:#e1f8eb;
-  --cream:#fff6d9; --rose:#ffe8f1; --lav:#e9e7ff; --amber:#fef3c7;
-  --amber-border:#fde68a; --ink:#17345f;
-}
-*{box-sizing:border-box}
-body{
-  margin:0; min-height:100vh; font-family:"Segoe UI",Arial,sans-serif;
-  background:linear-gradient(180deg,#f5fbff 0%,#ffffff 100%); color:var(--ink);
-  padding:14px 18px 24px;
-}
-.page{max-width:1200px;margin:auto}
-header{text-align:center;margin-bottom:14px}
-h1{margin:0;font-size:clamp(2.15rem,4vw,3.5rem);font-weight:900;color:#123b7a;letter-spacing:-1.5px}
-.tagline{font-size:clamp(1rem,2vw,1.35rem);font-weight:700;color:#5b789a;margin-top:2px}
-.ar{font-family:Cairo,sans-serif;direction:rtl;color:#3a86ff;font-size:1rem}
-
-/* Panel destacado superior: Primeras lecturas */
-.primeras-lecturas-section{
-  margin-bottom:14px;
-  background:#f0fdf4;
-  border:3px solid #86efac;
-  border-radius:24px;
-  padding:16px 18px;
-  box-shadow:0 6px 20px rgba(16,185,129,.1);
-}
-.primeras-lecturas-section .panel-title h2{color:#15803d}
-.primeras-lecturas-section .cards{
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-}
-.primeras-lecturas-section a.card{
-  background:#ffffff;
-  border:2px solid #86efac;
-  min-height:96px;
-}
-.primeras-lecturas-section a.card:hover{
-  border-color:#16a34a;
-  box-shadow:0 7px 18px rgba(22,163,74,.18);
-  transform:translateY(-2px);
-}
-.primeras-lecturas-section .card-title{color:#166534;font-size:1.05rem}
-
-.grid{
-  display:grid; grid-template-columns:1fr 1fr; gap:12px;
-}
-.panel{
-  border-radius:24px; padding:14px; min-height:235px;
-  box-shadow:0 5px 18px rgba(30,70,110,.07);
-  border:2px solid rgba(18,59,122,.08);
-}
-.reading{background:var(--mint);border-color:#bfe8d1}
-.foreign{background:var(--cream);border-color:#f0dd9b}
-.pron{background:var(--rose);border-color:#f4c1d5}
-.activities{background:var(--sky);border-color:#b9ddf5}
-
-.panel-title{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.big-icon{font-size:2.7rem;line-height:1}
-.panel-title h2{font-size:clamp(1.35rem,2.3vw,2rem);margin:0;color:#123b7a}
-.panel-sub{font-size:.9rem;color:#547495;margin-top:1px}
-
-.cards{display:grid;gap:8px}
-.reading .cards{grid-template-columns:repeat(3,1fr)}
-.foreign .cards{grid-template-columns:repeat(5,1fr)}
-.pron .cards{grid-template-columns:repeat(2,1fr)}
-.activities .cards{grid-template-columns:repeat(2,1fr)}
-
-a.card{
-  text-decoration:none;color:var(--ink);background:rgba(255,255,255,.92);
-  border:2px solid rgba(18,59,122,.09);border-radius:15px;
-  padding:10px 8px;min-height:90px;display:flex;flex-direction:column;
-  justify-content:center;align-items:center;text-align:center;
-  transition:transform .15s,box-shadow .15s,border-color .15s;
-}
-a.card:hover{transform:translateY(-2px);box-shadow:0 7px 15px rgba(20,60,100,.12);border-color:#7fb4ea}
-.card-icon{font-size:1.9rem;margin-bottom:4px}
-.card-title{font-weight:900;font-size:.94rem;line-height:1.15}
-.card-sub{font-family:Cairo,sans-serif;direction:rtl;font-size:.7rem;color:#71859d;margin-top:2px}
-.card-desc{font-size:.72rem;color:#5c7189;margin-top:3px;line-height:1.15}
-.level{font-size:1.35rem;font-weight:900}
-
-/* Estilos de niveles de español para extranjeros */
-.l1{background:#ffe5ef!important}.l2{background:#e4f7e9!important}.l3{background:#e4efff!important}
-.l4{background:#eee8ff!important}.l5{background:#fff0da!important}
-.pron a.card{min-height:98px}
-.pron .card-icon{font-size:2.2rem}
-.activities a.card{min-height:96px}
-.activities .card-icon{font-size:2.15rem}
-
-/* Retos de Ingenio */
-.ingenio{
-  margin-top:12px; background:var(--amber); border:2px solid var(--amber-border);
-  border-radius:24px; padding:16px; box-shadow:0 6px 20px rgba(180,130,20,.08);
-}
-.ingenio .panel-title h2{color:#92400e}
-.ingenio .cards{grid-template-columns:repeat(3,1fr)}
-.ingenio a.card{border-color:#fde68a;background:#ffffff}
-.ingenio a.card:hover{border-color:#d97706}
-.ingenio .card-title{color:#78350f}
-
-.resources{
-  margin-top:12px;background:var(--lav);border:2px solid #cbc7f0;border-radius:20px;
-  min-height:74px;padding:10px 18px;display:flex;align-items:center;gap:14px;
-  box-shadow:0 5px 16px rgba(60,50,130,.07)
-}
-.resources .r-icon{font-size:2.5rem}
-.resources .r-text{flex:1}
-.resources h2{margin:0;font-size:1.5rem;color:#123b7a}
-.resources p{margin:2px 0 0;color:#59718e;font-size:.9rem}
-.resources .r-btn{
-  background:#fff;border:2px solid #bdb7ea;border-radius:12px;padding:9px 14px;
-  text-decoration:none;color:#4b3ea0;font-weight:900;white-space:nowrap
-}
-footer{text-align:center;color:#8b9bae;font-size:.75rem;font-weight:700;margin-top:14px}
-
-@media(max-width:900px){
-  .activities .cards{grid-template-columns:repeat(2,1fr)}
-  .ingenio .cards{grid-template-columns:repeat(3,1fr)}
-}
-@media(max-width:800px){
-  body{padding:10px}
-  .grid{grid-template-columns:1fr;gap:9px}
-  .panel{min-height:0;padding:12px}
-  .reading .cards{grid-template-columns:repeat(3,1fr)}
-  .foreign .cards{grid-template-columns:repeat(5,1fr)}
-  .activities .cards{grid-template-columns:repeat(2,1fr)}
-  .ingenio .cards{grid-template-columns:1fr}
-}
-@media(max-width:600px){
-  .primeras-lecturas-section .cards{grid-template-columns:1fr}
-  .reading .cards,.foreign .cards,.activities .cards{grid-template-columns:repeat(2,1fr)}
-  .pron .cards{grid-template-columns:1fr}
-  .panel-title h2{font-size:1.35rem}
-  .card-title{font-size:.85rem}
-  .level{font-size:1.15rem}
-  .resources{align-items:flex-start}.resources .r-btn{font-size:.8rem;padding:8px 10px}
-}
+:root{--fondo:#f5f8fc;--texto:#172b4d;--suave:#64748b;--azul:#2563eb;--borde:#e2e8f0;--radio:18px;--sombra:0 5px 20px rgba(30,64,110,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.container{width:min(1180px,calc(100% - 36px));margin:auto}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:20}
+.header-inner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:900}
+.brand-icon{width:43px;height:43px;border-radius:14px;background:#dbeafe;display:grid;place-items:center;font-size:25px}
+nav{display:flex;gap:22px}nav a{font-size:.9rem;font-weight:750;color:#475569}nav a:hover{color:var(--azul)}
+.hero{margin-top:28px;padding:clamp(30px,6vw,65px);border-radius:26px;background:linear-gradient(120deg,#eaf3ff,#f0f9ff);position:relative;overflow:hidden}
+.eyebrow{display:inline-block;background:#fff;color:#1d4ed8;padding:7px 13px;border-radius:50px;font-size:.8rem;font-weight:850;margin-bottom:15px}
+.hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;margin:0 0 17px}
+.hero p{max-width:560px;color:#475569;font-size:clamp(1rem,2vw,1.15rem);margin:0}
+.hero-decoration{position:absolute;right:7%;top:20%;font-size:clamp(5rem,12vw,9rem);opacity:.8;transform:rotate(-9deg)}
+.section-heading{margin:35px 0 18px}.section-heading h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:0}.section-heading p{margin:4px 0 0;color:var(--suave)}
+.subjects{display:grid;grid-template-columns:repeat(5,1fr);gap:13px}
+.subject{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:19px 10px;background:#fff;border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);transition:transform .15s ease,box-shadow .15s ease}
+.subject:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(30,64,110,.11)}
+.subject-icon{width:55px;height:55px;border-radius:17px;display:grid;place-items:center;font-size:29px}
+.subject small{color:var(--suave);font-size:.76rem}
+.lengua .subject-icon{background:#eff6ff}.mates .subject-icon{background:#dcfce7}.conocimiento .subject-icon{background:#fef3c7}.digital .subject-icon{background:#f3e8ff}.especial .subject-icon{background:#fce7f3}
+.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.game-card{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);padding:20px;display:flex;flex-direction:column;min-height:190px;box-shadow:var(--sombra);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.game-card:hover{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 8px 24px rgba(37,99,235,.12)}
+.game-top{display:flex;justify-content:space-between;align-items:flex-start}
+.game-icon{width:53px;height:53px;display:grid;place-items:center;border-radius:16px;font-size:29px;background:#eff6ff}
+.status{font-size:.7rem;font-weight:850;padding:5px 9px;border-radius:30px;background:#dcfce7;color:#15803d}
+.game-card h3{font-size:1.08rem;margin:15px 0 5px}.game-card p{font-size:.88rem;color:var(--suave);margin:0 0 16px}
+.game-action{margin-top:auto;color:var(--azul);font-size:.87rem;font-weight:850}
+.featured{margin-top:42px;padding:25px;border-radius:22px;background:linear-gradient(110deg,#ecfdf5,#eff6ff);border:1px solid #ccebdc;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.featured-info{display:flex;align-items:center;gap:18px}.featured-icon{font-size:52px}
+.featured h2{font-size:1.3rem;margin:0 0 5px}.featured p{color:var(--suave);margin:0}
+.featured-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 21px;border-radius:13px;background:#16a34a;color:#fff;font-weight:850;white-space:nowrap}
+footer{margin-top:55px;background:#172b4d;color:#fff;padding:30px 0}
+.footer-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px}
+footer p{margin:0;font-size:.85rem;color:#cbd5e1}footer a{color:#fff;font-weight:750}
+@media(max-width:850px){.subjects{grid-template-columns:repeat(3,1fr)}.game-grid{grid-template-columns:repeat(2,1fr)}.hero-decoration{opacity:.35}}
+@media(max-width:560px){.container{width:calc(100% - 24px)}nav a:first-child{display:none}.hero{margin-top:15px;padding:29px 21px}.subjects{grid-template-columns:repeat(2,1fr)}.game-grid{grid-template-columns:1fr}.featured{flex-direction:column;align-items:stretch}.featured-button{width:100%}}
 </style>
 </head>
 <body>
-<div class="page">
-
-<header>
-  <h1>Diviértete con el español</h1>
-  <div class="tagline">Lee · Practica · Escucha · Juega · Mejora cada día</div>
-  <div class="ar">تعلم اللغة الإسبانية</div>
-</header>
-
-<!-- NUEVO APARTADO DESTACADO: PRIMERAS LECTURAS -->
-<section class="primeras-lecturas-section">
-  <div class="panel-title">
-    <div class="big-icon">🔤</div>
-    <div>
-      <h2>Primeras lecturas</h2>
-      <div class="panel-sub">Iniciación a la lectura comprensiva con soporte de audio dual (Español / Árabe)</div>
-    </div>
-  </div>
-  <div class="cards">
-    <!-- Enlace 1: Solo M y P (varias preguntas por lectura) -->
-    <a class="card" href="primeras_lecturas2.html">
-      <div class="card-icon">👶</div>
-      <div class="card-title">Mis primeras palabras</div>
-      <div class="card-sub">كلماتي الأولى</div>
-      <div class="card-desc">Frases cortas con M y P · Varias preguntas</div>
-    </a>
-
-    <!-- Enlace 2: Recorrido completo P, M, L, S, T, D, N -->
-    <a class="card" href="primeras_lecturas.html">
-      <div class="card-icon">📚</div>
-      <div class="card-title">Paso a paso: P, M, L, S, T, D, N</div>
-      <div class="card-sub">خطوة بخطوة: قراءة وفهم</div>
-      <div class="card-desc">25 retos progresivos · Método escolar</div>
-    </a>
-  </div>
+<header><div class="container header-inner">
+<a class="brand" href="#"><span class="brand-icon">🎓</span><span>ChetyMoiron</span></a>
+<nav><a href="#materias">Materias</a><a href="#juegos">Juegos</a><a href="#sobre">Sobre la web</a></nav>
+</div></header>
+<main class="container">
+<section class="hero">
+<span class="eyebrow">✨ Recursos educativos para Primaria</span>
+<h1>Aprender jugando<br>es más fácil</h1>
+<p>Bienvenido a ChetyMoiron. Descubre juegos y actividades interactivas para aprender, practicar y divertirte en el aula.</p>
+<div class="hero-decoration" aria-hidden="true">🚀</div>
 </section>
-
-<div class="grid">
-
-<!-- 1. LECTURA COMPRENSIVA (NIVELES CONTINUOS) -->
-<section class="panel reading">
-  <div class="panel-title">
-    <div class="big-icon">📖</div>
-    <div><h2>Lectura comprensiva</h2><div class="panel-sub">Lee, comprende y responde</div></div>
-  </div>
-  <div class="cards">
-    <a class="card" href="comprension_lectora_1.html">
-      <div class="card-icon">📗</div>
-      <div class="card-title">Nivel 1</div>
-      <div class="card-desc">Textos breves</div>
-    </a>
-    <a class="card" href="comprension_lectora_2.html">
-      <div class="card-icon">📚</div>
-      <div class="card-title">Nivel 2</div>
-      <div class="card-desc">Lecturas más largas</div>
-    </a>
-    <a class="card" href="comprension_lectora_3.html">
-      <div class="card-icon">🔎</div>
-      <div class="card-title">Nivel 3</div>
-      <div class="card-desc">Comprendo e infiero</div>
-    </a>
-  </div>
-</section>
-
-<!-- 2. ESPAÑOL PARA EXTRANJEROS -->
-<section class="panel foreign">
-  <div class="panel-title">
-    <div class="big-icon">✏️</div>
-    <div><h2>Español para extranjeros</h2><div class="panel-sub">Aprende paso a paso</div></div>
-  </div>
-  <div class="cards">
-    <a class="card l1" href="nivel1.html"><div class="level">1</div><div class="card-title">Rutinas y objetos</div></a>
-    <a class="card l2" href="nivel2.html"><div class="level">2</div><div class="card-title">El colegio</div></a>
-    <a class="card l3" href="nivel3.html"><div class="level">3</div><div class="card-title">Frases</div></a>
-    <a class="card l4" href="nivel4.html"><div class="level">4</div><div class="card-title">Cosas del colegio</div></a>
-    <a class="card l5" href="nivel5.html"><div class="level">5</div><div class="card-title">Me comunico</div></a>
-  </div>
-</section>
-
-<!-- 3. PRONUNCIA Y REPITE -->
-<section class="panel pron">
-  <div class="panel-title">
-    <div class="big-icon">🎤</div>
-    <div><h2>Pronuncia y repite</h2><div class="panel-sub">Escucha, repite y mejora tu pronunciación</div></div>
-  </div>
-  <div class="cards">
-    <a class="card" href="pronuncia_y_repite_nivel1.html">
-      <div class="card-icon">🔊</div><div class="card-title">Nivel 1</div><div class="card-desc">Palabras básicas</div>
-    </a>
-    <a class="card" href="pronuncia_y_repite_nivel2.html">
-      <div class="card-icon">🗣️</div><div class="card-title">Nivel 2</div><div class="card-desc">Palabras más largas</div>
-    </a>
-  </div>
-</section>
-
-<!-- 4. ACTIVIDADES INTERACTIVAS -->
-<section class="panel activities">
-  <div class="panel-title">
-    <div class="big-icon">🧩</div>
-    <div><h2>Actividades</h2><div class="panel-sub">Juega, practica y aprende</div></div>
-  </div>
-  <div class="cards">
-    <a class="card" href="mira_piensa_y_elige_1.html"><div class="card-icon">👀</div><div class="card-title">Mira, piensa y elige</div><div class="card-desc">Observa y razona</div></a>
-    <a class="card" href="ordena_la_historia_1.html"><div class="card-icon">🔢</div><div class="card-title">Ordena la historia</div><div class="card-desc">Pon las escenas en orden</div></a>
-    <a class="card" href="que_dirias_nivel1.html"><div class="card-icon">💬</div><div class="card-title">¿Qué dirías?</div><div class="card-desc">Comunicación cotidiana</div></a>
-    <a class="card" href="cuanto_sabes_de_internet.html"><div class="card-icon">🌐</div><div class="card-title">¿Cuánto sabes de internet?</div><div class="card-desc">Verdadero o Falso</div></a>
-  </div>
-</section>
-
+<section id="materias">
+<div class="section-heading"><h2>¿Qué quieres aprender?</h2><p>Elige tu materia y descubre sus actividades.</p></div>
+<div class="subjects">
+<a class="subject lengua" href="#lengua"><span class="subject-icon">📚</span><strong>Lengua</strong><small>Leer y escribir</small></a>
+<a class="subject mates" href="#matematicas"><span class="subject-icon">🔢</span><strong>Matemáticas</strong><small>Calcular y pensar</small></a>
+<a class="subject conocimiento" href="#conocimiento"><span class="subject-icon">🌍</span><strong>Conocimiento</strong><small>Descubrir el mundo</small></a>
+<a class="subject digital" href="#digital"><span class="subject-icon">💻</span><strong>Competencia digital</strong><small>Aprender en Internet</small></a>
+<a class="subject especial" href="#especial"><span class="subject-icon">🧠</span><strong>Retos y capacidades</strong><small>Pensar y resolver</small></a>
 </div>
-
-<!-- 5. RETOS DE INGENIO Y LÓGICA (ALTAS CAPACIDADES) -->
-<section class="ingenio">
-  <div class="panel-title">
-    <div class="big-icon">💡</div>
-    <div>
-      <h2>Retos de Ingenio y Lógica</h2>
-      <div class="panel-sub">Deducción profunda, criptografía y pensamiento crítico</div>
-    </div>
-  </div>
-  <div class="cards">
-    <a class="card" href="detective_linguistico.html">
-      <div class="card-icon">🔎</div>
-      <div class="card-title">Detective Lingüístico</div>
-      <div class="card-desc">Pistas cruzadas y deducción pura</div>
-    </a>
-    <a class="card" href="mensajes_cifrados.html">
-      <div class="card-icon">🔐</div>
-      <div class="card-title">Mensajes Cifrados</div>
-      <div class="card-desc">Criptogramas y patrones del lenguaje</div>
-    </a>
-    <a class="card" href="caza_falacias.html">
-      <div class="card-icon">⚡</div>
-      <div class="card-title">Caza-Falacias</div>
-      <div class="card-desc">Frases trampa y contradicciones</div>
-    </a>
-  </div>
 </section>
-
-<!-- RECURSOS WEB -->
-<section class="resources">
-  <div class="r-icon">🌐</div>
-  <div class="r-text">
-    <h2>Recursos Web</h2>
-    <p>Herramientas y enlaces útiles para seguir aprendiendo.</p>
-  </div>
-  <a class="r-btn" href="herramientas.html">Ver recursos →</a>
-</section>
-
-<footer>Aprender español abre puertas · Leer · Hablar · Pensar · Crecer</footer>
+<section id="juegos">
+<div class="section-heading"><h2>Explora los juegos</h2><p>Actividades organizadas por áreas de aprendizaje. Iremos añadiendo los juegos de la web anterior.</p></div>
+<section id="lengua">
+<div class="section-heading"><h2>📚 Lengua y comunicación</h2><p>Lectura, escritura, palabras y vocabulario.</p></div>
+<div class="game-grid">
+<a class="game-card" href="juegos/tren-de-las-silabas.html">
+<div class="game-top"><span class="game-icon" style="background:#eff6ff">🚂</span><span class="status">Disponible</span></div>
+<h3>El Tren de las Sílabas</h3>
+<p>Escucha las palabras y coloca sus sílabas en el orden correcto.</p>
+<span class="game-action">Jugar ahora →</span>
+</a>
 </div>
-
-<!-- GoatCounter: estadísticas de visitas -->
-<script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-
+</section>
+<section id="matematicas">
+<div class="section-heading"><h2>🔢 Matemáticas</h2><p>Cálculo, problemas y razonamiento lógico.</p></div>
+<div class="game-grid">
+<a class="game-card" href="juegos/8-mates.html">
+<div class="game-top"><span class="game-icon" style="background:#dcfce7">🧮</span><span class="status">Disponible</span></div>
+<h3>8 mates · Problemas Matemáticos</h3>
+<p>Elige la operación adecuada y calcula el resultado paso a paso (4º de Primaria).</p>
+<span class="game-action">Jugar ahora →</span>
+</a>
+</div>
+</section>
+<section id="conocimiento">
+<div class="section-heading"><h2>🌍 Conocimiento del entorno</h2><p>Próximamente.</p></div>
+</section>
+<section id="digital">
+<div class="section-heading"><h2>💻 Competencia digital</h2><p>Próximamente.</p></div>
+</section>
+<section id="especial">
+<div class="section-heading"><h2>🧠 Altas capacidades y retos</h2><p>Próximamente.</p></div>
+</section>
+</section>
+<section class="featured">
+<div class="featured-info"><div class="featured-icon">🚂</div>
+<div><h2>¡Todos a bordo del Tren de las Sílabas!</h2><p>Escucha, ordena y aprende jugando.</p></div></div>
+<a href="juegos/tren-de-las-silabas.html" class="featured-button">Empezar a jugar →</a>
+</section>
+<section id="sobre" class="section-heading">
+<h2>🎓 Aprender de otra manera</h2>
+<p>Un espacio de recursos educativos interactivos pensado para acompañar el aprendizaje en Educación Primaria.</p>
+</section>
+</main>
+<footer><div class="container footer-inner">
+<div><strong>🎓 ChetyMoiron</strong><p>Juegos educativos para Primaria</p></div>
+<p>© 2026 ChetyMoiron · <a href="mailto:jamoiron@educa.jcyl.es">Contacto</a></p>
+</div></footer>
 </body>
 </html>
