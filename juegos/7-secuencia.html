@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Secuencia Mágica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Comic+Neue:wght@700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primario: #3a86ff; --verde: #10b981; --rojo: #ef476f; 
+  --amarillo: #ffd166; --morado: #8b5cf6; --fondo: #f0fdf4;
+  --blanco: #ffffff; --texto: #0f172a; --borde: #bbf7d0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: var(--fondo); color: var(--texto);
+  min-height: 100vh; padding: 14px; display: flex; flex-direction: column;
+}
+.app {
+  width: 100%; max-width: 800px; margin: auto; background: var(--blanco);
+  border-radius: 26px; box-shadow: 0 12px 35px rgba(16,185,129,.12);
+  padding: 24px; min-height: 85vh; border: 4px solid var(--borde);
+  display: flex; flex-direction: column; position: relative; overflow: hidden;
+}
+.top {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+}
+.home {
+  text-decoration: none; background: #dcfce7; color: #15803d;
+  font-weight: 900; padding: 10px 18px; border-radius: 14px;
+  font-size: 1.1rem; transition: background .2s;
+}
+.home:hover { background: #bbf7d0; }
+.title-box { text-align: center; flex: 1; }
+h1 { font-size: 2.2rem; color: #15803d; font-weight: 900; line-height: 1.2;}
+.subtitle { color: #64748b; font-size: 1.1rem; font-weight: 700; margin-top: 5px;}
+
+/* Panel de control */
+.hud {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #f8fafc; border: 3px solid #e2e8f0; border-radius: 16px;
+  padding: 12px 24px; margin-bottom: 25px; font-weight: 900; font-size: 1.3rem;
+}
+.score { color: var(--primario); }
+.status-msg { color: var(--morado); font-size: 1.1rem; }
+
+/* Tablero de botones */
+.pad-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  flex-grow: 1; pointer-events: none; /* Desactivado hasta que empiece el juego */
+}
+.pad-grid.active { pointer-events: auto; }
+
+.pad {
+  background: white; border: 4px solid #cbd5e1; border-radius: 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 15px; cursor: pointer; transition: transform 0.15s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 6px 0 #94a3b8; user-select: none;
+}
+.pad:active { transform: translateY(4px); box-shadow: 0 2px 0 #94a3b8; }
+
+/* Estado Iluminado (cuando el juego muestra la secuencia o al hacer tap) */
+.pad.highlight {
+  background: #fffbeb; border-color: #f59e0b;
+  transform: scale(1.05); box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+}
+.pad.correct { border-color: var(--verde); background: #dcfce7; }
+.pad.wrong { border-color: var(--rojo); background: #ffe4e6; animation: shake 0.4s ease-in-out; }
+
+/* Contenido de la tarjeta */
+.pad-emoji { font-size: 4.5rem; line-height: 1.1; margin-bottom: 5px; }
+.word-es { font-family: 'Comic Neue', cursive, sans-serif; font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+.word-ar { font-family: 'Cairo', sans-serif; font-size: 1.3rem; font-weight: 900; color: var(--morado); direction: rtl; line-height: 1; }
+
+/* Botón Empezar */
+.start-container { display: flex; justify-content: center; margin-top: 20px; }
+.btn-start {
+  background: var(--verde); color: #fff; border: 0; border-radius: 16px;
+  padding: 16px 40px; font-size: 1.5rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 6px 0 #047857; transition: transform 0.1s;
+}
+.btn-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #047857; }
+
+/* Pantalla final */
+.overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255,255,255,0.95); display: flex; align-items: center;
+  justify-content: center; flex-direction: column; z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity 0.4s; text-align: center;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.overlay h2 { font-size: 2.8rem; margin-bottom: 10px; }
+.overlay .trophy { font-size: 5rem; margin-bottom: 15px; }
+.btn-restart {
+  background: var(--primario); color: #fff; border: 0; border-radius: 14px;
+  padding: 14px 28px; font-size: 1.2rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 5px 0 #1d4ed8; margin-top: 20px;
+}
+
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+@media(max-width: 600px) {
+  .pad-grid { grid-template-columns: repeat(2, 1fr); }
+  h1 { font-size: 1.8rem; } .top { flex-direction: column; }
+  .hud { font-size: 1.1rem; padding: 10px 15px; }
+  .pad-emoji { font-size: 3.5rem; }
+  .word-es { font-size: 1.3rem; }
+}
+
+/* === Mejoras responsive ChetyMoiron (ordenador, tableta y móvil en vertical) === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+@media (max-width: 680px) {
+  body { padding: 8px !important; }
+  .app { padding: 14px 12px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.25rem, 5.5vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .hud { flex-wrap: wrap; gap: 6px; padding: 10px 12px !important; font-size: 1rem !important; }
+  .feature-grid { grid-template-columns: 1fr !important; }
+  .options-grid { grid-template-columns: 1fr !important; }
+  .final-score { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .progress-wrap { min-width: 0 !important; }
+}
+.app { overflow: visible !important; }
+.pad-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .pad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .pad { padding: 10px !important; }
+  .pad-emoji { font-size: 3rem !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top">
+    <a class="home" href="../index.html">← Volver</a>
+    <div class="title-box">
+      <h1>🧠 La Secuencia Mágica</h1>
+      <div class="subtitle">Repite el orden de los dibujos. ¡Cada vez hay uno más!</div>
+    </div>
+    <div style="width: 90px;"></div>
+  </div>
+
+  <div class="hud">
+    <div class="score">Ronda: <span id="levelDisplay">1</span></div>
+    <div class="status-msg" id="statusMsg">Pulsa Empezar para jugar</div>
+  </div>
+
+  <!-- Tablero de 6 tarjetas fijas -->
+  <div class="pad-grid" id="padGrid">
+    <!-- Se generan con JS -->
+  </div>
+
+  <div class="start-container" id="startContainer">
+    <button class="btn-start" onclick="startGame()">▶️ Empezar</button>
+  </div>
+
+  <!-- Pantalla de Resultados -->
+  <div class="overlay" id="overlay">
+    <div class="trophy" id="endIcon">💥</div>
+    <h2 id="endTitle" style="color: #e11d48;">¡Oh, oh!</h2>
+    <p style="font-size: 1.4rem; color: #64748b;" id="endText">Te has equivocado de tarjeta.</p>
+    <button class="btn-restart" onclick="closeOverlay()">Intentarlo de nuevo 🔄</button>
+  </div>
+</div>
+
+<script>
+// Diccionario de 6 palabras fijas en el tablero
+const vocabulario = [
+  { wordEs: "pato", wordAr: "بطة", emoji: "🦆" },
+  { wordEs: "moto", wordAr: "دراجة", emoji: "🏍️" },
+  { wordEs: "nido", wordAr: "عش", emoji: "🪺" },
+  { wordEs: "rana", wordAr: "ضفدع", emoji: "🐸" },
+  { wordEs: "sol", wordAr: "شمس", emoji: "☀️" },
+  { wordEs: "luna", wordAr: "قمر", emoji: "🌙" }
+];
+
+const padGrid = document.getElementById('padGrid');
+const statusMsg = document.getElementById('statusMsg');
+const levelDisplay = document.getElementById('levelDisplay');
+const startContainer = document.getElementById('startContainer');
+const overlay = document.getElementById('overlay');
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+
+let sequence = [];
+let playerStep = 0;
+let level = 1;
+let isPlayerTurn = false;
+let pads = [];
+
+// Función para leer
+function say(text) {
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES'; u.rate = 0.85;
+  synth.speak(u);
+}
+
+// Retraso para las animaciones
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Inicializar el tablero visualmente
+function initBoard() {
+  padGrid.innerHTML = '';
+  pads = [];
+  
+  vocabulario.forEach((item, index) => {
+    const pad = document.createElement('div');
+    pad.className = 'pad';
+    pad.dataset.index = index;
+    pad.innerHTML = `
+      <div class="pad-emoji">${item.emoji}</div>
+      <div class="word-es">${item.wordEs}</div>
+      <div class="word-ar">${item.wordAr}</div>
+    `;
+    
+    pad.onclick = () => handlePadClick(index);
+    padGrid.appendChild(pad);
+    pads.push(pad);
+  });
+}
+
+function startGame() {
+  // Desbloquea el audio en los navegadores
+  say("¡Atención!");
+  
+  startContainer.style.display = 'none';
+  sequence = [];
+  level = 1;
+  levelDisplay.textContent = level;
+  
+  setTimeout(nextRound, 1000);
+}
+
+async function nextRound() {
+  isPlayerTurn = false;
+  playerStep = 0;
+  padGrid.classList.remove('active');
+  levelDisplay.textContent = level;
+  statusMsg.textContent = "👀 Observa y escucha...";
+  statusMsg.style.color = "var(--rojo)";
+
+  // Añadir un nuevo elemento aleatorio a la secuencia
+  const randomPad = Math.floor(Math.random() * vocabulario.length);
+  sequence.push(randomPad);
+
+  await sleep(800);
+  
+  // Reproducir la secuencia
+  for (let i = 0; i < sequence.length; i++) {
+    const idx = sequence[i];
+    const pad = pads[idx];
+    
+    pad.classList.add('highlight');
+    say(vocabulario[idx].wordEs);
+    
+    // Cuanto más alto el nivel, más rápido va la secuencia
+    let speed = Math.max(400, 800 - (level * 30)); 
+    await sleep(speed);
+    
+    pad.classList.remove('highlight');
+    await sleep(200); // Pausa entre iluminaciones
+  }
+
+  statusMsg.textContent = "👉 ¡Te toca!";
+  statusMsg.style.color = "var(--verde)";
+  padGrid.classList.add('active');
+  isPlayerTurn = true;
+}
+
+async function handlePadClick(index) {
+  if (!isPlayerTurn) return;
+
+  const pad = pads[index];
+  const correctIndex = sequence[playerStep];
+
+  // Iluminar al hacer clic
+  pad.classList.add('highlight');
+  say(vocabulario[index].wordEs);
+  
+  if (index === correctIndex) {
+    // Acierto
+    playerStep++;
+    
+    setTimeout(() => {
+      pad.classList.remove('highlight');
+    }, 300);
+
+    if (playerStep === sequence.length) {
+      // Ha completado la ronda entera
+      isPlayerTurn = false;
+      padGrid.classList.remove('active');
+      statusMsg.textContent = "¡Muy bien! Subiendo de ronda...";
+      statusMsg.style.color = "var(--primario)";
+      
+      // Iluminar todo en verde como premio
+      pads.forEach(p => p.classList.add('correct'));
+      say("¡Bien!");
+      
+      setTimeout(() => {
+        pads.forEach(p => p.classList.remove('correct'));
+        level++;
+        nextRound();
+      }, 1500);
+    }
+  } else {
+    // Error
+    isPlayerTurn = false;
+    pad.classList.remove('highlight');
+    pad.classList.add('wrong');
+    say("Oh oh");
+    
+    setTimeout(() => {
+      pad.classList.remove('wrong');
+      showGameOver();
+    }, 800);
+  }
+}
+
+function showGameOver() {
+  document.getElementById('endTitle').textContent = "¡Oh, oh!";
+  document.getElementById('endText').textContent = `Llegaste hasta la ronda ${level}. ¡Casi lo tienes!`;
+  overlay.classList.add('show');
+}
+
+function closeOverlay() {
+  overlay.classList.remove('show');
+  startContainer.style.display = 'flex';
+  statusMsg.textContent = "Pulsa Empezar para jugar";
+  statusMsg.style.color = "var(--morado)";
+  levelDisplay.textContent = "0";
+}
+
+// Iniciar tablero al cargar
+initBoard();
+</script>
+</body>
+</html>
