@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>El Tren de las Sílabas (Juego 3) · Chety Moirón</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Comic+Neue:wght@700&family=Nunito:wght@700;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --fondo: #f0fdf4;
+      --blanco: #ffffff;
+      --borde: #bbf7d0;
+      --texto: #0f172a;
+      --texto-suave: #64748b;
+      --primario: #3a86ff;
+      --primario-suave: #eff6ff;
+      --primario-sombra: #bfdbfe;
+      --verde: #10b981;
+      --verde-osc: #047857;
+      --verde-texto: #15803d;
+      --verde-suave: #dcfce7;
+      --verde-sombra: #86efac;
+      --amarillo: #ffd166;
+      --amarillo-sombra: #d97706;
+      --contador-fondo: #fef3c7;
+      --contador-texto: #b45309;
+      --rojo: #ef476f;
+      --rojo-fondo: #ffe4e6;
+      --rojo-texto: #9f1239;
+      --rojo-feedback: #be123c;
+      --morado: #8b5cf6;
+      --morado-hover: #f3e8ff;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(8px, 2vw, 20px);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 900px;
+      min-height: min(560px, calc(100dvh - 24px));
+      background: var(--blanco);
+      border: 4px solid var(--borde);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.14);
+      padding: clamp(14px, 2.4vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2vh, 20px);
+    }
+
+    /* Cabecera */
+    .top {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px 14px;
+      width: 100%;
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--verde-suave);
+      color: var(--verde-texto);
+      font-weight: 900;
+      font-size: clamp(0.9rem, 2vw, 1rem);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.12s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-home:hover,
+    .btn-home:focus-visible {
+      background: var(--borde);
+      outline: none;
+    }
+
+    .btn-home:active {
+      transform: scale(0.97);
+    }
+
+    .title-wrap {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      color: var(--verde-texto);
+      font-size: clamp(1.18rem, 3.2vw, 1.85rem);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--texto-suave);
+      font-size: clamp(0.84rem, 2vw, 1rem);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .counter {
+      justify-self: end;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--contador-fondo);
+      color: var(--contador-texto);
+      font-weight: 900;
+      font-size: clamp(0.9rem, 2vw, 1.05rem);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pantallas principales */
+    .screen {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .hidden-screen {
+      display: none !important;
+    }
+
+    /* Pantalla de inicio */
+    #startScreen {
+      gap: clamp(14px, 2.8vh, 24px);
+      text-align: center;
+      padding: clamp(12px, 3vh, 28px) 8px;
+    }
+
+    .hero-emoji {
+      font-size: clamp(3.4rem, 10vw, 4.8rem);
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    #startScreen h2 {
+      margin: 0;
+      font-size: clamp(1.1rem, 3vw, 1.45rem);
+      font-weight: 900;
+      color: #334155;
+      max-width: 540px;
+      line-height: 1.35;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #fde68a;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.95rem;
+      font-weight: 900;
+    }
+
+    /* Botones principales */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+      border-radius: 18px;
+      background: var(--verde);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+      padding: clamp(13px, 2.2vh, 16px) clamp(26px, 5vw, 38px);
+      box-shadow: 0 5px 0 var(--verde-osc);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 52px;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      filter: brightness(1.04);
+      outline: none;
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--verde-osc);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 18px;
+      background: var(--verde-suave);
+      color: var(--verde-texto);
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+      padding: clamp(13px, 2.2vh, 16px) clamp(22px, 4vw, 30px);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 52px;
+    }
+
+    .btn-secondary:hover,
+    .btn-secondary:focus-visible {
+      background: var(--borde);
+      outline: none;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Área de juego */
+    #gameArea {
+      gap: clamp(14px, 2.4vh, 22px);
+      justify-content: space-evenly;
+      padding: 4px 0;
+    }
+
+    /* Tarjeta de dibujo y audio */
+    .target-card {
+      width: min(100%, 340px);
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 20px;
+      padding: clamp(12px, 2.2vh, 18px) clamp(16px, 4vw, 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .target-card:hover,
+    .target-card:focus-visible {
+      border-color: #93c5fd;
+      box-shadow: 0 6px 18px rgba(58, 134, 255, 0.14);
+      outline: none;
+    }
+
+    .target-card:active {
+      transform: scale(0.98);
+    }
+
+    .syllable-badge {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+
+    .target-emoji {
+      font-size: clamp(3rem, 8.8vw, 4.3rem);
+      line-height: 1.08;
+    }
+
+    .target-ar {
+      border: none;
+      background: transparent;
+      color: var(--morado);
+      font-family: 'Cairo', 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      line-height: 1.25;
+      direction: rtl;
+      padding: 2px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .target-ar:hover,
+    .target-ar:focus-visible {
+      background: var(--morado-hover);
+      outline: none;
+    }
+
+    .target-ar:active {
+      transform: scale(0.96);
+    }
+
+    .audio-hint {
+      font-size: clamp(0.82rem, 2vw, 0.94rem);
+      font-weight: 700;
+      color: var(--texto-suave);
+      text-align: center;
+    }
+
+    /* Tren (vagones: preparados para 3 y 4 sílabas sin salirse en móvil 360px) */
+    .train {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(7px, 2vw, 14px);
+      width: 100%;
+    }
+
+    .wagon {
+      width: clamp(64px, 19vw, 88px);
+      height: clamp(60px, 10.5vh, 82px);
+      border-radius: 15px;
+      border: 4px dashed #cbd5e1;
+      background: #f1f5f9;
+      color: var(--texto);
+      font-family: 'Comic Neue', 'Nunito', cursive, sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.25rem, 4.4vw, 1.95rem);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      cursor: default;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .wagon.filled {
+      border-style: solid;
+      border-color: var(--primario);
+      background: var(--primario-suave);
+      box-shadow: 0 4px 0 var(--primario-sombra);
+      cursor: pointer;
+    }
+
+    .wagon.filled:hover,
+    .wagon.filled:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .wagon.filled:active {
+      transform: translateY(2px);
+    }
+
+    .wagon.correct {
+      border-style: solid;
+      border-color: var(--verde);
+      background: var(--verde-suave);
+      color: #14532d;
+      box-shadow: 0 4px 0 var(--verde-sombra);
+      cursor: default;
+    }
+
+    .wagon.error {
+      border-style: solid;
+      border-color: var(--rojo);
+      background: var(--rojo-fondo);
+      color: var(--rojo-texto);
+      box-shadow: 0 4px 0 #fecdd3;
+      animation: shake 0.4s ease-in-out;
+      cursor: default;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    /* Banco de sílabas */
+    .pool {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(7px, 2vw, 14px);
+      width: 100%;
+      min-height: clamp(66px, 10.5vh, 84px);
+      padding-bottom: 5px;
+    }
+
+    .syllable-btn {
+      min-width: clamp(66px, 19.5vw, 92px);
+      height: clamp(56px, 9.5vh, 74px);
+      padding: 0 10px;
+      border-radius: 15px;
+      border: 4px solid var(--amarillo);
+      background: var(--blanco);
+      color: var(--texto);
+      font-family: 'Comic Neue', 'Nunito', cursive, sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.25rem, 4.4vw, 1.95rem);
+      box-shadow: 0 5px 0 var(--amarillo-sombra);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, opacity 0.16s ease, box-shadow 0.12s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .syllable-btn:hover,
+    .syllable-btn:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .syllable-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--amarillo-sombra);
+    }
+
+    .syllable-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.6);
+    }
+
+    /* Barra inferior de feedback y botón siguiente */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 18px;
+      min-height: 58px;
+      width: 100%;
+      padding-bottom: 4px;
+    }
+
+    .feedback {
+      font-size: clamp(1.2rem, 3.6vw, 1.55rem);
+      font-weight: 900;
+      text-align: center;
+      min-height: 1.4em;
+    }
+
+    .feedback.ok { color: var(--verde-texto); }
+    .feedback.err { color: var(--rojo-feedback); }
+
+    #btnNext { display: none; }
+    #btnNext.visible { display: inline-flex; }
+
+    /* Pantalla final */
+    #finalScreen {
+      gap: clamp(14px, 2.4vh, 20px);
+      text-align: center;
+      padding: clamp(12px, 3vh, 26px) 8px;
+    }
+
+    #finalScreen h2 {
+      margin: 0;
+      color: var(--verde-texto);
+      font-size: clamp(1.65rem, 5vw, 2.25rem);
+      font-weight: 900;
+    }
+
+    #finalScreen p {
+      margin: 0;
+      color: #475569;
+      font-size: clamp(1rem, 2.6vw, 1.2rem);
+      font-weight: 700;
+      max-width: 460px;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 16px;
+      margin-top: 6px;
+      width: 100%;
+    }
+
+    /* Ajustes para móvil en vertical */
+    @media (max-width: 600px) {
+      .app {
+        border-width: 3px;
+        border-radius: 20px;
+        padding: 14px 10px 16px;
+        min-height: calc(100dvh - 16px);
+      }
+
+      .top {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        gap: 8px;
+      }
+
+      .btn-home {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        padding: 8px 13px;
+      }
+
+      .counter {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        padding: 8px 13px;
+      }
+
+      .title-wrap {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .target-card {
+        width: 100%;
+        max-width: 320px;
+      }
+
+      .final-actions {
+        flex-direction: column;
+      }
+
+      .final-actions .btn-primary,
+      .final-actions .btn-secondary {
+        width: 100%;
+        max-width: 280px;
+      }
+    }
+
+    @media (max-height: 540px) {
+      body { align-items: flex-start; }
+      .app { min-height: auto; gap: 10px; padding: 12px 14px; }
+      .target-emoji { font-size: 2.7rem; }
+      .target-card { padding: 8px 16px; gap: 2px; }
+      .wagon { height: 54px; }
+      .syllable-btn { height: 50px; }
+      .action-bar { min-height: 50px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <a class="btn-home" href="../index.html" onclick="stopAllAudio()">
+        ← Inicio
+      </a>
+
+      <div class="title-wrap">
+        <h1>🚂 El Tren de las Sílabas (Juego 3)</h1>
+        <p class="subtitle">Escucha la palabra y ordena sus 3 o 4 sílabas</p>
+      </div>
+
+      <div class="counter" id="counter" aria-live="polite">1 / 10</div>
+    </header>
+
+    <!-- Pantalla inicial -->
+    <section class="screen" id="startScreen">
+      <div class="hero-emoji" aria-hidden="true">🎧🚂🌟</div>
+      <span class="level-pill">⭐ Reto avanzado · Palabras de 3 y 4 sílabas</span>
+      <h2>Enciende los altavoces y ordena cada palabra</h2>
+      <button type="button" class="btn-primary" id="btnStart" onclick="startGame()">
+        ▶️ Empezar
+      </button>
+    </section>
+
+    <!-- Área de juego -->
+    <section class="screen hidden-screen" id="gameArea">
+      <div
+        class="target-card"
+        id="targetCard"
+        role="button"
+        tabindex="0"
+        title="Toca para volver a escuchar en español"
+        aria-label="Toca para volver a escuchar la palabra en español"
+      >
+        <span class="syllable-badge" id="sylBadge">3 sílabas</span>
+        <div class="target-emoji" id="emojiDisp" aria-hidden="true">🐰</div>
+        <button
+          type="button"
+          class="target-ar"
+          id="arDisp"
+          lang="ar"
+          dir="rtl"
+          title="Escuchar en árabe"
+          aria-label="Escuchar la palabra en árabe"
+        >
+          أرنب
+        </button>
+        <div class="audio-hint">🔊 Toca el dibujo para oírla</div>
+      </div>
+
+      <div class="train" id="train" aria-label="Vagones de sílabas"></div>
+
+      <div class="pool" id="pool" aria-label="Sílabas disponibles"></div>
+
+      <div class="action-bar">
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <button type="button" class="btn-primary" id="btnNext" onclick="nextWord()">
+          Siguiente ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- Pantalla final -->
+    <section class="screen hidden-screen" id="finalScreen">
+      <div class="hero-emoji" aria-hidden="true">🏆🚂🌟</div>
+      <h2>¡Completado!</h2>
+      <p>Has formado todas las palabras de 3 y 4 sílabas correctamente.</p>
+      <div class="final-actions">
+        <a class="btn-secondary" href="../index.html" onclick="stopAllAudio()">
+          Volver al menú
+        </a>
+        <button type="button" class="btn-primary" id="btnReset" onclick="resetGame()">
+          Repetir 🔄
+        </button>
+      </div>
+    </section>
+
+    <audio id="arabicAudio" preload="none"></audio>
+  </main>
+
+  <script>
+    const WORDS = [
+      { wordEs: 'conejo',    wordAr: 'أرنب',      emoji: '🐰', syllables: ['co', 'ne', 'jo'] },
+      { wordEs: 'paloma',    wordAr: 'حمامة',     emoji: '🕊️', syllables: ['pa', 'lo', 'ma'] },
+      { wordEs: 'maleta',    wordAr: 'حقيبة',     emoji: '🧳', syllables: ['ma', 'le', 'ta'] },
+      { wordEs: 'caballo',   wordAr: 'حصان',      emoji: '🐴', syllables: ['ca', 'ba', 'llo'] },
+      { wordEs: 'tortuga',   wordAr: 'سلحفاة',    emoji: '🐢', syllables: ['tor', 'tu', 'ga'] },
+      { wordEs: 'mariposa',  wordAr: 'فراشة',     emoji: '🦋', syllables: ['ma', 'ri', 'po', 'sa'] },
+      { wordEs: 'elefante',  wordAr: 'فيل',       emoji: '🐘', syllables: ['e', 'le', 'fan', 'te'] },
+      { wordEs: 'bicicleta', wordAr: 'دراجة',     emoji: '🚲', syllables: ['bi', 'ci', 'cle', 'ta'] },
+      { wordEs: 'caramelo',  wordAr: 'حلوى',      emoji: '🍬', syllables: ['ca', 'ra', 'me', 'lo'] },
+      { wordEs: 'chocolate', wordAr: 'شوكولاتة',  emoji: '🍫', syllables: ['cho', 'co', 'la', 'te'] }
+    ];
+
+    let currentIndex = 0;
+    let selectedSyllables = [];
+    let poolItems = [];
+    let isChecking = false;
+    let autoSpeakTimer = null;
+    let errorResetTimer = null;
+
+    const startScreen = document.getElementById('startScreen');
+    const gameArea = document.getElementById('gameArea');
+    const finalScreen = document.getElementById('finalScreen');
+    const counterEl = document.getElementById('counter');
+    const targetCard = document.getElementById('targetCard');
+    const sylBadge = document.getElementById('sylBadge');
+    const emojiDisp = document.getElementById('emojiDisp');
+    const arDisp = document.getElementById('arDisp');
+    const trainEl = document.getElementById('train');
+    const poolEl = document.getElementById('pool');
+    const feedbackEl = document.getElementById('feedback');
+    const btnNext = document.getElementById('btnNext');
+    const arabicAudio = document.getElementById('arabicAudio');
+
+    function getVoicesSafe() {
+      if (!('speechSynthesis' in window)) return [];
+      try {
+        return window.speechSynthesis.getVoices() || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = getVoicesSafe;
+      getVoicesSafe();
+    }
+
+    function stopAllAudio() {
+      clearTimeout(autoSpeakTimer);
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (arabicAudio) {
+        try {
+          arabicAudio.pause();
+          arabicAudio.currentTime = 0;
+        } catch (e) {}
+      }
+    }
+    window.addEventListener('beforeunload', stopAllAudio);
+
+    function say(text) {
+      stopAllAudio();
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'es-ES';
+        utter.rate = 0.82;
+        const voices = getVoicesSafe();
+        const esVoice =
+          voices.find((v) => v.lang && v.lang.toLowerCase() === 'es-es') ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+        if (esVoice) utter.voice = esVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function repeatAudio() {
+      const currentWord = WORDS[currentIndex];
+      if (currentWord) say(currentWord.wordEs);
+    }
+
+    function speakArabicWord(event) {
+      if (event) event.stopPropagation();
+      const currentWord = WORDS[currentIndex];
+      if (!currentWord || !currentWord.wordAr) return;
+
+      stopAllAudio();
+      const voices = getVoicesSafe();
+      const arVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ar'));
+
+      if ('speechSynthesis' in window && arVoice) {
+        try {
+          const utter = new SpeechSynthesisUtterance(currentWord.wordAr);
+          utter.lang = arVoice.lang || 'ar-SA';
+          utter.rate = 0.85;
+          utter.voice = arVoice;
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (e) {}
+      }
+
+      if (arabicAudio) {
+        try {
+          arabicAudio.src =
+            'https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text=' +
+            encodeURIComponent(currentWord.wordAr);
+          const playPromise = arabicAudio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+          }
+        } catch (e) {}
+      }
+    }
+
+    function getScrambledSyllables(syllables) {
+      const list = syllables.map((text, idx) => ({ id: idx, text }));
+      if (list.length <= 1) return list;
+
+      const original = syllables.join('|');
+      let attempts = 0;
+
+      do {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = list[i];
+          list[i] = list[j];
+          list[j] = temp;
+        }
+        attempts++;
+      } while (list.map((item) => item.text).join('|') === original && attempts < 10);
+
+      return list;
+    }
+
+    function startGame() {
+      currentIndex = 0;
+      startScreen.classList.add('hidden-screen');
+      finalScreen.classList.add('hidden-screen');
+      gameArea.classList.remove('hidden-screen');
+      loadWord();
+    }
+
+    function resetGame() {
+      stopAllAudio();
+      clearTimeout(errorResetTimer);
+      currentIndex = 0;
+      finalScreen.classList.add('hidden-screen');
+      startScreen.classList.add('hidden-screen');
+      gameArea.classList.remove('hidden-screen');
+      loadWord();
+    }
+
+    function loadWord() {
+      clearTimeout(autoSpeakTimer);
+      clearTimeout(errorResetTimer);
+      isChecking = false;
+
+      const currentWord = WORDS[currentIndex];
+      counterEl.textContent = `${currentIndex + 1} / ${WORDS.length}`;
+      sylBadge.textContent = `${currentWord.syllables.length} sílabas`;
+      emojiDisp.textContent = currentWord.emoji;
+      arDisp.textContent = currentWord.wordAr;
+
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback';
+      btnNext.classList.remove('visible');
+
+      selectedSyllables = new Array(currentWord.syllables.length).fill(null);
+      poolItems = getScrambledSyllables(currentWord.syllables);
+
+      renderTrain();
+      renderPool();
+
+      autoSpeakTimer = setTimeout(() => {
+        say(currentWord.wordEs);
+      }, 400);
+    }
+
+    function renderTrain() {
+      trainEl.innerHTML = '';
+      selectedSyllables.forEach((item, slotIndex) => {
+        const wagon = document.createElement('button');
+        wagon.type = 'button';
+        wagon.className = 'wagon';
+        wagon.dataset.slot = String(slotIndex);
+
+        if (item !== null) {
+          wagon.textContent = item.text;
+          wagon.classList.add('filled');
+          wagon.setAttribute('aria-label', `Quitar sílaba ${item.text}`);
+          wagon.addEventListener('click', () => removeSyllable(slotIndex));
+        } else {
+          wagon.setAttribute('aria-label', `Vagón ${slotIndex + 1} vacío`);
+          wagon.disabled = true;
+        }
+
+        trainEl.appendChild(wagon);
+      });
+    }
+
+    function renderPool() {
+      poolEl.innerHTML = '';
+      poolItems.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'syllable-btn';
+        btn.textContent = item.text;
+        btn.dataset.poolId = String(item.id);
+        btn.setAttribute('aria-label', `Sílaba ${item.text}`);
+
+        const isUsed = selectedSyllables.some((s) => s && s.id === item.id);
+        if (isUsed) {
+          btn.classList.add('hidden');
+          btn.disabled = true;
+          btn.setAttribute('aria-hidden', 'true');
+          btn.tabIndex = -1;
+        }
+
+        btn.addEventListener('click', () => addSyllable(item));
+        poolEl.appendChild(btn);
+      });
+    }
+
+    function addSyllable(item) {
+      if (isChecking) return;
+      const emptyIndex = selectedSyllables.indexOf(null);
+      if (emptyIndex === -1) return;
+
+      selectedSyllables[emptyIndex] = item;
+      renderTrain();
+      renderPool();
+
+      if (selectedSyllables.indexOf(null) === -1) {
+        checkCompletion();
+      }
+    }
+
+    function removeSyllable(slotIndex) {
+      if (isChecking) return;
+      if (selectedSyllables[slotIndex] === null) return;
+
+      selectedSyllables[slotIndex] = null;
+      renderTrain();
+      renderPool();
+    }
+
+    function checkCompletion() {
+      isChecking = true;
+      const currentWord = WORDS[currentIndex];
+      const formedWord = selectedSyllables.map((item) => item.text).join('').toLowerCase();
+      const targetWord = currentWord.wordEs.toLowerCase();
+      const wagons = trainEl.querySelectorAll('.wagon');
+
+      if (formedWord === targetWord) {
+        wagons.forEach((w) => {
+          w.classList.remove('filled');
+          w.classList.add('correct');
+          w.disabled = true;
+        });
+        feedbackEl.textContent = '⭐ ¡Muy bien!';
+        feedbackEl.className = 'feedback ok';
+        btnNext.classList.add('visible');
+        say(currentWord.wordEs + '. ¡Muy bien!');
+      } else {
+        wagons.forEach((w) => {
+          w.classList.remove('filled');
+          w.classList.add('error');
+          w.disabled = true;
+        });
+        feedbackEl.textContent = '🔄 ¡Casi!';
+        feedbackEl.className = 'feedback err';
+        say('Casi');
+
+        errorResetTimer = setTimeout(() => {
+          selectedSyllables = new Array(currentWord.syllables.length).fill(null);
+          isChecking = false;
+          feedbackEl.textContent = '';
+          feedbackEl.className = 'feedback';
+          renderTrain();
+          renderPool();
+        }, 800);
+      }
+    }
+
+    function nextWord() {
+      if (!isChecking) return;
+      currentIndex++;
+      if (currentIndex < WORDS.length) {
+        loadWord();
+      } else {
+        gameArea.classList.add('hidden-screen');
+        finalScreen.classList.remove('hidden-screen');
+        say('¡Muy bien! Completado.');
+      }
+    }
+
+    targetCard.addEventListener('click', repeatAudio);
+    targetCard.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        repeatAudio();
+      }
+    });
+    arDisp.addEventListener('click', speakArabicWord);
+  </script>
+</body>
+</html>
