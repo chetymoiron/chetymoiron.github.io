@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duelo Caza-Intrusos: Reto de Memoria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Comic+Neue:wght@700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p1-color: #ef476f; --p1-light: #ffe4e6; --p1-dark: #be123c;
+  --p2-color: #3a86ff; --p2-light: #eff6ff; --p2-dark: #1d4ed8;
+  --verde: #10b981; --rojo: #ef476f; --amarillo: #ffd166; --morado: #8b5cf6; 
+  --fondo: #f8fafc; --blanco: #ffffff; --texto: #0f172a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: var(--fondo); color: var(--texto);
+  min-height: 100vh; padding: 10px; display: flex; flex-direction: column;
+}
+.app {
+  width: 100%; max-width: 1200px; margin: auto; background: var(--blanco);
+  border-radius: 26px; box-shadow: 0 12px 35px rgba(0,0,0,0.08);
+  padding: 15px 20px; min-height: 88vh; border: 4px solid #cbd5e1;
+  display: flex; flex-direction: column; position: relative; overflow: hidden;
+}
+.top {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+}
+.home {
+  text-decoration: none; background: #e2e8f0; color: #475569;
+  font-weight: 900; padding: 10px 18px; border-radius: 14px;
+  font-size: 1.1rem; transition: background .2s;
+}
+.home:hover { background: #cbd5e1; }
+.title-box { text-align: center; flex: 1; }
+h1 { font-size: 1.8rem; color: #0f172a; font-weight: 900; line-height: 1.2;}
+.subtitle { color: #64748b; font-size: 1rem; font-weight: 700;}
+
+/* Pantalla de inicio */
+.start-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex-grow: 1; text-align: center;
+}
+.btn-start {
+  background: var(--verde); color: #fff; border: 0; border-radius: 16px;
+  padding: 18px 45px; font-size: 1.5rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 6px 0 #047857; margin-top: 20px;
+}
+.btn-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #047857; }
+
+/* Marcador y Panel de Control Central */
+.hud-container {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #f1f5f9; border-radius: 18px; padding: 10px 20px; margin-bottom: 15px;
+  border: 3px solid #e2e8f0; gap: 15px; flex-wrap: wrap;
+}
+.score-box { display: flex; align-items: center; gap: 10px; font-size: 1.6rem; font-weight: 900; }
+.score-p1 { color: var(--p1-dark); }
+.score-p2 { color: var(--p2-dark); }
+.score-number { background: white; padding: 4px 16px; border-radius: 12px; box-shadow: inset 0 3px 6px rgba(0,0,0,0.1); }
+
+.center-hud { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
+.timer-box {
+  display: flex; align-items: center; gap: 8px; font-size: 1.5rem; font-weight: 900;
+  color: var(--rojo); background: #ffe4e6; padding: 6px 20px; border-radius: 12px;
+  border: 2px solid #fda4af; animation: pulse 1s infinite;
+}
+.timer-box.hidden { display: none; animation: none; }
+
+.question-box {
+  background: white; border: 3px solid #cbd5e1; border-radius: 14px;
+  padding: 8px 15px; text-align: center; display: flex; flex-direction: column; justify-content: center;
+}
+.q-es { font-family: 'Comic Neue', cursive, sans-serif; font-size: 1.4rem; font-weight: 700; color: #1e3a8a; line-height: 1.1; }
+.q-ar { font-family: 'Cairo', sans-serif; font-size: 1.2rem; font-weight: 900; color: var(--morado); direction: rtl; margin-top: 2px; line-height: 1.1; }
+
+.btn-call {
+  background: var(--amarillo); border: 0; padding: 8px; border-radius: 50%; width: 45px; height: 45px;
+  font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 0 #d97706; position: absolute; top: 15px; right: 15px;
+}
+.btn-call:active { transform: translateY(3px); box-shadow: 0 1px 0 #d97706; }
+
+/* Tableros de Batalla (2 zonas de 3x3) */
+.battle-arena { display: flex; flex-grow: 1; gap: 20px; width: 100%; }
+
+.player-zone {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  background: #f8fafc; border-radius: 20px; padding: 15px;
+  border: 4px solid; position: relative; transition: all 0.3s;
+}
+.zone-p1 { border-color: var(--p1-light); }
+.zone-p2 { border-color: var(--p2-light); }
+.zone-title { font-size: 1.3rem; font-weight: 900; margin-bottom: 10px; }
+.zone-p1 .zone-title { color: var(--p1-dark); }
+.zone-p2 .zone-title { color: var(--p2-dark); }
+
+.zone-p1.disabled, .zone-p2.disabled { pointer-events: none; opacity: 0.7; filter: grayscale(30%); }
+.zone-p1.penalty, .zone-p2.penalty { border-color: var(--rojo); background: #ffe4e6; animation: shake 0.4s; }
+
+/* Cuadrículas 3x3 */
+.grid-3x3 {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  width: 100%; max-width: 500px; perspective: 1000px; flex-grow: 1;
+}
+
+/* Tarjetas 3D */
+.card {
+  background: transparent; min-height: 110px; cursor: pointer; position: relative;
+}
+.card-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.card-front, .card-back {
+  position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+  border-radius: 16px; display: flex; flex-direction: column; align-items: center; 
+  justify-content: center; box-shadow: 0 4px 0 #cbd5e1;
+}
+
+/* Cara Frontal (Oculta: Lupa) */
+.card-front {
+  background: #38bdf8; border: 3px solid #0284c7; font-size: 3rem; color: white;
+  box-shadow: 0 4px 0 #0369a1;
+}
+.zone-p1 .card-front { background: var(--p1-color); border-color: var(--p1-dark); box-shadow: 0 4px 0 var(--p1-dark); }
+.zone-p2 .card-front { background: var(--p2-color); border-color: var(--p2-dark); box-shadow: 0 4px 0 var(--p2-dark); }
+
+/* Cara Trasera (Revelada) */
+.card-back {
+  background: #ffffff; border: 3px solid #cbd5e1; transform: rotateY(180deg); padding: 5px;
+}
+
+.card:active .card-inner { transform: translateY(4px); }
+.card.flipped:active .card-inner { transform: rotateY(180deg) translateY(4px); }
+
+.card.correct .card-back { border-color: var(--verde); background: #dcfce7; box-shadow: 0 4px 0 #059669; }
+.card.wrong .card-inner { animation: shake 0.4s ease-in-out; }
+.card.wrong .card-back { border-color: var(--rojo); background: #ffe4e6; box-shadow: 0 4px 0 #e11d48; }
+
+.check-mark {
+  position: absolute; top: -8px; right: -8px; background: var(--verde); color: white;
+  width: 30px; height: 30px; border-radius: 50%; display: none; align-items: center; justify-content: center;
+  font-size: 1.2rem; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.card.correct .check-mark { display: flex; }
+
+.card-emoji { font-size: 2.6rem; line-height: 1; margin-bottom: 2px; }
+.word-es { font-family: 'Comic Neue', cursive, sans-serif; font-size: 1.1rem; font-weight: 700; color: #0f172a; line-height: 1; }
+.word-ar { font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 900; color: var(--morado); direction: rtl; margin-top: 2px; line-height: 1; }
+
+/* Controles de Ronda */
+.round-controls {
+  display: flex; justify-content: center; width: 100%; margin-top: 15px;
+}
+.btn-next {
+  background: var(--verde); color: #fff; border: 0; border-radius: 16px;
+  padding: 12px 30px; font-size: 1.3rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 5px 0 #047857; display: none;
+}
+
+/* Pantalla final */
+.overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255,255,255,0.95); display: flex; align-items: center;
+  justify-content: center; flex-direction: column; z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s; text-align: center;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.overlay h2 { font-size: 4rem; margin-bottom: 10px; font-family: 'Comic Neue', cursive; }
+.overlay .trophy { font-size: 7rem; margin-bottom: 15px; animation: bounce 1s infinite alternate;}
+.btn-action {
+  background: var(--verde); color: #fff; border: 0; border-radius: 14px;
+  padding: 14px 28px; font-size: 1.3rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 5px 0 #047857; margin: 10px; display: inline-block; text-decoration: none;
+}
+
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-20px); } }
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+@media(max-width: 900px) {
+  .battle-arena { flex-direction: column; }
+  .hud-container { flex-direction: column; text-align: center; }
+  .player-zone { padding: 10px; }
+  .card { min-height: 90px; }
+  .card-emoji { font-size: 2rem; }
+  .word-es { font-size: 0.9rem; }
+  .word-ar { font-size: 0.8rem; }
+  .q-es { font-size: 1.2rem; }
+  .q-ar { font-size: 1rem; }
+}
+
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { overflow: visible !important; }
+@media (max-width: 720px) {
+  body { padding: 8px !important; }
+  .app { padding: 12px 10px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.2rem, 5.2vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .overlay h2 { font-size: clamp(1.8rem, 7vw, 2.8rem) !important; }
+  .overlay .trophy { font-size: clamp(3.5rem, 12vw, 5rem) !important; }
+}
+.grid-3x3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 820px) {
+  .battle-arena { flex-direction: column !important; gap: 14px !important; }
+  .player-zone { width: 100% !important; padding: 12px 10px !important; }
+  .hud-container { padding: 10px 12px !important; gap: 8px !important; justify-content: center !important; }
+  .score-box { font-size: 1.15rem !important; gap: 6px !important; }
+  .score-number { padding: 2px 10px !important; }
+  .card { min-height: 84px !important; }
+  .card-front { font-size: 2rem !important; }
+  .card-emoji { font-size: 2rem !important; }
+  .card-word { font-size: 0.85rem !important; }
+  .btn-call { position: static !important; margin-top: 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <button class="btn-call" id="btnCall" onclick="playPrompt()" style="display:none;">🔊</button>
+  
+  <div class="top">
+    <a class="home" href="../index.html">← Volver al inicio</a>
+    <div class="title-box">
+      <h1>⚔️ Duelo de Memoria: Caza-Intrusos</h1>
+      <div class="subtitle">Memoriza 15s. ¡El primero en destapar sus 3 intrusos gana la ronda!</div>
+    </div>
+    <div style="width: 140px;"></div>
+  </div>
+
+  <div class="start-screen" id="startScreen">
+    <div style="font-size: 5rem; margin-bottom: 10px;">🔴 🆚 🔵</div>
+    <h2 style="color: #64748b; margin-bottom: 15px;">Ajustad el sonido. Serán 10 rondas.</h2>
+    <button class="btn-start" onclick="startGame()">▶️ Empezar Duelo</button>
+  </div>
+
+  <div class="game-container" id="gameContainer" style="display:none; flex-direction:column; flex-grow:1;">
+    
+    <div class="hud-container">
+      <div class="score-box score-p1">
+        <div>JUGADOR 1</div>
+        <div class="score-number" id="scoreP1">0</div>
+      </div>
+
+      <div class="center-hud">
+        <div class="timer-box" id="timerBox">
+          ⏳ <span id="timerCount">15</span>s
+        </div>
+        <div class="question-box" id="questionBox" style="display:none;">
+          <div class="q-es" id="qEs">¿Cuáles NO empiezan por PA?</div>
+          <div class="q-ar" id="qAr">أي الصور لا تبدأ بـ PA؟</div>
+        </div>
+      </div>
+
+      <div class="score-box score-p2">
+        <div class="score-number" id="scoreP2">0</div>
+        <div>JUGADOR 2</div>
+      </div>
+    </div>
+
+    <div class="battle-arena">
+      <!-- Jugador 1 (Rojo) -->
+      <div class="player-zone zone-p1" id="zoneP1">
+        <div class="zone-title">🔴 Intrusos: <span id="intrudersP1">0</span>/3</div>
+        <div class="grid-3x3" id="gridP1"></div>
+      </div>
+
+      <!-- Jugador 2 (Azul) -->
+      <div class="player-zone zone-p2" id="zoneP2">
+        <div class="zone-title">🔵 Intrusos: <span id="intrudersP2">0</span>/3</div>
+        <div class="grid-3x3" id="gridP2"></div>
+      </div>
+    </div>
+
+    <div class="round-controls">
+      <button class="btn-next" id="btnNext" onclick="nextRound()">Siguiente ronda ➡️</button>
+    </div>
+  </div>
+
+  <!-- Pantalla final -->
+  <div class="overlay" id="overlay">
+    <div class="trophy" id="winnerIcon">🏆</div>
+    <h2 id="winnerText">¡Ha ganado!</h2>
+    <div>
+      <a class="btn-action" href="../index.html" style="background:#475569; box-shadow: 0 5px 0 #1e293b;">Menú Principal</a>
+      <button class="btn-action" onclick="resetGame()">Jugar la Revancha 🔄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Base de datos: 10 Rondas. 6 palabras correctas y 3 intrusas.
+const roundsData = [
+  {
+    audioPrompt: "pa", questionEs: "¿Cuáles NO empiezan por PA?", questionAr: "أي الصور لا تبدأ بـ PA؟", questionArTTS: "أي الصور لا تبدأ بـ با؟",
+    goodWords: [
+      { es: "pato", ar: "بطة", emoji: "🦆" }, { es: "palo", ar: "عصا", emoji: "🪵" }, { es: "papá", ar: "بابا", emoji: "👨" },
+      { es: "pavo", ar: "ديك", emoji: "🦃" }, { es: "payaso", ar: "مهرج", emoji: "🤡" }, { es: "pala", ar: "مجرفة", emoji: "🪏" }
+    ],
+    intruders: [
+      { es: "moto", ar: "دراجة", emoji: "🏍️" }, { es: "nido", ar: "عش", emoji: "🪺" }, { es: "sol", ar: "شمس", emoji: "☀️" }
+    ]
+  },
+  {
+    audioPrompt: "ma", questionEs: "¿Cuáles NO empiezan por MA?", questionAr: "أي الصور لا تبدأ بـ MA؟", questionArTTS: "أي الصور لا تبدأ بـ ما؟",
+    goodWords: [
+      { es: "mamá", ar: "ماما", emoji: "👩" }, { es: "mapa", ar: "خريطة", emoji: "🗺️" }, { es: "mano", ar: "يد", emoji: "🖐️" },
+      { es: "masa", ar: "عجين", emoji: "🥖" }, { es: "maceta", ar: "وعاء", emoji: "🪴" }, { es: "mar", ar: "بحر", emoji: "🌊" }
+    ],
+    intruders: [
+      { es: "dado", ar: "نرد", emoji: "🎲" }, { es: "luna", ar: "قمر", emoji: "🌙" }, { es: "rosa", ar: "وردة", emoji: "🌹" }
+    ]
+  },
+  {
+    audioPrompt: "lo", questionEs: "¿Cuáles NO empiezan por LO?", questionAr: "أي الصور لا تبدأ بـ LO؟", questionArTTS: "أي الصور لا تبدأ بـ لو؟",
+    goodWords: [
+      { es: "loro", ar: "ببغاء", emoji: "🦜" }, { es: "lobo", ar: "ذئب", emoji: "🐺" }, { es: "loma", ar: "تل", emoji: "⛰️" },
+      { es: "loco", ar: "مجنون", emoji: "🤪" }, { es: "lodo", ar: "طين", emoji: "🪨" }, { es: "losa", ar: "بلاطة", emoji: "🧱" }
+    ],
+    intruders: [
+      { es: "pato", ar: "بطة", emoji: "🦆" }, { es: "sopa", ar: "حساء", emoji: "🥣" }, { es: "dedo", ar: "إصبع", emoji: "👆" }
+    ]
+  },
+  {
+    audioPrompt: "so", questionEs: "¿Cuáles NO empiezan por SO?", questionAr: "أي الصور لا تبدأ بـ SO؟", questionArTTS: "أي الصور لا تبدأ بـ سو؟",
+    goodWords: [
+      { es: "sopa", ar: "حساء", emoji: "🥣" }, { es: "sol", ar: "شمس", emoji: "☀️" }, { es: "sofá", ar: "أريكة", emoji: "🛋️" },
+      { es: "soga", ar: "حبل", emoji: "🪢" }, { es: "sordo", ar: "أصم", emoji: "🧏" }, { es: "sobre", ar: "ظرف", emoji: "✉️" }
+    ],
+    intruders: [
+      { es: "rana", ar: "ضفدع", emoji: "🐸" }, { es: "nube", ar: "سحابة", emoji: "☁️" }, { es: "tomate", ar: "طماطم", emoji: "🍅" }
+    ]
+  },
+  {
+    audioPrompt: "pi", questionEs: "¿Cuáles NO empiezan por PI?", questionAr: "أي الصور لا تبدأ بـ PI؟", questionArTTS: "أي الصور لا تبدأ بـ بي؟",
+    goodWords: [
+      { es: "piña", ar: "أناناس", emoji: "🍍" }, { es: "pino", ar: "صنوبر", emoji: "🌲" }, { es: "pila", ar: "بطارية", emoji: "🔋" },
+      { es: "pico", ar: "منقار", emoji: "⛏️" }, { es: "pito", ar: "صافرة", emoji: "😙" }, { es: "pizza", ar: "بيتزا", emoji: "🍕" }
+    ],
+    intruders: [
+      { es: "mano", ar: "يد", emoji: "🖐️" }, { es: "sapo", ar: "ضفدع", emoji: "🐸" }, { es: "lobo", ar: "ذئب", emoji: "🐺" }
+    ]
+  },
+  {
+    audioPrompt: "la", questionEs: "¿Cuáles NO empiezan por LA?", questionAr: "أي الصور لا تبدأ بـ LA؟", questionArTTS: "أي الصور لا تبدأ بـ لا؟",
+    goodWords: [
+      { es: "lata", ar: "علبة", emoji: "🥫" }, { es: "lana", ar: "صوف", emoji: "🧶" }, { es: "lago", ar: "بحيرة", emoji: "🏞️" },
+      { es: "lado", ar: "جانب", emoji: "➡️" }, { es: "lava", ar: "حمم", emoji: "🌋" }, { es: "lazo", ar: "قوس", emoji: "🎀" }
+    ],
+    intruders: [
+      { es: "rosa", ar: "وردة", emoji: "🌹" }, { es: "nido", ar: "عش", emoji: "🪺" }, { es: "dado", ar: "نرد", emoji: "🎲" }
+    ]
+  },
+  {
+    audioPrompt: "to", questionEs: "¿Cuáles NO empiezan por TO?", questionAr: "أي الصور لا تبدأ بـ TO؟", questionArTTS: "أي الصور لا تبدأ بـ تو؟",
+    goodWords: [
+      { es: "tomate", ar: "طماطم", emoji: "🍅" }, { es: "topo", ar: "خلد", emoji: "🕳️" }, { es: "toro", ar: "ثور", emoji: "🐂" },
+      { es: "torre", ar: "برج", emoji: "🗼" }, { es: "toalla", ar: "منشفة", emoji: "🛁" }, { es: "tos", ar: "سعال", emoji: "🗣️" }
+    ],
+    intruders: [
+      { es: "sol", ar: "شمس", emoji: "☀️" }, { es: "mapa", ar: "خريطة", emoji: "🗺️" }, { es: "pelo", ar: "شعر", emoji: "💇" }
+    ]
+  },
+  {
+    audioPrompt: "da", questionEs: "¿Cuáles NO empiezan por DA?", questionAr: "أي الصور لا تبدأ بـ DA؟", questionArTTS: "أي الصور لا تبدأ بـ دا؟",
+    goodWords: [
+      { es: "dado", ar: "نرد", emoji: "🎲" }, { es: "dama", ar: "سيدة", emoji: "👸" }, { es: "dardo", ar: "سهم", emoji: "🎯" },
+      { es: "danza", ar: "رقص", emoji: "💃" }, { es: "dato", ar: "بيانات", emoji: "📊" }, { es: "dalia", ar: "داليا", emoji: "🌸" }
+    ],
+    intruders: [
+      { es: "moto", ar: "دراجة", emoji: "🏍️" }, { es: "loro", ar: "ببغاء", emoji: "🦜" }, { es: "pato", ar: "بطة", emoji: "🦆" }
+    ]
+  },
+  {
+    audioPrompt: "na", questionEs: "¿Cuáles NO empiezan por NA?", questionAr: "أي الصور لا تبدأ بـ NA؟", questionArTTS: "أي الصور لا تبدأ بـ نا؟",
+    goodWords: [
+      { es: "nariz", ar: "أنف", emoji: "👃" }, { es: "naranja", ar: "برتقال", emoji: "🍊" }, { es: "nave", ar: "سفينة", emoji: "🛸" },
+      { es: "nabo", ar: "لفت", emoji: "🥬" }, { es: "nata", ar: "كريمة", emoji: "🍰" }, { es: "nana", ar: "تهويدة", emoji: "🎶" }
+    ],
+    intruders: [
+      { es: "sopa", ar: "حساء", emoji: "🥣" }, { es: "lobo", ar: "ذئب", emoji: "🐺" }, { es: "rana", ar: "ضفدع", emoji: "🐸" }
+    ]
+  },
+  {
+    audioPrompt: "ro", questionEs: "¿Cuáles NO empiezan por RO?", questionAr: "أي الصور لا تبدأ بـ RO؟", questionArTTS: "أي الصور لا تبدأ بـ رو؟",
+    goodWords: [
+      { es: "rosa", ar: "وردة", emoji: "🌹" }, { es: "rojo", ar: "أحمر", emoji: "🔴" }, { es: "roca", ar: "صخرة", emoji: "🪨" },
+      { es: "roto", ar: "مكسور", emoji: "💔" }, { es: "ropa", ar: "ملابس", emoji: "👕" }, { es: "rollo", ar: "لفة", emoji: "🧻" }
+    ],
+    intruders: [
+      { es: "luna", ar: "قمر", emoji: "🌙" }, { es: "tomate", ar: "طماطم", emoji: "🍅" }, { es: "sapo", ar: "ضفدع", emoji: "🐸" }
+    ]
+  }
+];
+
+let scoreP1 = 0;
+let scoreP2 = 0;
+let currentRoundIndex = 0;
+let intrudersP1 = 0;
+let intrudersP2 = 0;
+let isRoundActive = false;
+let gameSequence = [];
+let countdownInterval;
+
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+
+const startScreen = document.getElementById('startScreen');
+const gameContainer = document.getElementById('gameContainer');
+const btnCall = document.getElementById('btnCall');
+const btnNext = document.getElementById('btnNext');
+const timerBox = document.getElementById('timerBox');
+const timerCount = document.getElementById('timerCount');
+const questionBox = document.getElementById('questionBox');
+const qEsDisplay = document.getElementById('qEs');
+const qArDisplay = document.getElementById('qAr');
+
+const zoneP1 = document.getElementById('zoneP1');
+const zoneP2 = document.getElementById('zoneP2');
+const gridP1 = document.getElementById('gridP1');
+const gridP2 = document.getElementById('gridP2');
+const intrudersP1Disp = document.getElementById('intrudersP1');
+const intrudersP2Disp = document.getElementById('intrudersP2');
+const scoreP1Disp = document.getElementById('scoreP1');
+const scoreP2Disp = document.getElementById('scoreP2');
+const overlay = document.getElementById('overlay');
+const winnerText = document.getElementById('winnerText');
+
+function saySimple(text) {
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES'; u.rate = 0.85;
+  synth.speak(u);
+}
+
+function startGame() {
+  startScreen.style.display = 'none';
+  gameContainer.style.display = 'flex';
+  btnCall.style.display = 'block';
+  
+  scoreP1 = 0;
+  scoreP2 = 0;
+  updateScoreboard();
+  
+  gameSequence = [...roundsData].sort(() => Math.random() - 0.5);
+  currentRoundIndex = 0;
+  
+  loadRound();
+}
+
+function resetGame() {
+  overlay.classList.remove('show');
+  startGame();
+}
+
+function updateScoreboard() {
+  scoreP1Disp.textContent = scoreP1;
+  scoreP2Disp.textContent = scoreP2;
+}
+
+function loadRound() {
+  isRoundActive = false;
+  intrudersP1 = 0;
+  intrudersP2 = 0;
+  intrudersP1Disp.textContent = "0";
+  intrudersP2Disp.textContent = "0";
+  btnNext.style.display = 'none';
+  gridP1.innerHTML = '';
+  gridP2.innerHTML = '';
+  zoneP1.classList.remove('disabled', 'penalty');
+  zoneP2.classList.remove('disabled', 'penalty');
+  
+  const roundData = gameSequence[currentRoundIndex];
+  qEsDisplay.textContent = roundData.questionEs;
+  qArDisplay.textContent = roundData.questionAr;
+  
+  // UI de memorización
+  timerBox.classList.remove('hidden');
+  questionBox.style.display = 'flex';
+  timerCount.textContent = '15';
+  
+  // Opciones base de la ronda (6 buenas + 3 intrusos)
+  let baseOptions = [...roundData.goodWords, ...roundData.intruders];
+  
+  // Barajamos independientemente para cada jugador
+  let optionsP1 = [...baseOptions].sort(() => Math.random() - 0.5);
+  let optionsP2 = [...baseOptions].sort(() => Math.random() - 0.5);
+  
+  renderGrid(1, gridP1, optionsP1, roundData.intruders);
+  renderGrid(2, gridP2, optionsP2, roundData.intruders);
+
+  // Todo desactivado durante la memorización
+  zoneP1.classList.add('disabled');
+  zoneP2.classList.add('disabled');
+
+  setTimeout(playPrompt, 800);
+  startMemorizationTimer();
+}
+
+function renderGrid(playerNum, gridContainer, options, intrudersList) {
+  options.forEach((item) => {
+    const card = document.createElement('div');
+    // Inicialmente volteadas (enseñando el contenido durante 15s)
+    card.className = 'card flipped';
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-front">🔎</div>
+        <div class="card-back">
+          <div class="check-mark">✔️</div>
+          <div class="card-emoji">${item.emoji}</div>
+          <div class="word-es">${item.es}</div>
+          <div class="word-ar">${item.ar}</div>
+        </div>
+      </div>
+    `;
+    
+    const isIntruder = intrudersList.some(intr => intr.es === item.es);
+    
+    // Usamos onpointerdown para mayor velocidad de respuesta
+    card.onpointerdown = () => checkAnswer(playerNum, item, card, isIntruder);
+    gridContainer.appendChild(card);
+  });
+}
+
+function startMemorizationTimer() {
+  let timeLeft = 15;
+  clearInterval(countdownInterval);
+  
+  countdownInterval = setInterval(() => {
+    timeLeft--;
+    timerCount.textContent = timeLeft;
+    
+    if (timeLeft <= 0) {
+      clearInterval(countdownInterval);
+      hideCardsAndPlay();
+    }
+  }, 1000);
+}
+
+function hideCardsAndPlay() {
+  saySimple("¡A cazar!");
+  timerBox.classList.add('hidden');
+  
+  // Esconder todas las tarjetas (quitar clase flipped)
+  const allCards = document.querySelectorAll('.card');
+  allCards.forEach(card => {
+    card.classList.remove('flipped');
+  });
+  
+  // Activar zonas
+  zoneP1.classList.remove('disabled');
+  zoneP2.classList.remove('disabled');
+  isRoundActive = true;
+}
+
+function playPrompt() {
+  if (currentRoundIndex >= gameSequence.length) return;
+  const roundData = gameSequence[currentRoundIndex];
+  synth.cancel();
+  
+  const uEs = new SpeechSynthesisUtterance(roundData.questionEs);
+  uEs.lang = 'es-ES'; uEs.rate = 0.85;
+  
+  const uAr = new SpeechSynthesisUtterance(roundData.questionArTTS);
+  uAr.lang = 'ar-SA'; uAr.rate = 0.85;
+
+  uEs.onend = () => { setTimeout(() => synth.speak(uAr), 300); };
+  synth.speak(uEs);
+}
+
+function checkAnswer(playerNum, item, cardElement, isIntruder) {
+  if (!isRoundActive || cardElement.classList.contains('correct') || cardElement.classList.contains('wrong')) return;
+
+  const zone = playerNum === 1 ? zoneP1 : zoneP2;
+  const isP1 = playerNum === 1;
+
+  if (isIntruder) {
+    // Acierto
+    cardElement.classList.add('flipped', 'correct');
+    
+    if (isP1) {
+      intrudersP1++;
+      intrudersP1Disp.textContent = intrudersP1;
+      if (intrudersP1 === 3) playerWinsRound(1);
+    } else {
+      intrudersP2++;
+      intrudersP2Disp.textContent = intrudersP2;
+      if (intrudersP2 === 3) playerWinsRound(2);
+    }
+
+  } else {
+    // Fallo: Penalización
+    cardElement.classList.add('flipped', 'wrong');
+    zone.classList.add('penalty', 'disabled');
+    
+    setTimeout(() => {
+      cardElement.classList.remove('wrong', 'flipped');
+      // Solo quitar disabled si la ronda sigue activa y no ha ganado el otro
+      if(isRoundActive) {
+        zone.classList.remove('penalty', 'disabled');
+      } else {
+        zone.classList.remove('penalty');
+      }
+    }, 1500); // 1.5 segundos de castigo
+  }
+}
+
+function playerWinsRound(winningPlayer) {
+  isRoundActive = false;
+  zoneP1.classList.add('disabled');
+  zoneP2.classList.add('disabled');
+  
+  if (winningPlayer === 1) {
+    scoreP1++;
+    saySimple("¡Punto rojo!");
+  } else {
+    scoreP2++;
+    saySimple("¡Punto azul!");
+  }
+  
+  updateScoreboard();
+
+  if (currentRoundIndex + 1 >= gameSequence.length) {
+    // Fin del juego (10 rondas)
+    setTimeout(showWinner, 1500);
+  } else {
+    setTimeout(() => {
+      btnNext.style.display = 'block';
+    }, 1000);
+  }
+}
+
+function nextRound() {
+  currentRoundIndex++;
+  loadRound();
+}
+
+function showWinner() {
+  if (scoreP1 > scoreP2) {
+    winnerText.textContent = "¡GANA EL JUGADOR 1!";
+    winnerText.style.color = "var(--p1-dark)";
+    document.getElementById('winnerIcon').textContent = "🔴🏆";
+    saySimple("¡Gana el jugador uno!");
+  } else if (scoreP2 > scoreP1) {
+    winnerText.textContent = "¡GANA EL JUGADOR 2!";
+    winnerText.style.color = "var(--p2-dark)";
+    document.getElementById('winnerIcon').textContent = "🔵🏆";
+    saySimple("¡Gana el jugador dos!");
+  } else {
+    winnerText.textContent = "¡EMPATE!";
+    winnerText.style.color = "var(--morado)";
+    document.getElementById('winnerIcon').textContent = "🤝";
+    saySimple("¡Empate!");
+  }
+  overlay.classList.add('show');
+}
+</script>
+</body>
+</html>
