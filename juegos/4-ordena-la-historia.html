@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Ordena la historia - Nivel 1 · Chety Moirón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#3a86ff;--verde:#06d6a0;--verde-osc:#047857;--rojo:#ef476f;--amarillo:#ffd166;
+  --morado:#8338ec;--fondo:#f4f6f9;--blanco:#fff;--texto:#263238;
+  --gris:#e8edf3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Nunito','Segoe UI',system-ui,sans-serif;
+  background:var(--fondo);color:var(--texto);min-height:100vh;padding:18px
+}
+.app{
+  width:100%;max-width:1120px;margin:auto;background:var(--blanco);
+  border-radius:22px;box-shadow:0 10px 35px rgba(0,0,0,.08);
+  padding:24px;min-height:94vh;display:flex;flex-direction:column
+}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.home{
+  display:inline-block;text-decoration:none;background:#eef2f7;color:#263238;
+  font-weight:800;padding:10px 16px;border-radius:12px;white-space:nowrap;
+  transition:background .2s
+}
+.home:hover{background:#dfe6ef}
+.title{text-align:center;flex:1}
+h1{font-size:2.15rem;margin-bottom:4px;color:#123b7a;font-weight:900}
+.subtitle{color:#667085;font-size:1.05rem;font-weight:700}
+.hidden{display:none!important}
+
+.progress{height:14px;background:var(--gris);border-radius:999px;overflow:hidden;margin:10px 0 18px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#34d399,#059669);transition:width .35s ease}
+
+.start{text-align:center;padding:22px 10px 30px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.emoji-big{font-size:4.8rem;margin:8px 0 16px}
+.start h2{font-size:2rem;margin-bottom:10px;color:#1e293b}
+.start p{font-size:1.18rem;color:#667085;max-width:860px;margin:0 auto;line-height:1.55}
+.instructions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.card{background:#f7f9fc;border:2px solid #e4eaf0;border-radius:16px;padding:18px;text-align:center;font-size:1.05rem}
+.card strong{display:block;margin:7px 0;font-size:1.18rem;color:#123b7a}
+.btn{
+  border:0;border-radius:14px;padding:13px 20px;font-size:1.05rem;font-weight:800;
+  font-family:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.14);
+  transition:transform .1s,opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.14)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:var(--azul);color:#fff}
+.green{background:var(--verde);color:#063b2d}
+.yellow{background:var(--amarillo);color:#3c3300}
+.red{background:var(--rojo);color:#fff}
+.morado{background:var(--morado);color:#fff}
+.ar-toggle{background:#f3e8ff;color:#6b21a8;border:2px solid #d8b4fe;box-shadow:0 4px 0 #d8b4fe}
+.ar-toggle.active{background:#7c3aed;color:#fff;border-color:#6d28d9;box-shadow:0 4px 0 #5b21b6}
+
+.game-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap
+}
+.badges{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.badge{background:#eef4ff;color:#1550b5;padding:8px 14px;border-radius:999px;font-weight:900}
+.type-badge{background:#f1efff;color:#5b21b6;padding:8px 14px;border-radius:999px;font-weight:800}
+
+.instruction{
+  text-align:center;font-size:1.28rem;font-weight:800;margin:8px auto 14px;color:#1e293b
+}
+.story-board{
+  background:#fbfcfe;border:3px solid #dfe7f0;border-radius:22px;padding:18px;margin:10px 0 18px
+}
+.slots{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px
+}
+.slot{
+  min-height:200px;border:3px dashed #b7c2cf;border-radius:18px;
+  background:#f7f9fc;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:10px;text-align:center;position:relative;
+  cursor:pointer;transition:border-color .2s, background .2s
+}
+.slot:hover{border-color:var(--azul)}
+.slot-number{
+  position:absolute;top:8px;left:10px;width:32px;height:32px;border-radius:50%;
+  background:#e6edf5;color:#334155;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:1rem;pointer-events:none;z-index:2
+}
+.slot.dragover{border-color:var(--azul);background:#edf5ff}
+.slot .empty-text{color:#94a3b8;font-weight:800;font-size:1rem;pointer-events:none;padding:0 8px}
+
+.story-card{
+  width:100%;background:#fff;border:3px solid #cfd8e3;border-radius:16px;padding:28px 12px 12px;
+  min-height:182px;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;gap:8px;cursor:pointer;user-select:none;touch-action:manipulation;
+  box-shadow:0 4px 0 #cfd8e3;transition:transform .15s, border-color .15s;position:relative
+}
+.story-card:hover{transform:translateY(-2px);border-color:var(--azul)}
+.story-card.selected{border-color:var(--azul);background:#edf5ff;box-shadow:0 4px 0 #3a86ff;transform:scale(1.02)}
+.story-card.correct{border-color:#10b981;background:#ecfdf5;box-shadow:0 4px 0 #10b981}
+.story-card.wrong{border-color:var(--rojo);background:#fff0f3;box-shadow:0 4px 0 var(--rojo);animation:shake .35s}
+
+.card-audio-btn{
+  position:absolute;top:7px;right:8px;width:32px;height:32px;border-radius:50%;
+  border:0;background:#fef3c7;color:#b45309;font-size:1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 0 #fcd34d;transition:transform .1s;z-index:3
+}
+.card-audio-btn:hover{background:#fde68a}
+.card-audio-btn:active{transform:scale(.92)}
+
+.scene-emoji{font-size:3.6rem;pointer-events:none;line-height:1.1}
+.scene-text{font-size:1.05rem;font-weight:800;line-height:1.35;pointer-events:none;text-align:center;color:#0f172a}
+.scene-ar{
+  font-family:'Cairo',sans-serif;direction:rtl;font-size:1rem;font-weight:700;
+  color:#6b21a8;line-height:1.4;text-align:center;border-top:1px dashed #e2e8f0;
+  padding-top:4px;margin-top:2px;width:100%;pointer-events:none
+}
+
+.pool{
+  background:#eef2f7;border-radius:20px;padding:18px;margin-top:14px
+}
+.pool-title{text-align:center;font-size:1.12rem;font-weight:800;margin-bottom:14px;color:#334155}
+.cards-pool{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px
+}
+.help{
+  background:#fff8dc;border:2px solid #f5d96b;border-radius:14px;padding:14px;
+  margin:14px auto 0;max-width:900px;font-size:1.05rem;color:#665400;text-align:center;font-weight:700
+}
+.controls{
+  display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:16px
+}
+.feedback{
+  text-align:center;min-height:48px;padding:12px 10px 4px;font-size:1.22rem;font-weight:900
+}
+.score{text-align:center;margin-top:14px;font-size:1.12rem;font-weight:800;color:#475569}
+
+.final{text-align:center;padding:40px 15px;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.trophy{font-size:6rem}
+.final h2{font-size:2.3rem;margin:10px 0;color:#123b7a}
+.final p{font-size:1.25rem;color:#64748b;margin-bottom:20px}
+.final-score{
+  display:grid;grid-template-columns:repeat(2,minmax(180px,260px));
+  justify-content:center;gap:18px;margin:20px 0 28px
+}
+.result-box{padding:20px;border-radius:18px;border:2px solid #dfe7f0;background:#f8fafc}
+.result-number{font-size:3rem;font-weight:900;color:#123b7a}
+.note{text-align:center;color:#94a3b8;font-size:.9rem;margin-top:auto;padding-top:18px;font-weight:700}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  75%{transform:translateX(6px)}
+}
+
+@media(max-width:850px){
+  .slots,.cards-pool{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+  body{padding:8px}.app{padding:14px;min-height:98vh}.top{align-items:flex-start}
+  .title{text-align:left}h1{font-size:1.6rem}.subtitle{font-size:.95rem}
+  .instructions{grid-template-columns:1fr}.slots,.cards-pool{grid-template-columns:1fr}
+  .slot{min-height:150px}.story-card{min-height:145px}.scene-emoji{font-size:3.2rem}
+  .game-head{flex-direction:column;align-items:stretch}
+  .final-score{grid-template-columns:1fr}.home{font-size:.95rem}
+}
+
+/* === Mejoras responsive ChetyMoiron (ordenador, tableta y móvil en vertical) === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+@media (max-width: 680px) {
+  body { padding: 8px !important; }
+  .app { padding: 14px 12px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.25rem, 5.5vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .hud { flex-wrap: wrap; gap: 6px; padding: 10px 12px !important; font-size: 1rem !important; }
+  .feature-grid { grid-template-columns: 1fr !important; }
+  .options-grid { grid-template-columns: 1fr !important; }
+  .final-score { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .progress-wrap { min-width: 0 !important; }
+}
+@media (max-width: 650px) {
+  .slots, .cards-pool { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .slot { min-height: 155px !important; padding: 8px !important; }
+  .story-card { min-height: 140px !important; padding: 26px 8px 10px !important; }
+  .scene-emoji { font-size: 2.6rem !important; }
+  .scene-text { font-size: 0.92rem !important; }
+}
+@media (max-width: 380px) {
+  .slots, .cards-pool { grid-template-columns: 1fr !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <a class="home" href="../index.html" onclick="stopAllAudio()">← Inicio</a>
+    <div class="title">
+      <h1>🧩 Ordena la historia</h1>
+      <div class="subtitle">Nivel 1 · Secuencias y comprensión · By ChetyMoiron</div>
+    </div>
+    <div style="width:90px"></div>
+  </div>
+
+  <section id="start" class="start">
+    <div class="emoji-big">1️⃣➡️2️⃣➡️3️⃣➡️4️⃣</div>
+    <h2>Coloca cada escena en el orden correcto</h2>
+    <p>
+      Pulsa primero en <strong>Escuchar la historia</strong> para oírla entera en orden.
+      Después coloca cada tarjeta en su número del 1 al 4 y comprueba.
+    </p>
+
+    <div class="instructions">
+      <div class="card">🗣️<strong>1. Escucha la historia</strong>Oye toda la secuencia desde el principio hasta el final.</div>
+      <div class="card">👆<strong>2. Ordena las escenas</strong>Pulsa o arrastra cada tarjeta hacia los números del 1 al 4.</div>
+      <div class="card">✅<strong>3. Comprueba</strong>Pulsa el altavoz 🔊 de cada tarjeta si quieres volver a oírla.</div>
+    </div>
+
+    <div class="help">
+      <strong>Ayuda:</strong> busca pistas temporales al escuchar: <em>primero</em>, <em>después</em>, <em>luego</em> y <em>al final</em>.
+    </div>
+
+    <div style="margin-top:24px">
+      <button class="btn primary" onclick="startGame()" style="font-size:1.25rem;padding:16px 34px">Empezar ▶️</button>
+    </div>
+    <div class="note">Apto para ratón, móvil, pantalla táctil y panel digital · By ChetyMoiron</div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="progress"><div id="bar"></div></div>
+
+    <div class="game-head">
+      <div class="badges">
+        <div class="badge" id="counter">Historia 1 de 10</div>
+        <div class="type-badge" id="storyTitleBadge">Secuencia temporal</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn green" onclick="speakStory()">🗣️ Escuchar la historia</button>
+        <button class="btn ar-toggle hidden" id="btnStoryAr" onclick="speakStoryArabic()">🗣️ القصة بالعربية</button>
+        <button class="btn morado" onclick="giveHint()">💡 Pista</button>
+        <button class="btn ar-toggle" id="btnArabic" onclick="toggleArabic()">🌐 Árabe</button>
+      </div>
+    </div>
+
+    <div class="instruction" id="instruction">Escucha la historia completa y coloca las escenas desordenadas del 1 al 4.</div>
+
+    <div class="story-board">
+      <div class="slots" id="slots"></div>
+
+      <div class="controls">
+        <button class="btn primary" id="checkBtn" onclick="checkOrder()">✅ Comprobar orden</button>
+        <button class="btn red" onclick="clearOrder()">↩️ Vaciar casillas</button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+    </div>
+
+    <div class="pool" id="poolWrap">
+      <div class="pool-title">Escenas desordenadas (pulsa para subirla o arrástrala a su número)</div>
+      <div class="cards-pool" id="pool"></div>
+    </div>
+
+    <div id="hint" class="help hidden"></div>
+
+    <div class="controls">
+      <button class="btn primary hidden" id="nextBtn" onclick="nextStory()">Siguiente historia ➡️</button>
+    </div>
+
+    <div class="score" id="score">Historias resueltas: 0 · Intentos con error: 0</div>
+  </section>
+
+  <section id="final" class="final hidden">
+    <div class="trophy">🏆</div>
+    <h2>¡Has ordenado todas las historias!</h2>
+    <p id="finalText"></p>
+
+    <div class="final-score">
+      <div class="result-box">
+        <div style="font-weight:800;color:#475569">Historias correctas</div>
+        <div class="result-number" id="finalOk">0</div>
+      </div>
+      <div class="result-box">
+        <div style="font-weight:800;color:#475569">Intentos con error</div>
+        <div class="result-number" id="finalBad">0</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
+      <a class="btn primary" href="../index.html" style="text-decoration:none" onclick="stopAllAudio()">Volver al inicio</a>
+      <button class="btn green" onclick="restart()">Jugar otra vez 🔄</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- Reproductor HTML5 oculto para respaldo de audio en árabe -->
+<audio id="arabicAudio" preload="none"></audio>
+
+<script>
+const stories=[
+{
+  title:'Prepararse para el colegio',
+  scenes:[
+    {e:'🛏️',t:'Leo se despierta por la mañana.',ar:'يستيقظ ليو في الصباح.'},
+    {e:'🥣',t:'Leo desayuna en casa.',ar:'يتناول ليو الفطور في المنزل.'},
+    {e:'🎒',t:'Leo prepara su mochila.',ar:'يجهز ليو حقيبته المدرسية.'},
+    {e:'🏫',t:'Leo llega al colegio.',ar:'يصل ليو إلى المدرسة.'}
+  ],
+  order:[0,1,2,3],
+  hint:'Piensa en lo que hace una persona desde que se despierta hasta que llega al colegio.'
+},
+{
+  title:'Un dibujo',
+  scenes:[
+    {e:'📄',t:'Ana coge una hoja de papel.',ar:'تأخذ آنا ورقة بيضاء.'},
+    {e:'✏️',t:'Ana empieza a dibujar.',ar:'تبدأ آنا بالرسم.'},
+    {e:'🎨',t:'Ana colorea el dibujo.',ar:'تلون آنا الرسمة.'},
+    {e:'🖼️',t:'Ana enseña su dibujo en clase.',ar:'تعرض آنا رسمتها في الصف.'}
+  ],
+  order:[0,1,2,3],
+  hint:'Primero necesita una hoja. Después dibuja, colorea y finalmente enseña el trabajo.'
+},
+{
+  title:'El almuerzo',
+  scenes:[
+    {e:'🍎',t:'Pablo saca una fruta de la mochila.',ar:'يخرج بابلو فاكهة من الحقيبة.'},
+    {e:'🪑',t:'Pablo se sienta en un banco.',ar:'يجلس بابلو على المقعد.'},
+    {e:'😋',t:'Pablo se come la fruta.',ar:'يأكل بابلو الفاكهة.'},
+    {e:'🗑️',t:'Pablo tira la cáscara en la papelera.',ar:'يرمي بابلو القشرة في سلة المهملات.'}
+  ],
+  order:[0,1,2,3],
+  hint:'No puede comerse la fruta antes de sacarla de la mochila.'
+},
+{
+  title:'Lavar las manos',
+  scenes:[
+    {e:'🚽',t:'Sara sale del baño.',ar:'تخرج سارة من الحمام.'},
+    {e:'🚰',t:'Sara abre el grifo.',ar:'تفتح سارة الصنبور.'},
+    {e:'🧼',t:'Sara usa jabón para lavarse las manos.',ar:'تستخدم سارة الصابون لغسل يديها.'},
+    {e:'🧻',t:'Sara se seca las manos.',ar:'تجفف سارة يديها.'}
+  ],
+  order:[0,1,2,3],
+  hint:'Después de abrir el grifo, usa jabón y al final se seca.'
+},
+{
+  title:'Una planta',
+  scenes:[
+    {e:'🪴',t:'Carlos coloca una semilla en la tierra.',ar:'يضع كارلوس بذرة في التربة.'},
+    {e:'💧',t:'Carlos riega la tierra.',ar:'يسقي كارلوس التربة بالماء.'},
+    {e:'☀️',t:'La maceta recibe luz durante varios días.',ar:'تتلقى النبتة الضوء لعدة أيام.'},
+    {e:'🌱',t:'Aparece un pequeño brote verde.',ar:'يظهر برعم أخضر صغير.'}
+  ],
+  order:[0,1,2,3],
+  hint:'El brote aparece después de plantar y cuidar la semilla.'
+},
+{
+  title:'Ir a la biblioteca',
+  scenes:[
+    {e:'📚',t:'Marta busca un libro en la biblioteca.',ar:'تبحث مارتا عن كتاب في المكتبة.'},
+    {e:'🔎',t:'Marta encuentra un libro que le gusta.',ar:'تجد مارتا كتابًا يعجبها.'},
+    {e:'👩🏫',t:'Marta pide el libro a la bibliotecaria.',ar:'تطلب مارتا الكتاب من أمينة المكتبة.'},
+    {e:'📖',t:'Marta se sienta y empieza a leer.',ar:'تجلس مارتا وتبدأ بالقراءة.'}
+  ],
+  order:[0,1,2,3],
+  hint:'Primero busca, después encuentra el libro, luego lo pide y al final lee.'
+},
+{
+  title:'El recreo',
+  scenes:[
+    {e:'🔔',t:'Suena el timbre del recreo.',ar:'يرن جرس الاستراحة.'},
+    {e:'🚶',t:'Los alumnos salen al patio.',ar:'يخرج التلاميذ إلى الساحة.'},
+    {e:'⚽',t:'Un grupo juega con un balón.',ar:'تلعب مجموعة بالكرة.'},
+    {e:'🏫',t:'Los alumnos vuelven a clase.',ar:'يعود التلاميذ إلى الصف.'}
+  ],
+  order:[0,1,2,3],
+  hint:'El timbre avisa de que comienza el recreo.'
+},
+{
+  title:'Preparar una mochila',
+  scenes:[
+    {e:'📋',t:'Nora mira el horario del día siguiente.',ar:'تنظر نورا إلى جدول الغد.'},
+    {e:'📕',t:'Nora mete los libros que necesita.',ar:'تضع نورا الكتب التي تحتاجها.'},
+    {e:'✏️',t:'Nora guarda el estuche.',ar:'تضع نورا المقلمة في الحقيبة.'},
+    {e:'🎒',t:'Nora cierra la mochila.',ar:'تغلق نورا الحقيبة.'}
+  ],
+  order:[0,1,2,3],
+  hint:'Primero mira qué necesita y después mete los materiales antes de cerrar la mochila.'
+},
+{
+  title:'Una merienda compartida',
+  scenes:[
+    {e:'🥪',t:'David abre su merienda.',ar:'يفتح ديفيد وجبته الخفيفة.'},
+    {e:'👧',t:'Ve que su amiga no tiene comida.',ar:'يرى أن صديقته ليس لديها طعام.'},
+    {e:'🤲',t:'David comparte parte de su merienda.',ar:'يشارك ديفيد جزءًا من وجبته.'},
+    {e:'😊',t:'Los dos terminan muy contentos.',ar:'ينتهي الاثنان وهما سعيدان جدًا.'}
+  ],
+  order:[0,1,2,3],
+  hint:'David abre su comida antes de darse cuenta de que su amiga no tiene y compartirla.'
+},
+{
+  title:'Una visita al parque',
+  scenes:[
+    {e:'👟',t:'Lucía se pone las zapatillas.',ar:'ترتدي لوسيا حذاءها الرياضي.'},
+    {e:'🌳',t:'Lucía llega al parque con su padre.',ar:'تصل لوسيا إلى الحديقة مع والدها.'},
+    {e:'🛝',t:'Lucía juega en el parque.',ar:'تلعب لوسيا في الحديقة.'},
+    {e:'🏠',t:'Lucía vuelve a casa.',ar:'تعود لوسيا إلى المنزل.'}
+  ],
+  order:[0,1,2,3],
+  hint:'Primero se prepara, después llega al parque, juega y al final vuelve a casa.'
+}
+];
+
+let deck=[];
+let storyIndex=0,solved=0,errors=0;
+let slots=[null,null,null,null];
+let poolOrder=[0,1,2,3];
+let selectedFromPool=null;
+let storyCompleted=false;
+let showArabic=false;
+
+const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
+const arabicAudioEl=document.getElementById('arabicAudio');
+let voicesList=[];
+
+function updateVoices(){
+  if(!synth)return;
+  voicesList=synth.getVoices();
+}
+if(synth){
+  updateVoices();
+  if(synth.onvoiceschanged!==undefined){
+    synth.onvoiceschanged=updateVoices;
+  }
+}
+
+function stopAllAudio(){
+  if(synth)synth.cancel();
+  if(arabicAudioEl){
+    arabicAudioEl.pause();
+    arabicAudioEl.currentTime=0;
+  }
+}
+window.addEventListener('beforeunload',stopAllAudio);
+
+function say(text,rate=.82){
+  stopAllAudio();
+  if(!synth||!text)return;
+  if(!voicesList||voicesList.length===0)updateVoices();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='es-ES';
+  u.rate=rate;
+  const v=voicesList.find(x=>x.lang && x.lang.toLowerCase().startsWith('es'));
+  if(v)u.voice=v;
+  synth.speak(u);
+}
+
+function sayArabic(text){
+  stopAllAudio();
+  if(!text)return;
+  if(synth){
+    if(!voicesList||voicesList.length===0)updateVoices();
+    const arVoice=voicesList.find(v=>v.lang && v.lang.toLowerCase().startsWith('ar'));
+    if(arVoice){
+      const u=new SpeechSynthesisUtterance(text);
+      u.voice=arVoice;u.lang=arVoice.lang;u.rate=.85;
+      synth.speak(u);
+      return;
+    }
+  }
+  arabicAudioEl.src=`https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text=${encodeURIComponent(text)}`;
+  arabicAudioEl.play().catch(()=>{});
+}
+
+function shuffleArray(arr){
+  const copy=[...arr];
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+
+// Garantiza que las tarjetas de elección NUNCA salgan en el orden 0,1,2,3
+function getScrambledIndices(){
+  let arr=[0,1,2,3];
+  do{
+    arr=shuffleArray(arr);
+  }while(arr.every((v,i)=>v===i));
+  return arr;
+}
+
+function toggleArabic(){
+  showArabic=!showArabic;
+  const btn=document.getElementById('btnArabic');
+  const btnStoryAr=document.getElementById('btnStoryAr');
+  btn.classList.toggle('active',showArabic);
+  btnStoryAr.classList.toggle('hidden',!showArabic);
+  renderSlots();
+  renderPool();
+}
+
+function startGame(){
+  stopAllAudio();
+  deck=shuffleArray(stories);
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('final').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  storyIndex=0;solved=0;errors=0;
+  loadStory();
+}
+
+function loadStory(){
+  slots=[null,null,null,null];
+  poolOrder=getScrambledIndices();
+  selectedFromPool=null;
+  storyCompleted=false;
+
+  const currentStory=deck[storyIndex];
+  document.getElementById('counter').textContent=`Historia ${storyIndex+1} de ${deck.length}`;
+  document.getElementById('storyTitleBadge').textContent=currentStory.title;
+  document.getElementById('bar').style.width=((storyIndex+1)/deck.length*100)+'%';
+  document.getElementById('instruction').textContent='Escucha la historia completa y coloca las escenas desordenadas del 1 al 4.';
+  document.getElementById('feedback').textContent='';
+  document.getElementById('feedback').style.color='';
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('checkBtn').disabled=false;
+  document.getElementById('hint').classList.add('hidden');
+  document.getElementById('score').textContent=`Historias resueltas: ${solved} · Intentos con error: ${errors}`;
+
+  renderSlots();
+  renderPool();
+}
+
+function renderSlots(){
+  const container=document.getElementById('slots');
+  container.innerHTML='';
+
+  for(let i=0;i<4;i++){
+    const s=document.createElement('div');
+    s.className='slot';
+    s.dataset.slot=i;
+
+    const val=slots[i];
+    if(val===null){
+      s.innerHTML=`<div class="slot-number">${i+1}</div><div class="empty-text">Pulsa aquí o arrastra</div>`;
+      s.onclick=()=>onSlotClick(i);
+    }else{
+      const numBadge=document.createElement('div');
+      numBadge.className='slot-number';
+      numBadge.textContent=i+1;
+      s.appendChild(numBadge);
+      s.appendChild(createCardElement(val,i));
+    }
+
+    s.ondragover=(e)=>{e.preventDefault();if(!storyCompleted)s.classList.add('dragover')};
+    s.ondragleave=()=>s.classList.remove('dragover');
+    s.ondrop=(e)=>{
+      e.preventDefault();
+      s.classList.remove('dragover');
+      if(storyCompleted)return;
+      const draggedIdx=parseInt(e.dataTransfer.getData('text/plain'),10);
+      if(!isNaN(draggedIdx)){
+        placeInSlot(draggedIdx,i);
+      }
+    };
+
+    container.appendChild(s);
+  }
+}
+
+function renderPool(){
+  const pool=document.getElementById('pool');
+  pool.innerHTML='';
+  const used=new Set(slots.filter(x=>x!==null));
+
+  poolOrder.forEach((idx)=>{
+    if(!used.has(idx)){
+      pool.appendChild(createCardElement(idx,null));
+    }
+  });
+}
+
+function createCardElement(sceneIndex,fromSlot=null){
+  const scene=deck[storyIndex].scenes[sceneIndex];
+  const d=document.createElement('div');
+  d.className='story-card';
+  if(storyCompleted && fromSlot!==null){
+    d.classList.add('correct');
+  }
+  if(selectedFromPool===sceneIndex && fromSlot===null){
+    d.classList.add('selected');
+  }
+
+  d.draggable=!storyCompleted;
+
+  const arHtml=showArabic?`<div class="scene-ar">${scene.ar}</div>`:'';
+  d.innerHTML=`
+    <button type="button" class="card-audio-btn" title="Escuchar escena">🔊</button>
+    <div class="scene-emoji">${scene.e}</div>
+    <div class="scene-text">${scene.t}</div>
+    ${arHtml}
+  `;
+
+  const audioBtn=d.querySelector('.card-audio-btn');
+  audioBtn.onclick=(e)=>{
+    e.stopPropagation();
+    if(showArabic){
+      sayArabic(scene.ar);
+    }else{
+      say(scene.t,.80);
+    }
+  };
+
+  d.ondragstart=(e)=>{
+    if(storyCompleted){e.preventDefault();return;}
+    e.dataTransfer.setData('text/plain',String(sceneIndex));
+  };
+
+  d.onclick=(e)=>{
+    e.stopPropagation();
+    if(storyCompleted)return;
+
+    if(fromSlot!==null){
+      slots[fromSlot]=null;
+      selectedFromPool=null;
+      renderSlots();
+      renderPool();
+    }else{
+      const firstFree=slots.indexOf(null);
+      if(firstFree!==-1){
+        slots[firstFree]=sceneIndex;
+        selectedFromPool=null;
+        renderSlots();
+        renderPool();
+      }else{
+        selectedFromPool=(selectedFromPool===sceneIndex)?null:sceneIndex;
+        renderPool();
+      }
+    }
+  };
+
+  return d;
+}
+
+function onSlotClick(slotIdx){
+  if(storyCompleted)return;
+  if(selectedFromPool!==null){
+    placeInSlot(selectedFromPool,slotIdx);
+    selectedFromPool=null;
+  }
+}
+
+function placeInSlot(sceneIndex,slotIndex){
+  const oldSlot=slots.indexOf(sceneIndex);
+  if(oldSlot!==-1) slots[oldSlot]=null;
+
+  slots[slotIndex]=sceneIndex;
+  renderSlots();
+  renderPool();
+}
+
+function clearOrder(){
+  if(storyCompleted)return;
+  slots=[null,null,null,null];
+  selectedFromPool=null;
+  document.getElementById('feedback').textContent='';
+  renderSlots();
+  renderPool();
+}
+
+function checkOrder(){
+  if(storyCompleted)return;
+  const fb=document.getElementById('feedback');
+
+  if(slots.some(x=>x===null)){
+    fb.style.color='#b45309';
+    fb.textContent='ℹ️ Coloca las cuatro escenas antes de comprobar.';
+    say('Coloca las cuatro escenas antes de comprobar.',.85);
+    return;
+  }
+
+  const targetOrder=deck[storyIndex].order;
+  const ok=slots.every((v,n)=>v===targetOrder[n]);
+  const slotCards=document.querySelectorAll('#slots .story-card');
+
+  if(ok){
+    storyCompleted=true;
+    solved++;
+    fb.style.color='#047857';
+    fb.textContent='✅ ¡Muy bien! Has ordenado la historia correctamente.';
+    slotCards.forEach(c=>{
+      c.classList.remove('wrong');
+      c.classList.add('correct');
+    });
+    document.getElementById('checkBtn').disabled=true;
+    document.getElementById('nextBtn').classList.remove('hidden');
+    say('Muy bien.',.88);
+  }else{
+    errors++;
+    fb.style.color='#be123c';
+    fb.textContent='❌ Todavía no. Mira las casillas en rojo y vuelve a intentarlo.';
+    slotCards.forEach((c,n)=>{
+      c.classList.remove('correct','wrong');
+      if(slots[n]===targetOrder[n]){
+        c.classList.add('correct');
+      }else{
+        c.classList.add('wrong');
+      }
+    });
+    say('Repítelo otra vez.',.85);
+    setTimeout(()=>{
+      document.querySelectorAll('#slots .story-card').forEach(c=>c.classList.remove('wrong'));
+    },900);
+  }
+  document.getElementById('score').textContent=`Historias resueltas: ${solved} · Intentos con error: ${errors}`;
+}
+
+function giveHint(){
+  const h=document.getElementById('hint');
+  h.textContent='💡 '+deck[storyIndex].hint;
+  h.classList.toggle('hidden');
+}
+
+// Lee SIEMPRE toda la historia en su orden correcto para que los niños puedan escucharla antes de ordenar
+function speakStory(){
+  const s=deck[storyIndex];
+  const connectors=['Primero, ','Después, ','Luego, ','Y al final, '];
+  const fullText=s.order.map((sceneIdx,pos)=>connectors[pos]+s.scenes[sceneIdx].t).join(' ');
+  say(fullText,.76);
+}
+
+// Lee toda la historia en orden correcto en árabe
+function speakStoryArabic(){
+  const s=deck[storyIndex];
+  const fullArabic=s.order.map(sceneIdx=>s.scenes[sceneIdx].ar).join(' ');
+  sayArabic(fullArabic);
+}
+
+function nextStory(){
+  stopAllAudio();
+  storyIndex++;
+  if(storyIndex<deck.length)loadStory();
+  else finish();
+}
+
+function finish(){
+  stopAllAudio();
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('final').classList.remove('hidden');
+  document.getElementById('finalText').textContent=
+    `Has completado las ${deck.length} historias.`;
+  document.getElementById('finalOk').textContent=solved;
+  document.getElementById('finalBad').textContent=errors;
+  say('Muy bien.',.88);
+}
+
+function restart(){
+  startGame();
+}
+</script>
+
+  <!-- GoatCounter: estadísticas de visitas -->
+  <script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
