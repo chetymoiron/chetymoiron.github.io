@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duelo Lector: Verdadero o Falso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Comic+Neue:wght@700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p1-color: #ef476f; --p1-light: #ffe4e6; --p1-dark: #be123c;
+  --p2-color: #3a86ff; --p2-light: #eff6ff; --p2-dark: #1d4ed8;
+  --verde: #10b981; --rojo: #ef476f; --amarillo: #ffd166; --morado: #8b5cf6; 
+  --fondo: #f8fafc; --blanco: #ffffff; --texto: #0f172a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: var(--fondo); color: var(--texto);
+  min-height: 100vh; padding: 10px; display: flex; flex-direction: column;
+}
+.app {
+  width: 100%; max-width: 1000px; margin: auto; background: var(--blanco);
+  border-radius: 26px; box-shadow: 0 12px 35px rgba(0,0,0,0.08);
+  padding: 15px 20px; min-height: 88vh; border: 4px solid #cbd5e1;
+  display: flex; flex-direction: column; position: relative; overflow: hidden;
+}
+.top {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
+}
+.home {
+  text-decoration: none; background: #e2e8f0; color: #475569;
+  font-weight: 900; padding: 10px 18px; border-radius: 14px;
+  font-size: 1.1rem; transition: background .2s;
+}
+.home:hover { background: #cbd5e1; }
+.title-box { text-align: center; flex: 1; }
+h1 { font-size: 2rem; color: #0f172a; font-weight: 900; line-height: 1.2;}
+.subtitle { color: #64748b; font-size: 1.1rem; font-weight: 700;}
+
+/* Pantalla de inicio */
+.start-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex-grow: 1; text-align: center;
+}
+.btn-start {
+  background: var(--verde); color: #fff; border: 0; border-radius: 16px;
+  padding: 18px 45px; font-size: 1.5rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 6px 0 #047857; margin-top: 20px;
+}
+.btn-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #047857; }
+
+/* Marcador */
+.scoreboard {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #f1f5f9; border-radius: 18px; padding: 10px 20px; margin-bottom: 15px;
+  border: 3px solid #e2e8f0;
+}
+.score-box { display: flex; align-items: center; gap: 15px; font-size: 1.8rem; font-weight: 900; }
+.score-p1 { color: var(--p1-dark); }
+.score-p2 { color: var(--p2-dark); }
+.score-number { background: white; padding: 5px 20px; border-radius: 12px; box-shadow: inset 0 3px 6px rgba(0,0,0,0.1); }
+
+/* Tablero de Batalla (3 columnas) */
+.battle-arena { display: flex; flex-grow: 1; gap: 15px; width: 100%; }
+
+.player-zone {
+  flex: 1; display: flex; flex-direction: column; gap: 15px;
+  background: #f8fafc; border-radius: 20px; padding: 20px;
+  border: 4px solid; justify-content: center; transition: all 0.3s;
+}
+.zone-p1 { border-color: var(--p1-light); }
+.zone-p2 { border-color: var(--p2-light); }
+
+.zone-p1.disabled, .zone-p2.disabled { pointer-events: none; opacity: 0.7; filter: grayscale(50%); }
+.zone-p1.penalty, .zone-p2.penalty { border-color: var(--rojo); background: #ffe4e6; animation: shake 0.4s; }
+
+/* Centro (Objetivo) */
+.center-target {
+  width: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: white; border: 4px dashed #cbd5e1; border-radius: 20px; padding: 20px; text-align: center;
+}
+.target-emoji { font-size: 6.5rem; line-height: 1; margin-bottom: 5px; animation: pop 0.4s ease-out; }
+.target-ar { font-family: 'Cairo', sans-serif; font-size: 1.5rem; font-weight: 900; color: #94a3b8; direction: rtl; margin-bottom: 15px;}
+.challenge-word {
+  font-family: 'Comic Neue', cursive, sans-serif; font-size: 3.2rem; font-weight: 700;
+  color: #0f172a; background: #fef3c7; padding: 10px 25px; border-radius: 16px;
+  border: 3px solid #f59e0b; width: 100%; word-break: break-word;
+}
+.btn-repeat {
+  background: var(--amarillo); border: 0; padding: 8px; border-radius: 50%; width: 45px; height: 45px;
+  font-size: 1.2rem; margin-top: 15px; cursor: pointer; box-shadow: 0 4px 0 #d97706;
+}
+.btn-repeat:active { transform: translateY(3px); box-shadow: 0 1px 0 #d97706; }
+
+/* Botones SÍ / NO */
+.action-btn {
+  border: 4px solid; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 3.5rem; font-weight: 900; cursor: pointer; transition: transform 0.1s; flex: 1; min-height: 120px;
+}
+.btn-yes { background: #dcfce7; border-color: var(--verde); color: #047857; box-shadow: 0 6px 0 #059669; }
+.btn-yes:active { transform: translateY(4px); box-shadow: 0 2px 0 #059669; }
+
+.btn-no { background: #ffe4e6; border-color: var(--rojo); color: #be123c; box-shadow: 0 6px 0 #e11d48; }
+.btn-no:active { transform: translateY(4px); box-shadow: 0 2px 0 #e11d48; }
+
+/* Pantalla final */
+.overlay {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255,255,255,0.95); display: flex; align-items: center;
+  justify-content: center; flex-direction: column; z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s; text-align: center;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.overlay h2 { font-size: 4rem; margin-bottom: 10px; font-family: 'Comic Neue', cursive; }
+.overlay .trophy { font-size: 7rem; margin-bottom: 15px; animation: bounce 1s infinite alternate;}
+.btn-action {
+  background: var(--verde); color: #fff; border: 0; border-radius: 14px;
+  padding: 14px 28px; font-size: 1.3rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 5px 0 #047857; margin: 10px; display: inline-block; text-decoration: none;
+}
+
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-20px); } }
+@keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+@media(max-width: 800px) {
+  .battle-arena { flex-direction: column; }
+  .center-target { width: 100%; flex-direction: row; gap: 15px; padding: 15px; flex-wrap: wrap; }
+  .target-emoji { font-size: 4.5rem; margin: 0; }
+  .target-ar { display: none; }
+  .challenge-word { font-size: 2.2rem; width: auto; padding: 5px 15px; }
+  .btn-repeat { margin: 0; }
+  .player-zone { flex-direction: row; padding: 10px; }
+  .action-btn { min-height: 80px; font-size: 2.5rem; }
+}
+
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { overflow: visible !important; }
+@media (max-width: 720px) {
+  body { padding: 8px !important; }
+  .app { padding: 12px 10px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.2rem, 5.2vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .overlay h2 { font-size: clamp(1.8rem, 7vw, 2.8rem) !important; }
+  .overlay .trophy { font-size: clamp(3.5rem, 12vw, 5rem) !important; }
+}
+@media (max-width: 820px) {
+  .scoreboard { padding: 8px 12px !important; flex-wrap: wrap; gap: 8px; }
+  .score-box { font-size: 1.15rem !important; gap: 6px !important; }
+  .score-number { padding: 3px 12px !important; }
+  .battle-arena { flex-direction: column !important; gap: 12px !important; }
+  .center-target { width: 100% !important; order: -1; padding: 12px !important; }
+  .target-emoji { font-size: 3.6rem !important; }
+  .target-ar { font-size: 1.4rem !important; }
+  .player-zone { width: 100% !important; padding: 10px !important; gap: 8px !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .word-btn, .syl-btn, .vf-btn { font-size: clamp(1.2rem, 5vw, 1.7rem) !important; min-height: 64px !important; padding: 10px 6px !important; }
+  .word-part { font-size: 1.8rem !important; }
+  .missing-slot { width: 46px !important; height: 42px !important; font-size: 1.6rem !important; line-height: 36px !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top">
+    <a class="home" href="../index.html">← Volver al inicio</a>
+    <div class="title-box">
+      <h1>👀 Duelo de Tramposos</h1>
+      <div class="subtitle">¿La palabra coincide con el dibujo? ¡Pulsa SÍ o NO muy rápido!</div>
+    </div>
+    <div style="width: 140px;"></div>
+  </div>
+
+  <div class="start-screen" id="startScreen">
+    <div style="font-size: 5rem; margin-bottom: 10px;">🔴 🆚 🔵</div>
+    <h2 style="color: #64748b; margin-bottom: 15px;">El primero en llegar a 10 puntos gana</h2>
+    <button class="btn-start" onclick="startGame()">▶️ Empezar Duelo</button>
+  </div>
+
+  <div class="game-container" id="gameContainer" style="display:none; flex-direction:column; flex-grow:1;">
+    
+    <div class="scoreboard">
+      <div class="score-box score-p1">
+        <div>JUGADOR 1</div>
+        <div class="score-number" id="scoreP1">0</div>
+      </div>
+      <div class="score-box score-p2">
+        <div class="score-number" id="scoreP2">0</div>
+        <div>JUGADOR 2</div>
+      </div>
+    </div>
+
+    <div class="battle-arena">
+      <!-- Jugador 1 -->
+      <div class="player-zone zone-p1" id="zoneP1">
+        <button class="action-btn btn-yes" onpointerdown="handleAnswer(1, true)">✅ SÍ</button>
+        <button class="action-btn btn-no" onpointerdown="handleAnswer(1, false)">❌ NO</button>
+      </div>
+
+      <!-- Centro Objetivo (Dibujo + Palabra) -->
+      <div class="center-target">
+        <div class="target-emoji" id="targetEmoji">⏳</div>
+        <div class="target-ar" id="targetAr">...</div>
+        <div class="challenge-word" id="challengeWord">...</div>
+        <button class="btn-repeat" onclick="repeatAudio()">🔊</button>
+      </div>
+
+      <!-- Jugador 2 -->
+      <div class="player-zone zone-p2" id="zoneP2">
+        <button class="action-btn btn-yes" onpointerdown="handleAnswer(2, true)">✅ SÍ</button>
+        <button class="action-btn btn-no" onpointerdown="handleAnswer(2, false)">❌ NO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla final -->
+  <div class="overlay" id="overlay">
+    <div class="trophy" id="winnerIcon">🏆</div>
+    <h2 id="winnerText">¡Ha ganado!</h2>
+    <div>
+      <a class="btn-action" href="../index.html" style="background:#475569; box-shadow: 0 5px 0 #1e293b;">Menú Principal</a>
+      <button class="btn-action" onclick="resetGame()">Jugar la Revancha 🔄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Diccionario con trampas visuales (palabras que se parecen al leerlas rápido)
+const vocabulario = [
+  { es: "pato", ar: "بطة", emoji: "🦆", trampas: ["palo", "pavo", "gato"] },
+  { es: "moto", ar: "دراجة", emoji: "🏍️", trampas: ["mono", "foto", "mito"] },
+  { es: "rana", ar: "ضفدع", emoji: "🐸", trampas: ["rama", "rata", "lupa"] },
+  { es: "nido", ar: "عش", emoji: "🪺", trampas: ["nudo", "dado", "niño"] },
+  { es: "sol", ar: "شمس", emoji: "☀️", trampas: ["sal", "son", "sur"] },
+  { es: "luna", ar: "قمر", emoji: "🌙", trampas: ["lupa", "lona", "cuna"] },
+  { es: "sopa", ar: "حساء", emoji: "🥣", trampas: ["sapo", "solo", "ropa"] },
+  { es: "tomate", ar: "طماطم", emoji: "🍅", trampas: ["zapato", "pato", "topo"] },
+  { es: "mamá", ar: "ماما", emoji: "👩", trampas: ["mapa", "mesa", "mimo"] },
+  { es: "dado", ar: "نرد", emoji: "🎲", trampas: ["dedo", "duda", "lado"] },
+  { es: "casa", ar: "منزل", emoji: "🏠", trampas: ["cama", "cara", "caja"] },
+  { es: "loro", ar: "ببغاء", emoji: "🦜", trampas: ["lobo", "loco", "lloro"] }
+];
+
+let scoreP1 = 0;
+let scoreP2 = 0;
+const MAX_SCORE = 10;
+let currentItem = {};
+let displayedWord = "";
+let isMatch = false;
+let isRoundActive = false;
+
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+
+const startScreen = document.getElementById('startScreen');
+const gameContainer = document.getElementById('gameContainer');
+const zoneP1 = document.getElementById('zoneP1');
+const zoneP2 = document.getElementById('zoneP2');
+const scoreP1Disp = document.getElementById('scoreP1');
+const scoreP2Disp = document.getElementById('scoreP2');
+const targetEmoji = document.getElementById('targetEmoji');
+const targetAr = document.getElementById('targetAr');
+const challengeWord = document.getElementById('challengeWord');
+const overlay = document.getElementById('overlay');
+const winnerText = document.getElementById('winnerText');
+
+function say(text) {
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES'; u.rate = 0.85;
+  synth.speak(u);
+}
+
+function startGame() {
+  startScreen.style.display = 'none';
+  gameContainer.style.display = 'flex';
+  scoreP1 = 0;
+  scoreP2 = 0;
+  updateScoreboard();
+  nextRound();
+}
+
+function resetGame() {
+  overlay.classList.remove('show');
+  startGame();
+}
+
+function updateScoreboard() {
+  scoreP1Disp.textContent = scoreP1;
+  scoreP2Disp.textContent = scoreP2;
+}
+
+function nextRound() {
+  isRoundActive = false;
+  zoneP1.classList.remove('penalty');
+  zoneP2.classList.remove('penalty');
+  targetEmoji.textContent = '⏳';
+  targetAr.textContent = '...';
+  challengeWord.textContent = '...';
+  challengeWord.style.borderColor = '#f59e0b';
+  challengeWord.style.background = '#fef3c7';
+  challengeWord.style.color = '#0f172a';
+
+  // Lógica del juego: 50% probabilidad de ser verdad, 50% de ser trampa
+  currentItem = vocabulario[Math.floor(Math.random() * vocabulario.length)];
+  isMatch = Math.random() >= 0.5;
+  
+  if (isMatch) {
+    displayedWord = currentItem.es;
+  } else {
+    displayedWord = currentItem.trampas[Math.floor(Math.random() * currentItem.trampas.length)];
+  }
+
+  // Pequeña pausa antes de mostrar para crear tensión
+  setTimeout(() => {
+    targetEmoji.textContent = currentItem.emoji;
+    targetAr.textContent = currentItem.ar;
+    challengeWord.textContent = displayedWord;
+    
+    // Animaciones
+    targetEmoji.style.animation = 'none';
+    targetEmoji.offsetHeight; 
+    targetEmoji.style.animation = 'pop 0.4s ease-out';
+    
+    isRoundActive = true;
+  }, 1000);
+}
+
+function repeatAudio() {
+  // El audio lee lo que está escrito para apoyar, ¡aunque sea la trampa!
+  if(isRoundActive) say(displayedWord);
+}
+
+function handleAnswer(playerNum, pressedYes) {
+  if (!isRoundActive) return;
+
+  // Comprobar si la respuesta del jugador es correcta
+  const isCorrect = (pressedYes === isMatch);
+  
+  // Detener ronda
+  isRoundActive = false;
+
+  if (isCorrect) {
+    // Acierto: suma punto y feedback visual en el centro
+    challengeWord.style.background = '#dcfce7';
+    challengeWord.style.borderColor = '#10b981';
+    challengeWord.style.color = '#047857';
+
+    if (playerNum === 1) {
+      scoreP1++;
+      say("¡Punto rojo!");
+    } else {
+      scoreP2++;
+      say("¡Punto azul!");
+    }
+  } else {
+    // Fallo: Penalización visual, suma punto al rival
+    challengeWord.style.background = '#ffe4e6';
+    challengeWord.style.borderColor = '#ef476f';
+    challengeWord.style.color = '#be123c';
+
+    const zone = playerNum === 1 ? zoneP1 : zoneP2;
+    zone.classList.add('penalty');
+    
+    if (playerNum === 1) {
+      scoreP2++;
+      say("¡Fallo! Punto azul");
+    } else {
+      scoreP1++;
+      say("¡Fallo! Punto rojo");
+    }
+  }
+  
+  updateScoreboard();
+
+  // Comprobar ganador
+  if (scoreP1 >= MAX_SCORE || scoreP2 >= MAX_SCORE) {
+    setTimeout(showWinner, 1500);
+  } else {
+    setTimeout(nextRound, 1500);
+  }
+}
+
+function showWinner() {
+  if (scoreP1 > scoreP2) {
+    winnerText.textContent = "¡GANA EL JUGADOR 1!";
+    winnerText.style.color = "var(--p1-dark)";
+    document.getElementById('winnerIcon').textContent = "🔴🏆";
+    say("¡Gana el jugador uno!");
+  } else {
+    winnerText.textContent = "¡GANA EL JUGADOR 2!";
+    winnerText.style.color = "var(--p2-dark)";
+    document.getElementById('winnerIcon').textContent = "🔵🏆";
+    say("¡Gana el jugador dos!");
+  }
+  overlay.classList.add('show');
+}
+</script>
+</body>
+</html>
