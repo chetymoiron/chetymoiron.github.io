@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Mapa Interactivo de Europa · Regiones y Países · Chety Moirón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #0284c7;
+  --azul-osc: #0369a1;
+  --verde: #10b981;
+  --verde-osc: #047857;
+  --rojo: #ef4444;
+  --amarillo: #f59e0b;
+  --blanco: #ffffff;
+  --texto: #0f172a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: #0c4a6e;
+  color: var(--texto);
+}
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.hidden { display: none !important; }
+
+/* Barra superior */
+.top-bar {
+  height: 50px;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 2px solid #bae6fd;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 30;
+  flex-shrink: 0;
+}
+
+.home {
+  text-decoration: none;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 900;
+  padding: 6px 13px;
+  border-radius: 11px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background .2s;
+}
+.home:hover { background: #bae6fd; }
+
+.brand-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.3rem;
+  color: #0369a1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hud-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  font-weight: 900;
+  font-size: 0.9rem;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+.pill.ok { background: #dcfce7; color: #15803d; }
+.pill.err { background: #fee2e2; color: #b91c1c; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-tool {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f1f5f9;
+  color: #1e293b;
+  box-shadow: 0 2px 0 #cbd5e1;
+  transition: transform .1s, background .15s;
+}
+.btn-tool:hover { background: #e2e8f0; }
+.btn-tool:active { transform: translateY(2px); box-shadow: none; }
+.btn-tool.hint { background: #fef3c7; color: #92400e; box-shadow: 0 2px 0 #fcd34d; }
+.btn-tool.active { background: #dbeafe; color: #1d4ed8; box-shadow: 0 2px 0 #93c5fd; }
+
+/* PANTALLA DE INICIO */
+.start-screen {
+  flex: 1;
+  background: radial-gradient(circle at 50% 35%, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.start-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #38bdf8;
+  border-radius: 28px;
+  padding: 28px 32px;
+  max-width: 860px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(3, 105, 161, 0.22);
+}
+
+.start-emoji { font-size: 4.2rem; margin-bottom: 6px; }
+.start-card h1 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 2.2rem;
+  color: #0369a1;
+  margin-bottom: 8px;
+}
+.start-card p {
+  font-size: 1.12rem;
+  color: #475569;
+  max-width: 680px;
+  margin: 0 auto 22px;
+  line-height: 1.5;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.mode-card {
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.mode-card:hover { border-color: var(--azul); background: #f0f9ff; transform: translateY(-2px); }
+.mode-card.selected { border-color: var(--azul); background: #e0f2fe; box-shadow: 0 5px 0 #7dd3fc; }
+.mode-icon { font-size: 2.4rem; }
+.mode-title { font-size: 1.15rem; font-weight: 900; color: #0f172a; }
+.mode-desc { font-size: 0.9rem; color: #64748b; font-weight: 700; }
+
+.reg-selector-box {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.reg-select {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 3px solid var(--azul);
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.btn-big {
+  background: var(--verde);
+  color: #fff;
+  border: 0;
+  border-radius: 18px;
+  padding: 16px 46px;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--verde-osc);
+  transition: transform .1s;
+}
+.btn-big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--verde-osc); }
+
+/* ESCENARIO GIGANTE DEL MAPA */
+.stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: radial-gradient(circle at 48% 46%, #38bdf8 0%, #0284c7 58%, #0369a1 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.stage:active { cursor: grabbing; }
+
+svg#europeMap {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+svg#europeMap.dragging { transition: none; }
+
+/* Tarjeta flotante de la ficha activa */
+.active-dock {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 20px;
+  padding: 11px 13px;
+  width: 285px;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dock-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-left-width: 11px;
+  border-radius: 15px;
+  padding: 9px 11px;
+  cursor: grab;
+}
+.dock-card:active { cursor: grabbing; }
+
+.dock-emoji {
+  font-size: 2.7rem;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
+}
+
+.dock-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  overflow: hidden;
+}
+.dock-name {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+}
+.dock-symbol {
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: #475569;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.dock-reg {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.75rem;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-top: 5px;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+}
+
+.dock-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+}
+.nav-btn {
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 5px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.nav-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+
+/* Cajón desplegable con todas las fichas pendientes */
+.all-pieces-drawer {
+  position: absolute;
+  top: 12px;
+  left: 306px;
+  z-index: 24;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 20px;
+  padding: 12px;
+  width: 345px;
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.28);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.mini-piece {
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-left-width: 8px;
+  border-radius: 12px;
+  padding: 7px 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+.mini-piece:hover { background: #e0f2fe; }
+.mini-piece.selected { background: #fef9c3; border-color: #eab308; }
+
+/* Mensaje flotante */
+.toast-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #38bdf8;
+  color: #0369a1;
+  padding: 7px 20px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 1rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+  max-width: 44vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast-banner.ok { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+.toast-banner.err { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+/* Controles flotantes de Zoom y Zonas */
+.zoom-box {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #38bdf8;
+  border-radius: 18px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 24px rgba(3, 105, 161, 0.25);
+}
+.zoom-row { display: flex; gap: 5px; justify-content: center; }
+.z-btn {
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 5px 9px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.z-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+
+/* Barra inferior interactiva de colores por Región Europea */
+.legend-footer {
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 2px solid #bae6fd;
+  padding: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  z-index: 28;
+  flex-shrink: 0;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  padding: 3px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.legend-chip:hover {
+  transform: translateY(-1px);
+  border-color: #0f172a;
+}
+.legend-chip.active-reg {
+  background: #fef9c3;
+  border-color: #0f172a;
+  box-shadow: 0 2px 0 #0f172a;
+}
+.legend-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #0f172a;
+  flex-shrink: 0;
+}
+
+/* Estilos SVG de los países con contornos precisos */
+.country-tile {
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  cursor: pointer;
+  transition: fill-opacity .22s, filter .18s;
+}
+.country-tile:hover {
+  filter: brightness(1.08);
+}
+.country-tile.unplaced {
+  fill-opacity: 0.62;
+}
+.country-tile.unplaced.no-colors {
+  fill: #f8fafc !important;
+  fill-opacity: 0.45;
+}
+.country-tile.placed {
+  fill-opacity: 1;
+  filter: url(#tileBevel);
+}
+.country-tile.reg-highlight {
+  filter: brightness(1.14) drop-shadow(0 0 6px #ffffff);
+  fill-opacity: 1 !important;
+}
+.country-tile.hint-glow {
+  stroke: #fde047 !important;
+  stroke-width: 5 !important;
+  fill-opacity: 1 !important;
+  animation: glowPulse 0.65s infinite alternate;
+}
+
+/* Fronteras exteriores gruesas que separan cada Región Europea */
+.reg-border-line {
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.country-hit-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.tile-badge {
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.tile-emoji {
+  font-size: 17px;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+}
+.tile-emoji.compact {
+  font-size: 13px;
+}
+.tile-label {
+  font-size: 8.8px;
+  font-weight: 900;
+  fill: #0f172a;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+}
+.tile-label.compact {
+  font-size: 7.4px;
+  stroke-width: 2.3px;
+}
+
+/* Pantalla final */
+.final-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 74, 110, 0.82);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.final-card {
+  background: #ffffff;
+  border: 5px solid #38bdf8;
+  border-radius: 30px;
+  padding: 36px 40px;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+}
+
+@keyframes glowPulse {
+  from { stroke-opacity: 0.45; }
+  to { stroke-opacity: 1; }
+}
+
+@media (max-width: 960px) {
+  .toast-banner { top: auto; bottom: 10px; max-width: 92vw; }
+}
+
+@media (max-width: 780px) {
+  .brand-title { display: none; }
+  .mode-grid { grid-template-columns: 1fr; }
+  .active-dock { width: 245px; padding: 9px 11px; top: 8px; left: 8px; }
+  .dock-emoji { font-size: 2.2rem; }
+  .dock-name { font-size: 1.1rem; }
+  .zoom-box { top: 8px; right: 8px; padding: 6px; }
+  .all-pieces-drawer { left: 8px; top: 165px; width: calc(100vw - 16px); max-height: 45vh; }
+}
+
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { width: 100% !important; height: 100dvh !important; }
+@media (max-width: 960px) {
+  .top-bar { height: auto !important; flex-wrap: wrap !important; padding: 6px 8px !important; gap: 6px !important; }
+  .brand-title { font-size: 1rem !important; white-space: normal !important; }
+  .home { padding: 5px 10px !important; font-size: 0.85rem !important; }
+  .btn-tool { padding: 5px 8px !important; font-size: 0.78rem !important; }
+}
+@media (max-width: 720px) {
+  .start-screen { padding: 12px !important; justify-content: flex-start !important; }
+  .start-card { padding: 16px 14px !important; border-radius: 20px !important; }
+  .start-card h1 { font-size: clamp(1.35rem, 6vw, 1.85rem) !important; }
+  .start-card p { font-size: 0.96rem !important; margin-bottom: 14px !important; }
+  .mode-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+  .com-selector-box, .region-selector-box { flex-wrap: wrap !important; }
+  .com-select, .region-select, select { max-width: 100% !important; font-size: 0.95rem !important; }
+  .active-dock { width: calc(100% - 16px) !important; max-width: 340px !important; left: 8px !important; top: 8px !important; padding: 8px 10px !important; }
+  .zoom-box { top: auto !important; bottom: 54px !important; right: 8px !important; padding: 6px !important; gap: 4px !important; }
+  .toast-banner { top: auto !important; bottom: 8px !important; left: 8px !important; transform: none !important; max-width: calc(100% - 170px) !important; font-size: 0.85rem !important; padding: 6px 12px !important; }
+  .all-pieces-drawer { left: 8px !important; top: 155px !important; width: calc(100% - 16px) !important; max-height: 45vh !important; }
+  .btn-big { padding: 13px 28px !important; font-size: 1.15rem !important; width: 100%; max-width: 300px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Barra superior -->
+  <header class="top-bar">
+    <a class="home" href="../index.html" onclick="stopAudio()">← Inicio</a>
+    <div class="brand-title">🗺️ Regiones y Países de Europa</div>
+
+    <div class="hud-pills hidden" id="hudPills">
+      <span class="pill ok" id="placedBadge">✅ 0 / 12</span>
+      <span class="pill err" id="errBadge">❌ 0</span>
+    </div>
+
+    <div class="top-actions">
+      <div class="hidden" id="gameTools" style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-tool hint" onclick="showHint()">💡 Pista</button>
+        <button class="btn-tool active" id="btnColors" onclick="toggleColors()">🎨 Colores</button>
+        <button class="btn-tool active" id="btnLegend" onclick="toggleLegend()">🏷️ Leyenda</button>
+        <button class="btn-tool active" id="btnRelief" onclick="toggleRelief()">🏔️ Relieve</button>
+        <button class="btn-tool" onclick="backToMenu()">🔄 Modo</button>
+      </div>
+      <button class="btn-tool" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <!-- Pantalla inicial -->
+  <section class="start-screen" id="startScreen">
+    <div class="start-card">
+      <div class="start-emoji">🌍🇪🇺🧩</div>
+      <h1>Regiones y Países de Europa</h1>
+      <p>
+        Cada región europea está diferenciada con su propio color y frontera marcada. Coloca cada país en su lugar sobre el mapa y descubre su monumento o símbolo más famoso.
+      </p>
+
+      <div class="mode-grid">
+        <div class="mode-card selected" id="mode-quick" onclick="selectMode('quick')">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-title">Reto rápido (12)</div>
+          <div class="mode-desc">12 países al azar de toda Europa</div>
+        </div>
+        <div class="mode-card" id="mode-reg" onclick="selectMode('reg')">
+          <div class="mode-icon">🎨</div>
+          <div class="mode-title">Por Región</div>
+          <div class="mode-desc">Practica una zona concreta de Europa</div>
+        </div>
+        <div class="mode-card" id="mode-all" onclick="selectMode('all')">
+          <div class="mode-icon">🏆</div>
+          <div class="mode-title">Mapa completo (40)</div>
+          <div class="mode-desc">Todos los países continentales e insulares</div>
+        </div>
+      </div>
+
+      <div class="reg-selector-box hidden" id="regSelectorBox">
+        <label for="regSelect" style="font-weight:900; font-size:1.1rem;">Región de Europa:</label>
+        <select id="regSelect" class="reg-select"></select>
+      </div>
+
+      <button class="btn-big" onclick="startGame()">▶️ Empezar mapa</button>
+    </div>
+  </section>
+
+  <!-- Escenario gigante del mapa -->
+  <main class="stage hidden" id="stage">
+    <!-- Ficha flotante activa -->
+    <div class="active-dock" id="activeDock">
+      <div class="dock-header">
+        <span id="dockCounter">Pendientes: 12</span>
+        <button class="nav-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="toggleDrawer()">📋 Ver todos</button>
+      </div>
+      <div class="dock-card" id="dockCard" draggable="true">
+        <div class="dock-emoji" id="dockEmoji">🗼</div>
+        <div class="dock-info">
+          <div class="dock-name" id="dockName">Francia</div>
+          <div class="dock-symbol" id="dockSymbol">La Torre Eiffel</div>
+          <span class="dock-reg" id="dockReg">Europa Atlántica</span>
+        </div>
+      </div>
+      <div class="dock-nav">
+        <button class="nav-btn" onclick="cyclePiece(-1)">◀ Anterior</button>
+        <button class="nav-btn" onclick="speakActive()" title="Escuchar">🔊</button>
+        <button class="nav-btn" onclick="cyclePiece(1)">Siguiente ▶</button>
+      </div>
+    </div>
+
+    <!-- Cajón desplegable con todas las fichas pendientes -->
+    <div class="all-pieces-drawer hidden" id="piecesDrawer"></div>
+
+    <!-- Controles flotantes de Zoom y Zonas -->
+    <div class="zoom-box">
+      <div class="zoom-row">
+        <button class="z-btn" onclick="changeZoom(0.4)" title="Acercar">🔍+</button>
+        <button class="z-btn" onclick="changeZoom(-0.4)" title="Alejar">🔍−</button>
+        <button class="z-btn" onclick="focusPreset('full')" title="Ver toda Europa">100%</button>
+      </div>
+      <div class="zoom-row">
+        <button class="z-btn" onclick="focusPreset('norte')">Norte</button>
+        <button class="z-btn" onclick="focusPreset('centro')">Centro</button>
+      </div>
+      <div class="zoom-row">
+        <button class="z-btn" onclick="focusPreset('sur')">Sur</button>
+        <button class="z-btn" onclick="focusPreset('este')">Este</button>
+      </div>
+    </div>
+
+    <!-- Mensaje flotante -->
+    <div class="toast-banner" id="toastBanner">Toca en el mapa el lugar del país indicado.</div>
+
+    <!-- MAPA SVG DE EUROPA CON SILUETAS Y FRONTERAS GEOGRÁFICAS PRECISAS -->
+    <svg id="europeMap" viewBox="0 0 1120 775" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="oceanGlow" cx="48%" cy="46%" r="60%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="60%" stop-color="#0284c7"/>
+          <stop offset="100%" stop-color="#075985"/>
+        </radialGradient>
+
+        <filter id="coastalShelf" x="-12%" y="-12%" width="124%" height="124%">
+          <feMorphology operator="dilate" radius="6" in="SourceAlpha" result="dilated"/>
+          <feGaussianBlur stdDeviation="4" in="dilated" result="blurred"/>
+          <feFlood flood-color="#a5f3fc" flood-opacity="0.48" result="shelfColor"/>
+          <feComposite in="shelfColor" in2="blurred" operator="in" result="shelf"/>
+          <feMerge>
+            <feMergeNode in="shelf"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <filter id="tileBevel" x="-8%" y="-8%" width="116%" height="116%">
+          <feDropShadow dx="0" dy="1.8" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.28"/>
+        </filter>
+
+        <g id="peak">
+          <polygon points="-8,6 0,-6 8,6" fill="#334155" opacity="0.45"/>
+          <polygon points="-2.8,-1.5 0,-6 2.8,-1.5 0,0" fill="#ffffff" opacity="0.82"/>
+        </g>
+      </defs>
+
+      <!-- Fondo marino -->
+      <rect x="0" y="0" width="1120" height="775" fill="url(#oceanGlow)"/>
+
+      <!-- Ondas decorativas -->
+      <g fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round" pointer-events="none">
+        <path d="M 48 250 Q 60 243 72 250 T 96 250"/>
+        <path d="M 38 430 Q 50 423 62 430 T 86 430"/>
+        <path d="M 310 660 Q 322 653 334 660 T 358 660"/>
+        <path d="M 675 685 Q 687 678 699 685 T 723 685"/>
+        <path d="M 735 555 Q 747 548 759 555 T 783 555"/>
+      </g>
+
+      <!-- Etiquetas de mares y océanos -->
+      <text x="58" y="345" text-anchor="middle" font-size="14" font-weight="900" fill="rgba(255,255,255,0.72)" letter-spacing="4" transform="rotate(-90 58 345)">OCÉANO ATLÁNTICO</text>
+      <text x="348" y="218" text-anchor="middle" font-size="11" font-weight="900" fill="rgba(255,255,255,0.68)" letter-spacing="3">MAR DEL NORTE</text>
+      <text x="552" y="264" text-anchor="middle" font-size="11" font-weight="900" fill="rgba(255,255,255,0.68)" letter-spacing="3" transform="rotate(-55 552 264)">MAR BÁLTICO</text>
+      <text x="762" y="556" text-anchor="middle" font-size="12" font-weight="900" fill="rgba(255,255,255,0.72)" letter-spacing="3">MAR NEGRO</text>
+      <text x="368" y="685" text-anchor="middle" font-size="14" font-weight="900" fill="rgba(255,255,255,0.75)" letter-spacing="5">MAR MEDITERRÁNEO</text>
+
+      <!-- Territorios vecinos ajustados exactamente a las fronteras de Europa -->
+      <g pointer-events="none">
+        <!-- Norte de África (Estrecho de Gibraltar y costa magrebí) -->
+        <path d="M 88,775 L 106,722 L 176,704 L 245,716 L 345,708 L 445,736 L 545,748 L 625,775 Z"
+              fill="#e2e8f0" fill-opacity="0.28" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+        <text x="315" y="754" text-anchor="middle" font-size="13" font-weight="900" fill="rgba(255,255,255,0.65)" letter-spacing="5">ÁFRICA</text>
+
+        <!-- Turquía (Tracia Oriental pegada a Bulgaria/Grecia en 676,614 - 692,596 y Anatolia) -->
+        <path d="M 676,614 L 692,596 L 704,612 L 692,622 L 718,616 L 742,596 L 875,594 L 935,655 L 845,688 L 692,672 L 668,642 Z"
+              fill="#e2e8f0" fill-opacity="0.28" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+        <text x="802" y="642" text-anchor="middle" font-size="13" font-weight="900" fill="rgba(255,255,255,0.65)" letter-spacing="4">TURQUÍA</text>
+      </g>
+
+      <!-- Recuadro de Islandia -->
+      <g pointer-events="none">
+        <rect x="42" y="42" width="175" height="118" rx="16" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.72)" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <text x="129" y="59" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff" letter-spacing="2">ATLÁNTICO NORTE</text>
+      </g>
+
+      <!-- Capa de países con polígonos geográficos exactos -->
+      <g id="mapShapes" filter="url(#coastalShelf)"></g>
+
+      <!-- Capa de fronteras gruesas entre Regiones Europeas -->
+      <g id="regBordersLayer" pointer-events="none"></g>
+
+      <!-- Capa de relieve físico alineada con los valles y cordilleras reales -->
+      <g id="reliefLayer" pointer-events="none">
+        <!-- Grandes ríos de Europa -->
+        <g fill="none" stroke="#0369a1" stroke-width="1.9" stroke-linecap="round" opacity="0.62">
+          <!-- Danubio (Selva Negra -> Viena -> Budapest -> Belgrado -> Puertas de Hierro -> Delta del Danubio) -->
+          <path d="M 382,428 Q 455,424 536,444 Q 572,448 582,482 Q 592,504 620,540 Q 662,548 704,522"/>
+          <!-- Rin (Alpes suizos -> Basilea -> Estrasburgo -> Róterdam) -->
+          <path d="M 392,468 Q 368,446 362,424 Q 354,394 348,364 Q 326,342 304,326"/>
+          <!-- Loira y Sena -->
+          <path d="M 295,468 Q 245,448 184,446"/>
+          <path d="M 308,422 Q 258,408 216,404"/>
+          <!-- Vístula -->
+          <path d="M 556,404 Q 566,356 548,304"/>
+          <!-- Dniéper -->
+          <path d="M 718,356 Q 726,426 744,502"/>
+          <!-- Volga -->
+          <path d="M 768,195 Q 848,255 888,355 T 938,445"/>
+        </g>
+
+        <!-- Pirineos (justo sobre la frontera FR-ES) -->
+        <use href="#peak" x="224" y="520"/><use href="#peak" x="252" y="532"/><use href="#peak" x="278" y="539"/>
+        <!-- Alpes (arco FR-IT-CH-AT-SI) -->
+        <use href="#peak" x="352" y="484"/><use href="#peak" x="382" y="476"/><use href="#peak" x="414" y="468"/><use href="#peak" x="448" y="468"/><use href="#peak" x="480" y="474"/>
+        <!-- Cárpatos (arco SK-PL-UA-RO) -->
+        <use href="#peak" x="568" y="418"/><use href="#peak" x="604" y="432"/><use href="#peak" x="642" y="466"/><use href="#peak" x="654" y="502"/>
+        <!-- Montes Escandinavos (frontera NO-SE) -->
+        <use href="#peak" x="466" y="182"/><use href="#peak" x="494" y="142"/><use href="#peak" x="528" y="102"/><use href="#peak" x="556" y="72"/>
+        <!-- Balcanes -->
+        <use href="#peak" x="556" y="544"/><use href="#peak" x="598" y="564"/><use href="#peak" x="644" y="564"/>
+      </g>
+
+      <!-- Capa de iconos y nombres de países -->
+      <g id="mapMarkers"></g>
+    </svg>
+  </main>
+
+  <!-- Leyenda interactiva de Regiones Europeas por colores -->
+  <footer class="legend-footer hidden" id="legendFooter"></footer>
+
+  <!-- Pantalla final -->
+  <div class="final-overlay hidden" id="finalOverlay">
+    <div class="final-card">
+      <div style="font-size: 5.5rem; margin-bottom: 8px;">🏆🇪🇺🎉</div>
+      <h2 style="font-family: 'Fredoka', sans-serif; font-size: 2.3rem; color: #0369a1; margin-bottom: 8px;">¡Mapa de Europa completado!</h2>
+      <p id="finalSummary" style="font-size: 1.2rem; color: #475569; margin-bottom: 24px;"></p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-big" onclick="startGame()">Jugar otra vez 🔄</button>
+        <button class="btn-big" style="background: var(--azul); box-shadow: 0 6px 0 var(--azul-osc);" onclick="backToMenu()">Cambiar modo 🗺️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const REGIONES = {
+  "Europa Atlántica":          { color: "#3b82f6", bg: "#2563eb" },
+  "Europa Nórdica":            { color: "#06b6d4", bg: "#0891b2" },
+  "Europa Central":            { color: "#facc15", bg: "#ca8a04" },
+  "Europa Mediterránea":       { color: "#f97316", bg: "#ea580c" },
+  "Europa Balcánica":          { color: "#10b981", bg: "#059669" },
+  "Europa Oriental y Báltica": { color: "#a855f7", bg: "#9333ea" }
+};
+
+// Malla geográfica de alta precisión con 159 nodos compartidos (ViewBox 0 0 1120 775)
+const N = {
+  // Iberia
+  "PT_NW":     [84, 548],   "PT_W1":     [76, 588],   "PT_W2":     [74, 622],
+  "PT_SW":     [82, 658],   "PT_ES_S":   [124, 658],  "PT_ES_M1":  [132, 616],
+  "PT_ES_M2":  [134, 578],  "PT_ES_N":   [138, 546],
+
+  "ES_NW":     [78, 504],   "ES_N1":     [118, 496],  "ES_N2":     [168, 502],
+  "ES_FR_W":   [206, 514],  "ES_FR_M":   [252, 532],  "ES_FR_E":   [298, 544],
+  "ES_E1":     [274, 576],  "ES_E2":     [266, 614],  "ES_SE":     [242, 654],
+  "ES_S":      [174, 682],  "ES_SW":     [144, 666],
+
+  // Francia & Benelux
+  "FR_W1":     [196, 482],  "FR_W2":     [184, 446],  "FR_BR_S":   [152, 432],
+  "FR_BR_N":   [156, 412],  "FR_NORM":   [206, 404],  "FR_N1":     [248, 386],
+  "FR_BE_W":   [282, 372],  "FR_BE_M":   [312, 386],  "FR_BE_LU":  [334, 396],
+  "FR_LU_DE":  [348, 406],  "FR_DE_M":   [362, 424],  "FR_DE_CH":  [356, 446],
+  "FR_CH_M":   [346, 466],  "FR_CH_IT":  [348, 484],  "FR_IT_M":   [344, 512],
+  "FR_SE":     [346, 534],  "FR_S1":     [312, 532],  "FR_S2":     [292, 540],
+
+  "BE_NL_W":   [298, 354],  "NL_W1":     [304, 326],  "NL_NW":     [318, 304],
+  "NL_DE_N":   [356, 306],  "NL_DE_M":   [356, 338],  "NL_BE_DE":  [348, 364],
+  "BE_LU_DE":  [352, 384],
+
+  // Alemania, Suiza, Austria
+  "DE_NW":     [368, 304],  "DE_ELBE":   [396, 298],  "DE_DK_W":   [402, 276],
+  "DE_DK_E":   [426, 276],  "DE_N1":     [456, 292],  "DE_PL_N":   [484, 298],
+  "DE_PL_M":   [492, 334],  "DE_PL_CZ":  [498, 366],  "DE_CZ_M":   [472, 386],
+  "DE_CZ_AT":  [474, 416],  "DE_AT_M":   [444, 438],  "DE_CH_AT":  [412, 442],
+
+  "CH_AT_IT":  [424, 472],  "CH_IT_M":   [388, 482],
+
+  "AT_CZ_M":   [506, 414],  "CZ_SK_AT":  [532, 424],  "AT_SK_HU":  [538, 444],
+  "AT_HU_M":   [536, 460],  "AT_SI_HU":  [530, 474],  "AT_IT_SI":  [486, 478],
+  "AT_IT_M":   [456, 474],
+
+  // Italia
+  "IT_NW":     [372, 534],  "IT_W1":     [396, 558],  "IT_W2":     [424, 586],
+  "IT_W3":     [456, 612],  "IT_TOE_W":  [484, 658],  "IT_TOE_E":  [504, 662],
+  "IT_GULF":   [514, 632],  "IT_HEEL":   [548, 622],  "IT_GAR":    [514, 588],
+  "IT_E1":     [478, 554],  "IT_E2":     [456, 522],  "IT_NE":     [484, 496],
+  "IT_SI":     [502, 498],
+
+  // Dinamarca y Nórdicos
+  "DK_W":      [398, 248],  "DK_N":      [414, 226],  "DK_E":      [432, 252],
+
+  "NO_S":      [396, 222],  "NO_SW":     [378, 198],  "NO_W1":     [386, 158],
+  "NO_W2":     [414, 118],  "NO_W3":     [464, 72],   "NO_N":      [536, 24],
+  "NO_NE":     [596, 32],   "NO_FI_N":   [588, 52],   "NO_SE_N":   [558, 68],
+  "NO_SE_M1":  [512, 118],  "NO_SE_M2":  [474, 168],  "NO_SE_S":   [454, 212],
+
+  "SE_W":      [462, 248],  "SE_SW":     [468, 276],  "SE_SE":     [504, 266],
+  "SE_E1":     [534, 212],  "SE_E2":     [528, 162],  "SE_NE":     [564, 122],
+  "SE_FI":     [584, 108],
+
+  "FI_W1":     [572, 148],  "FI_SW":     [574, 198],  "FI_S":      [614, 206],
+  "FI_RU_S":   [648, 198],  "FI_RU_M":   [658, 134],  "FI_RU_N":   [638, 72],
+
+  // Bálticos
+  "EE_NW":     [588, 228],  "EE_RU_N":   [646, 226],  "EE_LV_RU":  [652, 262],
+  "EE_LV":     [598, 262],
+
+  "LV_N":      [576, 268],  "LV_W":      [568, 294],  "LV_LT":     [570, 312],
+  "LV_LT_BY":  [644, 312],  "LV_BY_RU":  [662, 292],
+
+  "LT_RU":     [564, 336],  "PL_LT_BY":  [608, 344],
+
+  // Polonia, Chequia, Eslovaquia, Hungría
+  "PL_N1":     [516, 292],  "PL_N2":     [548, 304],  "PL_BY_M":   [622, 372],
+  "PL_BY_UA":  [626, 396],  "PL_SK_UA":  [602, 424],  "PL_CZ_SK":  [546, 408],
+  "PL_CZ_M":   [518, 392],
+
+  "SK_UA_HU":  [606, 444],  "SK_HU_M":   [572, 448],
+
+  "HU_UA_RO":  [616, 456],  "HU_RO_M":   [604, 478],  "HU_RO_RS":  [592, 496],
+  "HR_HU_RS":  [572, 502],  "SI_HR_HU":  [538, 492],
+
+  // Balcanes y Grecia
+  "SI_HR":     [508, 508],  "HR_IST":    [504, 524],  "HR_BA_W":   [524, 526],
+  "HR_BA_RS":  [572, 520],  "HR_BA_C":   [552, 562],  "HR_BA_ME":  [566, 574],
+  "BA_RS_ME":  [578, 554],
+
+  "ME_AL":     [574, 594],  "ME_RS_AL":  [592, 580],  "RS_AL_MK":  [602, 586],
+  "RS_MK_BG":  [622, 578],  "RS_BG_M":   [624, 558],  "RS_RO_BG":  [620, 540],
+
+  "AL_MK_GR":  [598, 610],  "MK_BG_GR":  [626, 606],  "AL_GR":     [584, 632],
+
+  "GR_W":      [596, 662],  "GR_PEL":    [614, 696],  "GR_ATT":    [638, 674],
+  "GR_E":      [632, 642],  "GR_CHAL":   [648, 624],  "GR_BG":     [676, 614],
+
+  "BG_SE":     [692, 596],  "BG_RO":     [698, 554],  "RO_BG_M":   [658, 548],
+
+  // Europa Oriental
+  "RO_UA":     [704, 522],  "RO_MD_UA_S":[686, 512],  "MD_UA_E":   [694, 486],
+  "RO_MD_UA_N":[666, 456],
+
+  "UA_ODE":    [714, 504],  "UA_CRI":    [756, 518],  "UA_RU_S":   [802, 488],
+  "UA_RU_M":   [804, 438],  "UA_RU_N":   [782, 396],  "BY_UA_RU":  [716, 390],
+  "BY_RU_M":   [718, 356],  "BY_RU_N":   [706, 326],
+
+  "RU_N1":     [688, 92],   "RU_N2":     [748, 112],  "RU_N3":     [868, 64],
+  "RU_E1":     [952, 245],  "RU_E2":     [968, 435]
+};
+
+const PAISES = [
+  // Europa Atlántica (8)
+  { id: "portugal", name: "Portugal", reg: "Europa Atlántica", icon: "🚋", symbol: "Tranvía de Lisboa y fado", pts: ["PT_NW","PT_ES_N","PT_ES_M2","PT_ES_M1","PT_ES_S","PT_SW","PT_W2","PT_W1"], center: [106, 604] },
+  {
+    id: "espana", name: "España", reg: "Europa Atlántica", icon: "💃", symbol: "La Alhambra y Sagrada Familia",
+    pts: ["ES_NW","ES_N1","ES_N2","ES_FR_W","ES_FR_M","ES_FR_E","ES_E1","ES_E2","ES_SE","ES_S","ES_SW","PT_ES_S","PT_ES_M1","PT_ES_M2","PT_ES_N"],
+    extraPolys: [[[314,606],[344,600],[348,618],[316,622]]],
+    center: [204, 588]
+  },
+  { id: "francia", name: "Francia", reg: "Europa Atlántica", icon: "🗼", symbol: "La Torre Eiffel", pts: ["FR_W1","FR_W2","FR_BR_S","FR_BR_N","FR_NORM","FR_N1","FR_BE_W","FR_BE_M","FR_BE_LU","FR_LU_DE","FR_DE_M","FR_DE_CH","FR_CH_M","FR_CH_IT","FR_IT_M","FR_SE","FR_S1","FR_S2","ES_FR_E","ES_FR_M","ES_FR_W"], center: [276, 456] },
+  { id: "belgica", name: "Bélgica", reg: "Europa Atlántica", icon: "🧇", symbol: "Atomium y gofres", pts: ["FR_BE_W","BE_NL_W","NL_BE_DE","BE_LU_DE","FR_BE_LU","FR_BE_M"], small: true, center: [324, 376] },
+  { id: "paisesbajos", name: "Países Bajos", reg: "Europa Atlántica", icon: "🌷", symbol: "Molinos y tulipanes", pts: ["BE_NL_W","NL_W1","NL_NW","NL_DE_N","NL_DE_M","NL_BE_DE"], small: true, center: [332, 332] },
+  { id: "luxemburgo", name: "Luxemburgo", reg: "Europa Atlántica", icon: "🏰", symbol: "Fortaleza del Alzette", pts: ["FR_BE_LU","BE_LU_DE","FR_LU_DE"], small: true, center: [345, 396] },
+  {
+    id: "reinounido", name: "Reino Unido", reg: "Europa Atlántica", icon: "🕰️", symbol: "El Big Ben de Londres",
+    multi: [
+      [[234,218],[262,216],[268,248],[254,264],[274,296],[294,326],[292,354],[216,362],[236,342],[224,324],[244,308],[232,282],[222,258]],
+      [[192,282],[212,280],[214,300],[192,302]]
+    ],
+    center: [256, 314]
+  },
+  {
+    id: "irlanda", name: "Irlanda", reg: "Europa Atlántica", icon: "☘️", symbol: "Trébol verde y acantilados",
+    multi: [
+      [[164,290],[192,282],[192,302],[206,304],[196,346],[156,344]]
+    ],
+    center: [179, 320]
+  },
+
+  // Europa Nórdica (5)
+  {
+    id: "islandia", name: "Islandia", reg: "Europa Nórdica", icon: "🌋", symbol: "Géiseres y volcanes",
+    multi: [
+      [[70,96],[104,84],[144,86],[178,90],[182,122],[136,136],[76,126]]
+    ],
+    center: [128, 110]
+  },
+  {
+    id: "dinamarca", name: "Dinamarca", reg: "Europa Nórdica", icon: "🧜♀️", symbol: "La Sirenita y bloques Lego",
+    pts: ["DE_DK_W","DK_W","DK_N","DK_E","DE_DK_E"],
+    extraPolys: [[[438,256],[454,254],[456,274],[438,274]]],
+    small: true, center: [418, 256]
+  },
+  { id: "noruega", name: "Noruega", reg: "Europa Nórdica", icon: "🛶", symbol: "Fiordos y barcos vikingos", pts: ["NO_S","NO_SW","NO_W1","NO_W2","NO_W3","NO_N","NO_NE","NO_FI_N","NO_SE_N","NO_SE_M1","NO_SE_M2","NO_SE_S"], center: [436, 152] },
+  { id: "suecia", name: "Suecia", reg: "Europa Nórdica", icon: "🦌", symbol: "Bosques boreales y alces", pts: ["NO_SE_S","NO_SE_M2","NO_SE_M1","NO_SE_N","SE_FI","SE_NE","SE_E2","SE_E1","SE_SE","SE_SW","SE_W"], center: [504, 188] },
+  { id: "finlandia", name: "Finlandia", reg: "Europa Nórdica", icon: "🎅", symbol: "Laponia y auroras boreales", pts: ["NO_SE_N","NO_FI_N","FI_RU_N","FI_RU_M","FI_RU_S","FI_S","FI_SW","FI_W1","SE_FI"], center: [614, 148] },
+
+  // Europa Central (7)
+  { id: "alemania", name: "Alemania", reg: "Europa Central", icon: "🏛️", symbol: "Puerta de Brandeburgo", pts: ["NL_DE_N","DE_NW","DE_ELBE","DE_DK_W","DE_DK_E","DE_N1","DE_PL_N","DE_PL_M","DE_PL_CZ","DE_CZ_M","DE_CZ_AT","DE_AT_M","DE_CH_AT","FR_DE_CH","FR_DE_M","FR_LU_DE","BE_LU_DE","NL_BE_DE","NL_DE_M"], center: [424, 366] },
+  { id: "suiza", name: "Suiza", reg: "Europa Central", icon: "🏔️", symbol: "Los Alpes y relojes", pts: ["FR_DE_CH","DE_CH_AT","CH_AT_IT","CH_IT_M","FR_CH_IT","FR_CH_M"], small: true, center: [388, 464] },
+  { id: "austria", name: "Austria", reg: "Europa Central", icon: "🎻", symbol: "Música clásica en Viena", pts: ["DE_CH_AT","DE_AT_M","DE_CZ_AT","AT_CZ_M","CZ_SK_AT","AT_SK_HU","AT_HU_M","AT_SI_HU","AT_IT_SI","AT_IT_M","CH_AT_IT"], center: [484, 448] },
+  { id: "polonia", name: "Polonia", reg: "Europa Central", icon: "🦅", symbol: "Cracovia y el río Vístula", pts: ["DE_PL_N","PL_N1","PL_N2","LT_RU","PL_LT_BY","PL_BY_M","PL_BY_UA","PL_SK_UA","PL_CZ_SK","PL_CZ_M","DE_PL_CZ","DE_PL_M"], center: [558, 356] },
+  { id: "chequia", name: "Chequia", reg: "Europa Central", icon: "🌉", symbol: "Puente de Carlos en Praga", pts: ["DE_PL_CZ","PL_CZ_M","PL_CZ_SK","CZ_SK_AT","AT_CZ_M","DE_CZ_AT","DE_CZ_M"], small: true, center: [504, 404] },
+  { id: "eslovaquia", name: "Eslovaquia", reg: "Europa Central", icon: "⛰️", symbol: "Montes Tatras y castillos", pts: ["PL_CZ_SK","PL_SK_UA","SK_UA_HU","SK_HU_M","AT_SK_HU","CZ_SK_AT"], small: true, center: [568, 432] },
+  { id: "hungria", name: "Hungría", reg: "Europa Central", icon: "♨️", symbol: "Parlamento de Budapest", pts: ["AT_SK_HU","SK_HU_M","SK_UA_HU","HU_UA_RO","HU_RO_M","HU_RO_RS","HR_HU_RS","SI_HR_HU","AT_SI_HU","AT_HU_M"], center: [574, 474] },
+
+  // Europa Mediterránea (4)
+  {
+    id: "italia", name: "Italia", reg: "Europa Mediterránea", icon: "🏟️", symbol: "El Coliseo de Roma y pizza",
+    pts: ["FR_CH_IT","CH_IT_M","CH_AT_IT","AT_IT_M","AT_IT_SI","IT_SI","IT_NE","IT_E2","IT_E1","IT_GAR","IT_HEEL","IT_GULF","IT_TOE_E","IT_TOE_W","IT_W3","IT_W2","IT_W1","IT_NW","FR_SE","FR_IT_M"],
+    extraPolys: [
+      [[446,662],[488,664],[476,688]],
+      [[374,582],[394,582],[392,622],[372,620]]
+    ],
+    center: [432, 526]
+  },
+  {
+    id: "grecia", name: "Grecia", reg: "Europa Mediterránea", icon: "🏛️", symbol: "El Partenón de Atenas",
+    pts: ["AL_GR","AL_MK_GR","MK_BG_GR","GR_BG","GR_CHAL","GR_E","GR_ATT","GR_PEL","GR_W"],
+    extraPolys: [[[616,710],[660,712],[658,722],[616,720]]],
+    center: [618, 650]
+  },
+  {
+    id: "malta", name: "Malta", reg: "Europa Mediterránea", icon: "⛵", symbol: "La Valeta y fortalezas", small: true,
+    multi: [[[464,704],[488,704],[488,718],[464,718]]],
+    center: [476, 711]
+  },
+  {
+    id: "chipre", name: "Chipre", reg: "Europa Mediterránea", icon: "🕊️", symbol: "Isla de Afrodita", small: true,
+    multi: [[[782,698],[822,692],[820,708],[782,712]]],
+    center: [802, 702]
+  },
+
+  // Europa Balcánica (9)
+  { id: "eslovenia", name: "Eslovenia", reg: "Europa Balcánica", icon: "🏞️", symbol: "Lago Bled", pts: ["AT_IT_SI","AT_SI_HU","SI_HR_HU","SI_HR","IT_SI"], small: true, center: [512, 492] },
+  { id: "croacia", name: "Croacia", reg: "Europa Balcánica", icon: "🏖️", symbol: "Murallas de Dubrovnik", pts: ["SI_HR","SI_HR_HU","HR_HU_RS","HR_BA_RS","HR_BA_W","HR_BA_C","HR_IST"], center: [534, 514] },
+  { id: "bosnia", name: "Bosnia y Herz.", reg: "Europa Balcánica", icon: "🌉", symbol: "Puente Viejo de Mostar", pts: ["HR_BA_C","HR_BA_W","HR_BA_RS","BA_RS_ME","HR_BA_ME"], small: true, center: [556, 546] },
+  { id: "serbia", name: "Serbia", reg: "Europa Balcánica", icon: "🏰", symbol: "Fortaleza de Belgrado", pts: ["HR_HU_RS","HU_RO_RS","RS_RO_BG","RS_BG_M","RS_MK_BG","RS_AL_MK","ME_RS_AL","BA_RS_ME","HR_BA_RS"], center: [598, 544] },
+  { id: "montenegro", name: "Montenegro", reg: "Europa Balcánica", icon: "⛰️", symbol: "Bahía de Kotor", pts: ["HR_BA_ME","BA_RS_ME","ME_RS_AL","ME_AL"], small: true, center: [576, 576] },
+  { id: "albania", name: "Albania", reg: "Europa Balcánica", icon: "🦅", symbol: "Alpes Albaneses", pts: ["ME_AL","ME_RS_AL","RS_AL_MK","AL_MK_GR","AL_GR"], small: true, center: [588, 606] },
+  { id: "macedonia", name: "Macedonia del N.", reg: "Europa Balcánica", icon: "🌊", symbol: "Lago Ohrid", pts: ["RS_AL_MK","RS_MK_BG","MK_BG_GR","AL_MK_GR"], small: true, center: [612, 594] },
+  { id: "bulgaria", name: "Bulgaria", reg: "Europa Balcánica", icon: "🌹", symbol: "Valle de las Rosas", pts: ["RS_RO_BG","RO_BG_M","BG_RO","BG_SE","GR_BG","MK_BG_GR","RS_MK_BG","RS_BG_M"], center: [658, 578] },
+  { id: "rumania", name: "Rumanía", reg: "Europa Balcánica", icon: "🧛", symbol: "Castillo de Bran en Transilvania", pts: ["HU_RO_RS","HU_RO_M","HU_UA_RO","RO_MD_UA_N","RO_MD_UA_S","RO_UA","BG_RO","RO_BG_M","RS_RO_BG"], center: [648, 508] },
+
+  // Europa Oriental y Báltica (7)
+  { id: "estonia", name: "Estonia", reg: "Europa Oriental y Báltica", icon: "🏰", symbol: "Casco medieval de Tallin", pts: ["EE_NW","EE_RU_N","EE_LV_RU","EE_LV"], small: true, center: [622, 246] },
+  { id: "letonia", name: "Letonia", reg: "Europa Oriental y Báltica", icon: "🌲", symbol: "Riga y bosques bálticos", pts: ["EE_LV","EE_LV_RU","LV_BY_RU","LV_LT_BY","LV_LT","LV_W","LV_N"], small: true, center: [614, 288] },
+  { id: "lituania", name: "Lituania", reg: "Europa Oriental y Báltica", icon: "💎", symbol: "Castillo de Trakai y ámbar", pts: ["LV_LT","LV_LT_BY","PL_LT_BY","LT_RU"], small: true, center: [598, 326] },
+  { id: "bielorrusia", name: "Bielorrusia", reg: "Europa Oriental y Báltica", icon: "🦬", symbol: "Bosque de Białowieża", pts: ["PL_LT_BY","LV_LT_BY","LV_BY_RU","BY_RU_N","BY_RU_M","BY_UA_RU","PL_BY_UA","PL_BY_M"], center: [668, 358] },
+  { id: "moldavia", name: "Moldavia", reg: "Europa Oriental y Báltica", icon: "🍇", symbol: "Viñedos de Cricova", pts: ["RO_MD_UA_N","MD_UA_E","RO_MD_UA_S"], small: true, center: [682, 485] },
+  { id: "ucrania", name: "Ucrania", reg: "Europa Oriental y Báltica", icon: "🌻", symbol: "Campos de girasoles y Kiev", pts: ["PL_BY_UA","BY_UA_RU","UA_RU_N","UA_RU_M","UA_RU_S","UA_CRI","UA_ODE","RO_UA","RO_MD_UA_S","MD_UA_E","RO_MD_UA_N","HU_UA_RO","SK_UA_HU","PL_SK_UA"], center: [722, 446] },
+  { id: "rusia", name: "Rusia (europea)", reg: "Europa Oriental y Báltica", icon: "🧅", symbol: "Catedral de San Basilio", pts: ["FI_RU_N","RU_N1","RU_N2","RU_N3","RU_E1","RU_E2","UA_RU_S","UA_RU_M","UA_RU_N","BY_UA_RU","BY_RU_M","BY_RU_N","LV_BY_RU","EE_LV_RU","EE_RU_N","FI_RU_S","FI_RU_M"], center: [818, 286] }
+];
+
+let selectedMode = 'quick';
+let queue = [];
+let activeIdx = 0;
+let placedIds = new Set();
+let errors = 0;
+let showRegColors = true;
+let showLegend = true;
+let showRelief = true;
+let highlightedReg = null;
+
+let zoom = 1, panX = 0, panY = 0;
+let isDragging = false, dragStartX = 0, dragStartY = 0;
+
+const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+function playTone(type) {
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'snap') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } else if (type === 'err') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.linearRampToValueAtTime(150, now + 0.18);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } else if (type === 'win') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.frequency.setValueAtTime(freq, now + i * 0.1);
+      g.gain.setValueAtTime(0.16, now + i * 0.1);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+      o.start(now + i * 0.1);
+      o.stop(now + i * 0.1 + 0.35);
+    });
+  }
+}
+
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+function stopAudio() { if (synth) synth.cancel(); }
+function say(text) {
+  if (!synth || !text) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  u.rate = 0.92;
+  const v = synth.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('es'));
+  if (v) u.voice = v;
+  synth.speak(u);
+}
+
+(function initRegSelect() {
+  const sel = document.getElementById('regSelect');
+  Object.keys(REGIONES).forEach(reg => {
+    const opt = document.createElement('option');
+    opt.value = reg;
+    opt.textContent = reg;
+    sel.appendChild(opt);
+  });
+})();
+
+function selectMode(mode) {
+  selectedMode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`mode-${mode}`).classList.add('selected');
+  document.getElementById('regSelectorBox').classList.toggle('hidden', mode !== 'reg');
+}
+
+function toggleColors() {
+  showRegColors = !showRegColors;
+  document.getElementById('btnColors').classList.toggle('active', showRegColors);
+  renderMap();
+}
+
+function toggleLegend() {
+  showLegend = !showLegend;
+  document.getElementById('btnLegend').classList.toggle('active', showLegend);
+  document.getElementById('legendFooter').classList.toggle('hidden', !showLegend);
+}
+
+function toggleRelief() {
+  showRelief = !showRelief;
+  document.getElementById('btnRelief').classList.toggle('active', showRelief);
+  document.getElementById('reliefLayer').classList.toggle('hidden', !showRelief);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function applyTransform() {
+  document.getElementById('europeMap').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+}
+
+function changeZoom(delta) {
+  zoom = Math.min(3.4, Math.max(1, +(zoom + delta).toFixed(2)));
+  if (zoom === 1) { panX = 0; panY = 0; }
+  applyTransform();
+}
+
+function focusPreset(zone) {
+  if (zone === 'full') { zoom = 1; panX = 0; panY = 0; }
+  else if (zone === 'norte') { zoom = 1.95; panX = 40; panY = 230; }
+  else if (zone === 'centro') { zoom = 2.05; panX = 110; panY = -10; }
+  else if (zone === 'sur') { zoom = 2.0; panX = 75; panY = -215; }
+  else if (zone === 'este') { zoom = 1.95; panX = -220; panY = 10; }
+  applyTransform();
+}
+
+(function initPanZoom() {
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('europeMap');
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    changeZoom(e.deltaY < 0 ? 0.28 : -0.28);
+  }, { passive: false });
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('.active-dock') || e.target.closest('.zoom-box') || e.target.closest('.all-pieces-drawer')) return;
+    isDragging = true;
+    dragStartX = e.clientX - panX;
+    dragStartY = e.clientY - panY;
+    svg.classList.add('dragging');
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    panX = e.clientX - dragStartX;
+    panY = e.clientY - dragStartY;
+    applyTransform();
+  });
+
+  window.addEventListener('pointerup', () => {
+    isDragging = false;
+    svg.classList.remove('dragging');
+  });
+})();
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Dibuja exactamente las fronteras exteriores entre Regiones Europeas siguiendo los segmentos reales
+function renderRegionBorders() {
+  const layer = document.getElementById('regBordersLayer');
+  layer.innerHTML = '';
+
+  const edgeMap = new Map();
+  PAISES.forEach(pais => {
+    if (!pais.pts) return;
+    const n = pais.pts.length;
+    for (let i = 0; i < n; i++) {
+      const k1 = pais.pts[i];
+      const k2 = pais.pts[(i + 1) % n];
+      const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+      if (!edgeMap.has(key)) edgeMap.set(key, { k1, k2, regs: new Set() });
+      edgeMap.get(key).regs.add(pais.reg);
+    }
+  });
+
+  edgeMap.forEach(({ k1, k2, regs }) => {
+    if (regs.size > 1) {
+      const [x1, y1] = N[k1];
+      const [x2, y2] = N[k2];
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('class', 'reg-border-line');
+      layer.appendChild(line);
+    }
+  });
+}
+
+function getCentroid(pais) {
+  if (pais.center) return pais.center;
+  const coords = pais.pts.map(k => N[k]);
+  let sx = 0, sy = 0;
+  coords.forEach(([x, y]) => { sx += x; sy += y; });
+  return [Math.round(sx / coords.length), Math.round(sy / coords.length)];
+}
+
+function startGame() {
+  stopAudio();
+  errors = 0;
+  activeIdx = 0;
+  highlightedReg = null;
+  placedIds.clear();
+  focusPreset('full');
+
+  if (selectedMode === 'quick') {
+    queue = shuffle(PAISES).slice(0, 12);
+  } else if (selectedMode === 'reg') {
+    const reg = document.getElementById('regSelect').value;
+    queue = shuffle(PAISES.filter(p => p.reg === reg));
+  } else {
+    queue = shuffle(PAISES);
+  }
+
+  const targetSet = new Set(queue.map(p => p.id));
+  PAISES.forEach(p => {
+    if (!targetSet.has(p.id)) placedIds.add(p.id);
+  });
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('finalOverlay').classList.add('hidden');
+  document.getElementById('stage').classList.remove('hidden');
+  document.getElementById('hudPills').classList.remove('hidden');
+  document.getElementById('gameTools').classList.remove('hidden');
+  document.getElementById('legendFooter').classList.toggle('hidden', !showLegend);
+  document.getElementById('piecesDrawer').classList.add('hidden');
+
+  updateHUD();
+  updateDock();
+  renderMap();
+  renderRegionBorders();
+  renderLegendFooter();
+  setToast(`Coloca ${queue[0].name} (${queue[0].reg}) en el mapa.`, 'neutral');
+  say(queue[0].name);
+}
+
+function backToMenu() {
+  stopAudio();
+  document.getElementById('stage').classList.add('hidden');
+  document.getElementById('finalOverlay').classList.add('hidden');
+  document.getElementById('hudPills').classList.add('hidden');
+  document.getElementById('gameTools').classList.add('hidden');
+  document.getElementById('legendFooter').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+function updateHUD() {
+  const total = queue.length;
+  const done = queue.filter(p => placedIds.has(p.id)).length;
+  document.getElementById('placedBadge').textContent = `✅ ${done} / ${total}`;
+  document.getElementById('errBadge').textContent = `❌ ${errors}`;
+}
+
+function setToast(msg, type) {
+  const el = document.getElementById('toastBanner');
+  el.textContent = msg;
+  el.className = 'toast-banner' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+}
+
+function getRemaining() {
+  return queue.filter(p => !placedIds.has(p.id));
+}
+
+function updateDock() {
+  const rem = getRemaining();
+  if (rem.length === 0) return;
+  if (activeIdx >= rem.length) activeIdx = 0;
+  if (activeIdx < 0) activeIdx = rem.length - 1;
+
+  const p = rem[activeIdx];
+  const st = REGIONES[p.reg];
+
+  document.getElementById('dockCounter').textContent = `Pendientes: ${rem.length}`;
+  document.getElementById('dockEmoji').textContent = p.icon;
+  document.getElementById('dockName').textContent = p.name;
+  document.getElementById('dockSymbol').textContent = p.symbol;
+  const regBadge = document.getElementById('dockReg');
+  regBadge.textContent = p.reg;
+  regBadge.style.background = st.bg;
+  document.getElementById('dockCard').style.borderLeftColor = st.color;
+
+  renderDrawer();
+}
+
+function cyclePiece(dir) {
+  const rem = getRemaining();
+  if (rem.length <= 1) return;
+  activeIdx = (activeIdx + dir + rem.length) % rem.length;
+  updateDock();
+  const p = rem[activeIdx];
+  setToast(`Ficha actual: ${p.name} (${p.reg}).`, 'neutral');
+  say(p.name);
+}
+
+function speakActive() {
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const p = rem[activeIdx];
+  say(`${p.name}. ${p.symbol}.`);
+}
+
+function toggleDrawer() {
+  const drawer = document.getElementById('piecesDrawer');
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) renderDrawer();
+}
+
+function renderDrawer() {
+  const drawer = document.getElementById('piecesDrawer');
+  const rem = getRemaining();
+  drawer.innerHTML = '';
+  rem.forEach((p, idx) => {
+    const st = REGIONES[p.reg];
+    const item = document.createElement('div');
+    item.className = 'mini-piece' + (idx === activeIdx ? ' selected' : '');
+    item.style.borderLeftColor = st.color;
+    item.innerHTML = `<span>${p.icon}</span><span>${p.name}</span>`;
+    item.onclick = () => {
+      activeIdx = idx;
+      updateDock();
+      drawer.classList.add('hidden');
+      say(p.name);
+    };
+    drawer.appendChild(item);
+  });
+}
+
+function renderLegendFooter() {
+  const footer = document.getElementById('legendFooter');
+  footer.innerHTML = '';
+  Object.entries(REGIONES).forEach(([regName, st]) => {
+    const chip = document.createElement('div');
+    chip.className = 'legend-chip' + (highlightedReg === regName ? ' active-reg' : '');
+    chip.innerHTML = `<span class="legend-swatch" style="background:${st.color};"></span><span>${regName}</span>`;
+    chip.onclick = () => {
+      highlightedReg = (highlightedReg === regName) ? null : regName;
+      renderLegendFooter();
+      renderMap();
+      if (highlightedReg) {
+        setToast(`Región resaltada: ${highlightedReg}`, 'neutral');
+        say(highlightedReg);
+      }
+    };
+    footer.appendChild(chip);
+  });
+}
+
+document.getElementById('dockCard').addEventListener('dragstart', e => {
+  const rem = getRemaining();
+  if (rem.length) e.dataTransfer.setData('text/plain', rem[activeIdx].id);
+});
+
+function renderMap() {
+  const shapesGroup = document.getElementById('mapShapes');
+  const markersGroup = document.getElementById('mapMarkers');
+  shapesGroup.innerHTML = '';
+  markersGroup.innerHTML = '';
+
+  PAISES.forEach(pais => {
+    const isPlaced = placedIds.has(pais.id);
+    const fillColor = REGIONES[pais.reg].color;
+    const noColorCls = showRegColors ? '' : 'no-colors';
+    const hlCls = (highlightedReg === pais.reg) ? 'reg-highlight' : '';
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+    if (pais.multi) {
+      pais.multi.forEach(coords => {
+        const ptsStr = coords.map(c => c.join(',')).join(' ');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.setAttribute('points', ptsStr);
+        poly.setAttribute('fill', fillColor);
+        poly.setAttribute('class', `country-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+        poly.dataset.paisId = pais.id;
+        attachEvents(poly, pais.id);
+        g.appendChild(poly);
+
+        if (pais.small && !isPlaced) {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          halo.setAttribute('points', ptsStr);
+          halo.setAttribute('class', 'country-hit-halo');
+          attachEvents(halo, pais.id);
+          g.appendChild(halo);
+        }
+      });
+    } else {
+      const ptsStr = pais.pts.map(k => N[k].join(',')).join(' ');
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      poly.setAttribute('points', ptsStr);
+      poly.setAttribute('fill', fillColor);
+      poly.setAttribute('class', `country-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+      poly.dataset.paisId = pais.id;
+      attachEvents(poly, pais.id);
+      g.appendChild(poly);
+
+      if (pais.small && !isPlaced) {
+        const halo = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        halo.setAttribute('points', ptsStr);
+        halo.setAttribute('class', 'country-hit-halo');
+        attachEvents(halo, pais.id);
+        g.appendChild(halo);
+      }
+
+      if (pais.extraPolys) {
+        pais.extraPolys.forEach(coords => {
+          const extraStr = coords.map(c => c.join(',')).join(' ');
+          const extraPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          extraPoly.setAttribute('points', extraStr);
+          extraPoly.setAttribute('fill', fillColor);
+          extraPoly.setAttribute('class', `country-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+          extraPoly.dataset.paisId = pais.id;
+          attachEvents(extraPoly, pais.id);
+          g.appendChild(extraPoly);
+        });
+      }
+    }
+
+    shapesGroup.appendChild(g);
+
+    if (isPlaced) {
+      const [cx, cy] = getCentroid(pais);
+      const mg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      mg.setAttribute('class', 'tile-badge');
+      const compactCls = pais.small ? ' compact' : '';
+
+      const tEmoji = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tEmoji.setAttribute('x', cx);
+      tEmoji.setAttribute('y', cy - (pais.small ? 4.5 : 6));
+      tEmoji.setAttribute('class', 'tile-emoji' + compactCls);
+      tEmoji.textContent = pais.icon;
+
+      const tName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tName.setAttribute('x', cx);
+      tName.setAttribute('y', cy + (pais.small ? 7.5 : 10));
+      tName.setAttribute('class', 'tile-label' + compactCls);
+      tName.textContent = pais.name;
+
+      mg.appendChild(tEmoji);
+      mg.appendChild(tName);
+      markersGroup.appendChild(mg);
+    }
+  });
+}
+
+function attachEvents(el, paisId) {
+  el.addEventListener('click', () => handleMapClick(paisId));
+  el.addEventListener('dragover', e => e.preventDefault());
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    handleMapClick(paisId);
+  });
+}
+
+function handleMapClick(clickedId) {
+  if (placedIds.has(clickedId)) {
+    const p = PAISES.find(x => x.id === clickedId);
+    setToast(`${p.icon} ${p.name} (${p.reg}): ${p.symbol}.`, 'neutral');
+    say(`${p.name}. ${p.symbol}.`);
+    return;
+  }
+
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const currentTarget = rem[activeIdx];
+
+  if (clickedId === currentTarget.id) {
+    placedIds.add(clickedId);
+    playTone('snap');
+    document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+
+    updateHUD();
+    renderMap();
+
+    const nextRem = getRemaining();
+    if (nextRem.length === 0) {
+      setToast(`🎉 ¡Completado! Has colocado ${currentTarget.name}.`, 'ok');
+      setTimeout(finishGame, 650);
+    } else {
+      updateDock();
+      const nextPais = getRemaining()[activeIdx];
+      setToast(`✅ ¡Muy bien! ${currentTarget.name} (${currentTarget.symbol}). Siguiente: ${nextPais.name}.`, 'ok');
+      say(`¡Muy bien! ${currentTarget.name}.`);
+    }
+  } else {
+    errors++;
+    playTone('err');
+    updateHUD();
+    const clickedPais = PAISES.find(x => x.id === clickedId);
+    setToast(`❌ Ese país pertenece a ${clickedPais.reg}. Busca ${currentTarget.name} en ${currentTarget.reg}.`, 'err');
+    say('Repítelo otra vez.');
+  }
+}
+
+function showHint() {
+  document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const target = rem[activeIdx];
+  document.querySelectorAll(`.country-tile[data-pais-id="${target.id}"]`).forEach(el => {
+    el.classList.add('hint-glow');
+  });
+  setToast(`💡 Pista: ${target.name} está brillando en ${target.reg}.`, 'neutral');
+}
+
+function finishGame() {
+  playTone('win');
+  const total = queue.length;
+  document.getElementById('finalSummary').textContent =
+    `Has completado los ${total} países con ${errors} ${errors === 1 ? 'fallo' : 'fallos'}.`;
+  document.getElementById('finalOverlay').classList.remove('hidden');
+  say('¡Muy bien! Has completado el mapa de Europa.');
+}
+</script>
+
+<!-- GoatCounter: estadísticas de visitas -->
+<script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
