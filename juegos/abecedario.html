@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Fichas - Abecedario Completo Pauta Lamela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=Mali:wght@400;600;700&family=Playwrite+ES:wght@100..400&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primario: #2563eb;
+  --verde: #10b981;
+  --gris-trazo: #94a3b8;
+  --borde-lamela: #60a5fa;
+  --fondo-lamela: #dbeafe;
+  --fuente-escolar: 'Escolar 1', 'Escolar', 'MeMima', 'Playwrite ES', 'Mali', cursive;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #e2e8f0;
+  color: #0f172a;
+  padding: 20px;
+}
+
+/* Panel de control (NO se imprime) */
+.controls {
+  max-width: 210mm;
+  margin: 0 auto 20px auto;
+  background: white;
+  padding: 16px 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.controls-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.selector-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.group-label {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #64748b;
+  text-transform: uppercase;
+}
+.letter-selector {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.btn-letter {
+  min-width: 38px; height: 38px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  font-family: var(--fuente-escolar);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-letter.vocal {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+.btn-letter.digrafo {
+  border-color: #a855f7;
+  background: #faf5ff;
+}
+.btn-letter.active {
+  background: var(--primario);
+  color: white;
+  border-color: #1e40af;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.btn-print {
+  background: var(--verde);
+  color: white;
+  border: 0;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.btn-toggle {
+  background: #f3e8ff;
+  color: #6d28d9;
+  border: 2px solid #d8b4fe;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.home-link {
+  text-decoration: none;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 800;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+/* Hoja A4 para imprimir */
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: white;
+  padding: 12mm 15mm; /* Ancho útil exacto: 180mm (30 cuadros de 6mm) */
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Cabecera de la ficha */
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.student-info {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+}
+.field {
+  flex: 1;
+  border-bottom: 1px dotted #64748b;
+  padding-bottom: 2px;
+}
+.field-date {
+  width: 150px;
+  border-bottom: 1px dotted #64748b;
+}
+
+/* Cuadro de presentación de la letra */
+.hero-box {
+  display: grid;
+  grid-template-columns: 155px 1fr 185px;
+  gap: 14px;
+  border: 3px solid #0f172a;
+  border-radius: 16px;
+  padding: 10px 16px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.big-pair {
+  font-family: var(--fuente-escolar);
+  font-size: 2.9rem;
+  text-align: center;
+  line-height: 1.1;
+  border-right: 2px dashed #cbd5e1;
+  padding-right: 12px;
+}
+.word-showcase {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.showcase-emoji {
+  font-size: 3.4rem;
+}
+.showcase-texts {
+  display: flex;
+  flex-direction: column;
+}
+.showcase-es {
+  font-family: var(--fuente-escolar);
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+.showcase-ar {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.3rem;
+  color: #475569;
+  direction: rtl;
+}
+
+/* Caja de discriminación visual */
+.find-box {
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.find-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  color: #475569;
+}
+.find-grid {
+  font-family: var(--fuente-escolar);
+  font-size: 1.15rem;
+  letter-spacing: 4px;
+  line-height: 1.4;
+}
+
+/* Títulos de sección */
+.sec-title {
+  font-size: 0.88rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #1e293b;
+  margin: 6px 0 3px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =========================================================
+   PAUTA LAMELA POR CELDAS EXACTAS (1 GRAFÍA = 1 CUADRO)
+   Ancho total: 180mm -> 30 columnas de 6mm x 3 filas de 6mm
+   ========================================================= */
+.lamela-grid {
+  display: grid;
+  grid-template-columns: repeat(30, 6mm);
+  width: 180mm;
+  height: 18mm;
+  margin-bottom: 4mm;
+  border-top: 1.4px solid var(--borde-lamela);
+  border-bottom: 1.4px solid var(--borde-lamela);
+  border-left: 1.4px solid var(--borde-lamela);
+  position: relative;
+  background: linear-gradient(
+    to bottom,
+    #ffffff 0%,
+    #ffffff 33.33%,
+    var(--fondo-lamela) 33.33%,
+    var(--fondo-lamela) 66.66%,
+    #ffffff 66.66%,
+    #ffffff 100%
+  );
+}
+.lamela-grid::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: 33.33%; bottom: 33.33%;
+  border-top: 1.2px solid var(--borde-lamela);
+  border-bottom: 1.2px solid var(--borde-lamela);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lamela-col {
+  width: 6mm;
+  height: 18mm;
+  border-right: 1px solid var(--borde-lamela);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.char-cell {
+  font-family: var(--fuente-escolar);
+  font-size: 5.2mm;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 6mm;
+  height: 6mm;
+  text-align: center;
+  transform: translateY(-0.35mm);
+  overflow: visible;
+  white-space: nowrap;
+}
+.char-cell.is-upper {
+  font-size: 6.4mm;
+  transform: translateY(-1.8mm);
+}
+.char-cell.model {
+  color: #0f172a;
+  font-weight: 600;
+}
+.char-cell.trace {
+  color: var(--gris-trazo);
+  font-weight: 400;
+}
+.char-cell.dot {
+  font-family: sans-serif;
+  font-size: 3.5mm;
+  color: #ef4444;
+  transform: translateY(0);
+}
+.char-cell.dash {
+  font-family: sans-serif;
+  font-size: 4mm;
+  color: #94a3b8;
+  transform: translateY(0);
+}
+
+/* Tarjetas de lectura y escritura de palabras (9 columnas de 6mm = 54mm por tarjeta) */
+.words-practice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin: 4px 0 8px 0;
+}
+.wp-card {
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.wp-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.wp-emoji { font-size: 1.7rem; }
+.wp-model {
+  font-family: var(--fuente-escolar);
+  font-size: 1.3rem;
+}
+.wp-ar {
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.lamela-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 6mm);
+  width: 54mm;
+  height: 15mm;
+  margin-top: 3px;
+  border-top: 1.2px solid var(--borde-lamela);
+  border-bottom: 1.2px solid var(--borde-lamela);
+  border-left: 1.2px solid var(--borde-lamela);
+  position: relative;
+  background: linear-gradient(
+    to bottom,
+    #ffffff 0%, #ffffff 33.33%,
+    var(--fondo-lamela) 33.33%, var(--fondo-lamela) 66.66%,
+    #ffffff 66.66%, #ffffff 100%
+  );
+}
+.lamela-mini-grid::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: 33.33%; bottom: 33.33%;
+  border-top: 1px solid var(--borde-lamela);
+  border-bottom: 1px solid var(--borde-lamela);
+  pointer-events: none;
+  z-index: 1;
+}
+.lamela-mini-col {
+  width: 6mm;
+  height: 15mm;
+  border-right: 1px solid var(--borde-lamela);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.hide-ar .showcase-ar, .hide-ar .wp-ar {
+  display: none !important;
+}
+
+.sheet-footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 4px;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  body {
+    background: white;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .controls {
+    display: none !important;
+  }
+  .sheet {
+    box-shadow: none;
+    margin: 0;
+    width: 210mm;
+    height: 297mm;
+  }
+}
+
+/* === Mejoras responsive ChetyMoiron (ordenador, tableta y móvil en vertical) === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+@media (max-width: 680px) {
+  body { padding: 8px !important; }
+  .app { padding: 14px 12px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.25rem, 5.5vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .hud { flex-wrap: wrap; gap: 6px; padding: 10px 12px !important; font-size: 1rem !important; }
+  .feature-grid { grid-template-columns: 1fr !important; }
+  .options-grid { grid-template-columns: 1fr !important; }
+  .final-score { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .progress-wrap { min-width: 0 !important; }
+}
+/* Escalado responsivo en pantalla para que la hoja A4 (210mm) nunca se corte por la derecha en móvil */
+@media screen {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body { padding: clamp(8px, 2vw, 20px) !important; }
+  .controls { width: 100% !important; max-width: 210mm !important; padding: clamp(12px, 2.5vw, 18px) !important; }
+  .sheet-stage {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+  }
+  .sheet-stage .sheet {
+    margin: 0 !important;
+    transform-origin: top left;
+  }
+}
+@media print {
+  .sheet-stage {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    max-width: none !important;
+  }
+  .sheet-stage .sheet {
+    transform: none !important;
+    width: 210mm !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="controls-top">
+    <a class="home-link" href="../index.html">← Volver a www.chetymoiron.com</a>
+    <div class="actions">
+      <button class="btn-toggle" id="btnFont" onclick="toggleFont()">✒️ Fuente: Ligada</button>
+      <button class="btn-toggle" id="btnAr" onclick="toggleAr()">🌍 Árabe: SÍ</button>
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir Ficha (A4)</button>
+    </div>
+  </div>
+
+  <div class="selector-group">
+    <div class="group-label">Abecedario completo y dígrafos (Orden pedagógico 1.º Primaria):</div>
+    <div class="letter-selector" id="letterSelector"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div>
+    <div class="sheet-header">
+      <div class="student-info">
+        <div class="field">Nombre: </div>
+        <div class="field-date">Fecha: </div>
+      </div>
+    </div>
+
+    <div class="hero-box">
+      <div class="big-pair" id="heroPair">A a</div>
+      <div class="word-showcase">
+        <div class="showcase-emoji" id="heroEmoji">🐝</div>
+        <div class="showcase-texts">
+          <div class="showcase-es" id="heroWord">abeja</div>
+          <div class="showcase-ar" id="heroAr">نحلة</div>
+        </div>
+      </div>
+      <div class="find-box">
+        <div class="find-title" id="findTitle">Rodea la letra A / a</div>
+        <div class="find-grid" id="findGrid"></div>
+      </div>
+    </div>
+
+    <div class="sec-title">✏️ 1. Repasa y escribe (una letra en cada cuadro):</div>
+    <div class="lamela-grid" id="rowLower"></div>
+    <div class="lamela-grid" id="rowUpper"></div>
+
+    <div class="sec-title" id="sec2Title">🔤 2. Repasa y copia las sílabas (cada letra en su cuadro):</div>
+    <div class="lamela-grid" id="rowSylTrace"></div>
+    <div class="lamela-grid" id="rowSylCopy"></div>
+
+    <div class="sec-title">📖 3. Lee las palabras, repasa y escribe una letra en cada cuadro:</div>
+    <div class="words-practice" id="wordsPractice"></div>
+
+    <div class="sec-title">📝 4. Repasa la frase y cópiala debajo (una letra por cuadro):</div>
+    <div class="lamela-grid" id="rowSentenceTrace"></div>
+    <div class="lamela-grid" id="rowSentenceCopy"></div>
+  </div>
+
+  <div class="sheet-footer">
+    Método de Lectoescritura 1.º Primaria (Cuadrícula Lamela: 1 grafía por cuadro) · www.chetymoiron.com
+  </div>
+</div>
+
+<script>
+const sheetsData = {
+  // === VOCALES ===
+  A: {
+    isVowel: true, upper: "A", lower: "a", emoji: "🐝", guide: "abeja", ar: "نحلة",
+    syls: ["a", "a", "a", "a", "a"],
+    findPool: ["a", "A", "e", "a", "o", "A", "u", "a", "i", "A"],
+    words: [
+      { es: "ala", ar: "جناح", emoji: "🪽" },
+      { es: "abeja", ar: "نحلة", emoji: "🐝" },
+      { es: "agua", ar: "ماء", emoji: "💧" }
+    ],
+    sentence: "A a e a o a u a"
+  },
+  E: {
+    isVowel: true, upper: "E", lower: "e", emoji: "🐘", guide: "elefante", ar: "فيل",
+    syls: ["e", "e", "e", "e", "e"],
+    findPool: ["e", "E", "a", "e", "i", "E", "o", "e", "u", "E"],
+    words: [
+      { es: "erizo", ar: "قنفذ", emoji: "🦔" },
+      { es: "estrella", ar: "نجمة", emoji: "⭐" },
+      { es: "enano", ar: "قزم", emoji: "🧙" }
+    ],
+    sentence: "E e a e i e o e"
+  },
+  I: {
+    isVowel: true, upper: "I", lower: "i", emoji: "🏝️", guide: "isla", ar: "جزيرة",
+    syls: ["i", "i", "i", "i", "i"],
+    findPool: ["i", "I", "l", "i", "e", "I", "a", "i", "u", "I"],
+    words: [
+      { es: "isla", ar: "جزيرة", emoji: "🏝️" },
+      { es: "iglú", ar: "كوخ ثلجي", emoji: "🛖" },
+      { es: "imán", ar: "مغناطيس", emoji: "🧲" }
+    ],
+    sentence: "I i a e i o i u"
+  },
+  O: {
+    isVowel: true, upper: "O", lower: "o", emoji: "🐻", guide: "oso", ar: "دب",
+    syls: ["o", "o", "o", "o", "o"],
+    findPool: ["o", "O", "a", "o", "c", "O", "e", "o", "u", "O"],
+    words: [
+      { es: "oso", ar: "دب", emoji: "🐻" },
+      { es: "ojo", ar: "عين", emoji: "👁️" },
+      { es: "ola", ar: "موجة", emoji: "🌊" }
+    ],
+    sentence: "O o a o e o i o"
+  },
+  U: {
+    isVowel: true, upper: "U", lower: "u", emoji: "🍇", guide: "uva", ar: "عنب",
+    syls: ["u", "u", "u", "u", "u"],
+    findPool: ["u", "U", "n", "u", "a", "U", "o", "u", "e", "U"],
+    words: [
+      { es: "uva", ar: "عنب", emoji: "🍇" },
+      { es: "uno", ar: "واحد", emoji: "1️⃣" },
+      { es: "uña", ar: "ظفر", emoji: "💅" }
+    ],
+    sentence: "a e i o u"
+  },
+
+  // === BLOQUE 1: M, P, L, S ===
+  M: {
+    upper: "M", lower: "m", emoji: "👩", guide: "mamá", ar: "ماما",
+    syls: ["ma", "me", "mi", "mo", "mu"],
+    findPool: ["M", "a", "m", "p", "m", "S", "M", "e", "m", "L"],
+    words: [
+      { es: "mamá", ar: "ماما", emoji: "👩" },
+      { es: "mimo", ar: "حنان", emoji: "🤗" },
+      { es: "miau", ar: "مواء", emoji: "🐱" }
+    ],
+    sentence: "Mi mamá me mima."
+  },
+  P: {
+    upper: "P", lower: "p", emoji: "👨", guide: "papá", ar: "بابا",
+    syls: ["pa", "pe", "pi", "po", "pu"],
+    findPool: ["p", "P", "m", "p", "q", "P", "a", "p", "b", "P"],
+    words: [
+      { es: "papá", ar: "بابا", emoji: "👨" },
+      { es: "mapa", ar: "خريطة", emoji: "🗺️" },
+      { es: "pipa", ar: "بذرة", emoji: "🌻" }
+    ],
+    sentence: "Papá ama a mamá."
+  },
+  L: {
+    upper: "L", lower: "l", emoji: "🔍", guide: "lupa", ar: "عدسة",
+    syls: ["la", "le", "li", "lo", "lu"],
+    findPool: ["l", "L", "i", "l", "p", "L", "m", "l", "t", "L"],
+    words: [
+      { es: "lupa", ar: "عدسة", emoji: "🔍" },
+      { es: "palo", ar: "عصا", emoji: "🪵" },
+      { es: "paloma", ar: "حمامة", emoji: "🕊️" }
+    ],
+    sentence: "Lola usa la lupa."
+  },
+  S: {
+    upper: "S", lower: "s", emoji: "🐸", guide: "sapo", ar: "ضفدع",
+    syls: ["sa", "se", "si", "so", "su"],
+    findPool: ["s", "S", "m", "s", "z", "S", "p", "s", "l", "S"],
+    words: [
+      { es: "sopa", ar: "حساء", emoji: "🥣" },
+      { es: "sapo", ar: "ضفدع", emoji: "🐸" },
+      { es: "oso", ar: "دب", emoji: "🐻" }
+    ],
+    sentence: "El sapo sale al sol."
+  },
+
+  // === BLOQUE 2: T, D, N, R, RR ===
+  T: {
+    upper: "T", lower: "t", emoji: "🍅", guide: "tomate", ar: "طماطم",
+    syls: ["ta", "te", "ti", "to", "tu"],
+    findPool: ["t", "T", "l", "t", "p", "T", "i", "t", "s", "T"],
+    words: [
+      { es: "pato", ar: "بطة", emoji: "🦆" },
+      { es: "moto", ar: "دراجة", emoji: "🏍️" },
+      { es: "tomate", ar: "طماطم", emoji: "🍅" }
+    ],
+    sentence: "Tito toma el tomate."
+  },
+  D: {
+    upper: "D", lower: "d", emoji: "🎲", guide: "dado", ar: "نرد",
+    syls: ["da", "de", "di", "do", "du"],
+    findPool: ["d", "D", "b", "d", "p", "D", "t", "d", "o", "D"],
+    words: [
+      { es: "dado", ar: "نرد", emoji: "🎲" },
+      { es: "dedo", ar: "إصبع", emoji: "👆" },
+      { es: "nido", ar: "عش", emoji: "🪺" }
+    ],
+    sentence: "Dani me da el dado."
+  },
+  N: {
+    upper: "N", lower: "n", emoji: "🌙", guide: "luna", ar: "قمر",
+    syls: ["na", "ne", "ni", "no", "nu"],
+    findPool: ["n", "N", "m", "n", "u", "N", "p", "n", "l", "N"],
+    words: [
+      { es: "nido", ar: "عش", emoji: "🪺" },
+      { es: "luna", ar: "قمر", emoji: "🌙" },
+      { es: "mono", ar: "قرد", emoji: "🐒" }
+    ],
+    sentence: "La nena mira la luna."
+  },
+  R: {
+    upper: "R", lower: "r", emoji: "🐸", guide: "rana", ar: "ضفدع",
+    syls: ["ra", "re", "ri", "ro", "ru"],
+    findPool: ["r", "R", "n", "r", "p", "R", "s", "r", "t", "R"],
+    words: [
+      { es: "rana", ar: "ضفدع", emoji: "🐸" },
+      { es: "rosa", ar: "وردة", emoji: "🌹" },
+      { es: "loro", ar: "ببغاء", emoji: "🦜" }
+    ],
+    sentence: "La rana mira la rosa."
+  },
+  RR: {
+    isDigraph: true, upper: "R", lower: "rr", emoji: "🐶", guide: "perro", ar: "كلب",
+    syls: ["rra", "rre", "rri", "rro", "rru"],
+    findPool: ["rr", "r", "rr", "n", "rr", "m", "r", "rr"],
+    words: [
+      { es: "perro", ar: "كلب", emoji: "🐶" },
+      { es: "torre", ar: "برج", emoji: "🏰" },
+      { es: "tarro", ar: "جرة", emoji: "🫙" }
+    ],
+    sentence: "El perro corre."
+  },
+
+  // === BLOQUE 3: C, Q, B, V, F, G, J ===
+  C: {
+    upper: "C", lower: "c", emoji: "🏠", guide: "casa", ar: "منزل",
+    syls: ["ca", "co", "cu", "ca", "co"],
+    findPool: ["c", "C", "o", "c", "a", "C", "e", "c", "s", "C"],
+    words: [
+      { es: "casa", ar: "منزل", emoji: "🏠" },
+      { es: "cama", ar: "سرير", emoji: "🛏️" },
+      { es: "coco", ar: "جوز الهند", emoji: "🥥" }
+    ],
+    sentence: "Cuco come coco."
+  },
+  Q: {
+    upper: "Q", lower: "q", emoji: "🧀", guide: "queso", ar: "جبن",
+    syls: ["que", "qui", "que", "qui", "que"],
+    findPool: ["q", "Q", "p", "q", "b", "Q", "d", "q", "o", "Q"],
+    words: [
+      { es: "queso", ar: "جبن", emoji: "🧀" },
+      { es: "paquete", ar: "طرد", emoji: "📦" },
+      { es: "raqueta", ar: "مضرب", emoji: "🎾" }
+    ],
+    sentence: "Quique come queso."
+  },
+  B: {
+    upper: "B", lower: "b", emoji: "👢", guide: "bota", ar: "حذاء",
+    syls: ["ba", "be", "bi", "bo", "bu"],
+    findPool: ["b", "B", "d", "b", "p", "B", "l", "b", "q", "B"],
+    words: [
+      { es: "bota", ar: "حذاء", emoji: "👢" },
+      { es: "lobo", ar: "ذئب", emoji: "🐺" },
+      { es: "nube", ar: "سحابة", emoji: "☁️" }
+    ],
+    sentence: "El bebé usa botas."
+  },
+  V: {
+    upper: "V", lower: "v", emoji: "🐄", guide: "vaca", ar: "بقرة",
+    syls: ["va", "ve", "vi", "vo", "vu"],
+    findPool: ["v", "V", "u", "v", "n", "V", "r", "v", "a", "V"],
+    words: [
+      { es: "vaca", ar: "بقرة", emoji: "🐄" },
+      { es: "vaso", ar: "كوب", emoji: "🥛" },
+      { es: "vela", ar: "شمعة", emoji: "🕯️" }
+    ],
+    sentence: "La vaca ve la vela."
+  },
+  F: {
+    upper: "F", lower: "f", emoji: "🦭", guide: "foca", ar: "فقمة",
+    syls: ["fa", "fe", "fi", "fo", "fu"],
+    findPool: ["f", "F", "t", "f", "l", "F", "p", "f", "s", "F"],
+    words: [
+      { es: "foca", ar: "فقمة", emoji: "🦭" },
+      { es: "fuego", ar: "نار", emoji: "🔥" },
+      { es: "sofá", ar: "أريكة", emoji: "🛋️" }
+    ],
+    sentence: "La foca mira el faro."
+  },
+  G: {
+    upper: "G", lower: "g", emoji: "🐱", guide: "gato", ar: "قطة",
+    syls: ["ga", "go", "gu", "ga", "go"],
+    findPool: ["g", "G", "q", "g", "p", "G", "o", "g", "a", "G"],
+    words: [
+      { es: "gato", ar: "قطة", emoji: "🐱" },
+      { es: "gota", ar: "قطرة", emoji: "💧" },
+      { es: "gusano", ar: "دودة", emoji: "🐛" }
+    ],
+    sentence: "El gato bebe agua."
+  },
+  J: {
+    upper: "J", lower: "j", emoji: "🦒", guide: "jirafa", ar: "زرافة",
+    syls: ["ja", "je", "ji", "jo", "ju"],
+    findPool: ["j", "J", "i", "j", "l", "J", "g", "j", "p", "J"],
+    words: [
+      { es: "ojo", ar: "عين", emoji: "👁️" },
+      { es: "caja", ar: "صندوق", emoji: "📦" },
+      { es: "abeja", ar: "نحلة", emoji: "🐝" }
+    ],
+    sentence: "La abeja está en la caja."
+  },
+
+  // === BLOQUE 4: Z, Ñ, LL, CH, Y, H, X, K, W ===
+  Z: {
+    upper: "Z", lower: "z", emoji: "🦊", guide: "zorro", ar: "ثعلب",
+    syls: ["za", "zo", "zu", "za", "zo"],
+    findPool: ["z", "Z", "s", "z", "n", "Z", "r", "z", "a", "Z"],
+    words: [
+      { es: "zorro", ar: "ثعلب", emoji: "🦊" },
+      { es: "taza", ar: "فنجان", emoji: "☕" },
+      { es: "zapato", ar: "حذاء", emoji: "👞" }
+    ],
+    sentence: "El zorro ve el zapato."
+  },
+  Ñ: {
+    upper: "Ñ", lower: "ñ", emoji: "🍍", guide: "piña", ar: "أناناس",
+    syls: ["ña", "ñe", "ñi", "ño", "ñu"],
+    findPool: ["ñ", "Ñ", "n", "ñ", "m", "Ñ", "u", "ñ", "r", "Ñ"],
+    words: [
+      { es: "piña", ar: "أناناس", emoji: "🍍" },
+      { es: "niño", ar: "طفل", emoji: "👦" },
+      { es: "araña", ar: "عنكبوت", emoji: "🕷️" }
+    ],
+    sentence: "El niño come piña."
+  },
+  LL: {
+    isDigraph: true, upper: "Ll", lower: "ll", emoji: "🔑", guide: "llave", ar: "مفتاح",
+    syls: ["lla", "lle", "lli", "llo", "llu"],
+    findPool: ["ll", "l", "ll", "i", "ll", "t", "l", "ll"],
+    words: [
+      { es: "llave", ar: "مفتاح", emoji: "🔑" },
+      { es: "silla", ar: "كرسي", emoji: "🪑" },
+      { es: "pollo", ar: "دجاج", emoji: "🐥" }
+    ],
+    sentence: "La llave está en la silla."
+  },
+  CH: {
+    isDigraph: true, upper: "Ch", lower: "ch", emoji: "🚗", guide: "coche", ar: "سيارة",
+    syls: ["cha", "che", "chi", "cho", "chu"],
+    findPool: ["ch", "c", "ch", "h", "ch", "l", "t", "ch"],
+    words: [
+      { es: "coche", ar: "سيارة", emoji: "🚗" },
+      { es: "leche", ar: "حليب", emoji: "🥛" },
+      { es: "ocho", ar: "ثمانية", emoji: "8️⃣" }
+    ],
+    sentence: "Chema toma leche."
+  },
+  Y: {
+    upper: "Y", lower: "y", emoji: "🪀", guide: "yoyó", ar: "يويو",
+    syls: ["ya", "ye", "yi", "yo", "yu"],
+    findPool: ["y", "Y", "v", "y", "j", "Y", "g", "y", "u", "Y"],
+    words: [
+      { es: "yoyó", ar: "يويو", emoji: "🪀" },
+      { es: "payaso", ar: "مهرج", emoji: "🤡" },
+      { es: "rayo", ar: "برق", emoji: "⚡" }
+    ],
+    sentence: "El payaso usa el yoyó."
+  },
+  H: {
+    upper: "H", lower: "h", emoji: "🍦", guide: "helado", ar: "مثلجات",
+    syls: ["ha", "he", "hi", "ho", "hu"],
+    findPool: ["h", "H", "b", "h", "l", "H", "t", "h", "n", "H"],
+    words: [
+      { es: "hoja", ar: "ورقة", emoji: "🍃" },
+      { es: "huevo", ar: "بيضة", emoji: "🥚" },
+      { es: "helado", ar: "مثلجات", emoji: "🍦" }
+    ],
+    sentence: "Hugo toma un helado."
+  },
+  X: {
+    upper: "X", lower: "x", emoji: "🚕", guide: "taxi", ar: "تاكسي",
+    syls: ["xa", "xe", "xi", "xo", "xu"],
+    findPool: ["x", "X", "s", "x", "z", "X", "v", "x", "k", "X"],
+    words: [
+      { es: "taxi", ar: "تاكسي", emoji: "🚕" },
+      { es: "boxeo", ar: "ملاكمة", emoji: "🥊" },
+      { es: "sexto", ar: "سادس", emoji: "6️⃣" }
+    ],
+    sentence: "Félix va en el taxi."
+  },
+  K: {
+    upper: "K", lower: "k", emoji: "🐨", guide: "koala", ar: "كوالا",
+    syls: ["ka", "ke", "ki", "ko", "ku"],
+    findPool: ["k", "K", "l", "k", "h", "K", "t", "k", "b", "K"],
+    words: [
+      { es: "kiwi", ar: "كيوي", emoji: "🥝" },
+      { es: "koala", ar: "كوالا", emoji: "🐨" },
+      { es: "kimono", ar: "كيمونو", emoji: "👘" }
+    ],
+    sentence: "El koala come kiwi."
+  },
+  W: {
+    upper: "W", lower: "w", emoji: "🥝", guide: "kiwi", ar: "كيوي",
+    syls: ["wa", "we", "wi", "wo", "wu"],
+    findPool: ["w", "W", "m", "w", "v", "W", "u", "w", "n", "W"],
+    words: [
+      { es: "kiwi", ar: "كيوي", emoji: "🥝" },
+      { es: "web", ar: "ويب", emoji: "🌐" },
+      { es: "wafle", ar: "وافل", emoji: "🧇" }
+    ],
+    sentence: "Willy come un kiwi."
+  }
+};
+
+let currentKey = "M";
+let showArabic = true;
+let fontMode = 0;
+
+function isUpperCaseChar(ch) {
+  return ch !== ch.toLowerCase() && ch === ch.toUpperCase();
+}
+
+function buildLamelaCells(containerId, items, totalCols = 30, isMini = false) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  const colClass = isMini ? 'lamela-mini-col' : 'lamela-col';
+
+  for (let i = 0; i < totalCols; i++) {
+    const col = document.createElement('div');
+    col.className = colClass;
+
+    if (i < items.length && items[i] && items[i].ch !== ' ') {
+      const span = document.createElement('span');
+      const item = items[i];
+      const upperClass = isUpperCaseChar(item.ch) ? ' is-upper' : '';
+      span.className = `char-cell ${item.type}${upperClass}`;
+      span.textContent = item.ch;
+      col.appendChild(span);
+    }
+    container.appendChild(col);
+  }
+}
+
+function stringToCells(str, defaultType = 'trace', firstWordModel = false) {
+  const cells = [];
+  const chars = Array.from(str);
+  let inFirstBlock = true;
+
+  chars.forEach((ch) => {
+    if (ch === ' ') {
+      inFirstBlock = false;
+      cells.push({ ch: ' ', type: 'empty' });
+    } else if (ch === '-') {
+      inFirstBlock = false;
+      cells.push({ ch: '-', type: 'dash' });
+    } else if (ch === '•') {
+      cells.push({ ch: '•', type: 'dot' });
+    } else {
+      const type = (firstWordModel && inFirstBlock) ? 'model' : defaultType;
+      cells.push({ ch, type });
+    }
+  });
+  return cells;
+}
+
+function initSelector() {
+  const sel = document.getElementById('letterSelector');
+  sel.innerHTML = '';
+  Object.keys(sheetsData).forEach(k => {
+    const b = document.createElement('button');
+    const item = sheetsData[k];
+    let extraClass = '';
+    if (item.isVowel) extraClass = ' vocal';
+    else if (item.isDigraph) extraClass = ' digrafo';
+    b.className = 'btn-letter' + extraClass + (k === currentKey ? ' active' : '');
+    b.textContent = k;
+    b.onclick = () => {
+      currentKey = k;
+      initSelector();
+      renderSheet();
+    };
+    sel.appendChild(b);
+  });
+}
+
+function toggleAr() {
+  showArabic = !showArabic;
+  document.getElementById('sheet').classList.toggle('hide-ar', !showArabic);
+  document.getElementById('btnAr').textContent = showArabic ? "🌍 Árabe: SÍ" : "🌍 Árabe: NO";
+}
+
+function toggleFont() {
+  fontMode = (fontMode + 1) % 2;
+  const root = document.documentElement;
+  const btn = document.getElementById('btnFont');
+  if (fontMode === 0) {
+    root.style.setProperty('--fuente-escolar', "'Escolar 1', 'Escolar', 'MeMima', 'Playwrite ES', cursive");
+    btn.textContent = "✒️ Fuente: Ligada";
+  } else {
+    root.style.setProperty('--fuente-escolar', "'Mali', cursive");
+    btn.textContent = "✒️ Fuente: Escolar Redonda";
+  }
+}
+
+function renderSheet() {
+  const d = sheetsData[currentKey];
+  document.getElementById('heroPair').textContent = `${d.upper} ${d.lower}`;
+  document.getElementById('heroEmoji').textContent = d.emoji;
+  document.getElementById('heroWord').textContent = d.guide;
+  document.getElementById('heroAr').textContent = d.ar;
+  document.getElementById('findTitle').textContent = `Rodea ${d.upper} / ${d.lower}`;
+  document.getElementById('findGrid').textContent = d.findPool.join(' ');
+
+  // 1. Pauta Minúsculas y Mayúsculas (adaptada tanto a letras simples como a dígrafos ch, ll, rr)
+  const lowerPattern = d.isDigraph
+    ? `${d.lower} - ${d.lower} - ${d.lower} - ${d.lower} - ${d.lower} - •  - •  - •  - • `
+    : `${d.lower} - ${d.lower} - ${d.lower} - ${d.lower} - ${d.lower} - ${d.lower} - • - • - • - • - • - • - •`;
+  buildLamelaCells('rowLower', stringToCells(lowerPattern, 'trace', true), 30);
+
+  const upperPattern = d.isDigraph
+    ? `${d.upper} - ${d.upper} - ${d.upper} - ${d.upper} - ${d.upper} - •  - •  - •  - • `
+    : `${d.upper} - ${d.upper} - ${d.upper} - ${d.upper} - ${d.upper} - ${d.upper} - • - • - • - • - • - • - •`;
+  buildLamelaCells('rowUpper', stringToCells(upperPattern, 'trace', true), 30);
+
+  // 2. Pauta Sílabas (1 letra por cuadro)
+  document.getElementById('sec2Title').textContent = d.isVowel 
+    ? "🔤 2. Repasa la vocal y practica (1 letra por cuadro):" 
+    : "🔤 2. Repasa y copia las sílabas (cada letra en su cuadro):";
+
+  if (d.isVowel) {
+    const vTrace = `${d.lower} - ${d.upper} - ${d.lower} - ${d.upper} - ${d.lower} - ${d.upper} - ${d.lower} - ${d.upper}`;
+    const vCopy = `${d.lower} - • - ${d.upper} - • - ${d.lower} - • - ${d.upper} - •`;
+    buildLamelaCells('rowSylTrace', stringToCells(vTrace, 'trace', true), 30);
+    buildLamelaCells('rowSylCopy', stringToCells(vCopy, 'trace', false), 30);
+  } else {
+    const sylTraceStr = d.isDigraph || currentKey === 'Q'
+      ? `${d.syls.join(' - ')} - ${d.syls[0]}`
+      : `${d.syls.join(' - ')} - ${d.syls[0]} - ${d.syls[1]} - ${d.syls[2]}`;
+    buildLamelaCells('rowSylTrace', stringToCells(sylTraceStr, 'trace', true), 30);
+
+    const sylCopyStr = d.isDigraph || currentKey === 'Q'
+      ? `${d.syls[0]} - •   - ${d.syls[1]} - •   - ${d.syls[2]} - •   - ${d.syls[3]}`
+      : `${d.syls[0]} - •  - ${d.syls[1]} - •  - ${d.syls[2]} - •  - ${d.syls[3]} - •  - ${d.syls[4]} - • `;
+    buildLamelaCells('rowSylCopy', stringToCells(sylCopyStr, 'trace', false), 30);
+  }
+
+  // 3. Tarjetas de palabras (9 cuadros de 6mm por tarjeta)
+  const wp = document.getElementById('wordsPractice');
+  wp.innerHTML = '';
+  d.words.forEach((w, idx) => {
+    const traceId = `wpTrace_${idx}`;
+    const copyId = `wpCopy_${idx}`;
+    wp.innerHTML += `
+      <div class="wp-card">
+        <div class="wp-top">
+          <span class="wp-emoji">${w.emoji}</span>
+          <span class="wp-model">${w.es}</span>
+          <span class="wp-ar">${w.ar}</span>
+        </div>
+        <div class="lamela-mini-grid" id="${traceId}"></div>
+        <div class="lamela-mini-grid" id="${copyId}"></div>
+      </div>
+    `;
+  });
+
+  d.words.forEach((w, idx) => {
+    const wordChars = stringToCells(w.es, 'trace', false);
+    buildLamelaCells(`wpTrace_${idx}`, wordChars, 9, true);
+    buildLamelaCells(`wpCopy_${idx}`, [{ ch: '•', type: 'dot' }], 9, true);
+  });
+
+  // 4. Frase final
+  buildLamelaCells('rowSentenceTrace', stringToCells(d.sentence, 'trace', true), 30);
+  buildLamelaCells('rowSentenceCopy', [{ ch: '•', type: 'dot' }], 30);
+}
+
+initSelector();
+renderSheet();
+</script>
+<script>
+(function () {
+  function ensureStageAndScale() {
+    var sheet = document.querySelector('.sheet');
+    if (!sheet) return;
+    var stage = sheet.parentElement;
+    if (!stage || !stage.classList.contains('sheet-stage')) {
+      stage = document.createElement('div');
+      stage.className = 'sheet-stage';
+      sheet.parentNode.insertBefore(stage, sheet);
+      stage.appendChild(sheet);
+    }
+    sheet.style.transform = 'none';
+    stage.style.height = 'auto';
+    var avail = stage.clientWidth;
+    var natW = sheet.offsetWidth;
+    var natH = sheet.offsetHeight;
+    if (natW > 0 && avail > 0 && avail < natW) {
+      var scale = avail / natW;
+      sheet.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      stage.style.height = Math.ceil(natH * scale) + 'px';
+    } else {
+      sheet.style.transform = 'none';
+      stage.style.height = 'auto';
+    }
+  }
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(ensureStageAndScale, 60);
+    setTimeout(ensureStageAndScale, 400);
+  });
+  window.addEventListener('load', ensureStageAndScale);
+  window.addEventListener('resize', ensureStageAndScale);
+  window.addEventListener('beforeprint', function () {
+    var sheet = document.querySelector('.sheet');
+    var stage = document.querySelector('.sheet-stage');
+    if (sheet) sheet.style.transform = 'none';
+    if (stage) stage.style.height = 'auto';
+  });
+  window.addEventListener('afterprint', ensureStageAndScale);
+})();
+</script>
+</body>
+</html>
