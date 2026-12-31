@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Mapa por Comunidades y Provincias de España · Chety Moirón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #0284c7;
+  --azul-osc: #0369a1;
+  --verde: #10b981;
+  --verde-osc: #047857;
+  --rojo: #ef4444;
+  --amarillo: #f59e0b;
+  --blanco: #ffffff;
+  --texto: #0f172a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: #0c4a6e;
+  color: var(--texto);
+}
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.hidden { display: none !important; }
+
+/* Barra superior */
+.top-bar {
+  height: 50px;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 2px solid #bae6fd;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 30;
+  flex-shrink: 0;
+}
+
+.home {
+  text-decoration: none;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 900;
+  padding: 6px 13px;
+  border-radius: 11px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background .2s;
+}
+.home:hover { background: #bae6fd; }
+
+.brand-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.3rem;
+  color: #0369a1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hud-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  font-weight: 900;
+  font-size: 0.9rem;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+.pill.ok { background: #dcfce7; color: #15803d; }
+.pill.err { background: #fee2e2; color: #b91c1c; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-tool {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f1f5f9;
+  color: #1e293b;
+  box-shadow: 0 2px 0 #cbd5e1;
+  transition: transform .1s, background .15s;
+}
+.btn-tool:hover { background: #e2e8f0; }
+.btn-tool:active { transform: translateY(2px); box-shadow: none; }
+.btn-tool.hint { background: #fef3c7; color: #92400e; box-shadow: 0 2px 0 #fcd34d; }
+.btn-tool.active { background: #dbeafe; color: #1d4ed8; box-shadow: 0 2px 0 #93c5fd; }
+
+/* PANTALLA DE INICIO */
+.start-screen {
+  flex: 1;
+  background: radial-gradient(circle at 50% 35%, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.start-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #38bdf8;
+  border-radius: 28px;
+  padding: 28px 32px;
+  max-width: 860px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(3, 105, 161, 0.22);
+}
+
+.start-emoji { font-size: 4.2rem; margin-bottom: 6px; }
+.start-card h1 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 2.2rem;
+  color: #0369a1;
+  margin-bottom: 8px;
+}
+.start-card p {
+  font-size: 1.12rem;
+  color: #475569;
+  max-width: 660px;
+  margin: 0 auto 22px;
+  line-height: 1.5;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.mode-card {
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.mode-card:hover { border-color: var(--azul); background: #f0f9ff; transform: translateY(-2px); }
+.mode-card.selected { border-color: var(--azul); background: #e0f2fe; box-shadow: 0 5px 0 #7dd3fc; }
+.mode-icon { font-size: 2.4rem; }
+.mode-title { font-size: 1.15rem; font-weight: 900; color: #0f172a; }
+.mode-desc { font-size: 0.9rem; color: #64748b; font-weight: 700; }
+
+.com-selector-box {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.com-select {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 3px solid var(--azul);
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.btn-big {
+  background: var(--verde);
+  color: #fff;
+  border: 0;
+  border-radius: 18px;
+  padding: 16px 46px;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--verde-osc);
+  transition: transform .1s;
+}
+.btn-big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--verde-osc); }
+
+/* ESCENARIO GIGANTE DEL MAPA */
+.stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: radial-gradient(circle at 48% 46%, #38bdf8 0%, #0284c7 58%, #0369a1 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.stage:active { cursor: grabbing; }
+
+svg#spainMap {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+svg#spainMap.dragging { transition: none; }
+
+/* Tarjeta flotante de la ficha activa */
+.active-dock {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 20px;
+  padding: 11px 13px;
+  width: 280px;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dock-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-left-width: 11px;
+  border-radius: 15px;
+  padding: 9px 11px;
+  cursor: grab;
+}
+.dock-card:active { cursor: grabbing; }
+
+.dock-emoji {
+  font-size: 2.7rem;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
+}
+
+.dock-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  overflow: hidden;
+}
+.dock-name {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+}
+.dock-symbol {
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: #475569;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.dock-com {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.75rem;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-top: 5px;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+}
+
+.dock-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+}
+.nav-btn {
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 5px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.nav-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+
+/* Cajón desplegable con todas las fichas pendientes */
+.all-pieces-drawer {
+  position: absolute;
+  top: 12px;
+  left: 302px;
+  z-index: 24;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 20px;
+  padding: 12px;
+  width: 340px;
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.28);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.mini-piece {
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-left-width: 8px;
+  border-radius: 12px;
+  padding: 7px 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 900;
+}
+.mini-piece:hover { background: #e0f2fe; }
+.mini-piece.selected { background: #fef9c3; border-color: #eab308; }
+
+/* Mensaje flotante */
+.toast-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #38bdf8;
+  color: #0369a1;
+  padding: 7px 20px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 1rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+  max-width: 44vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast-banner.ok { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+.toast-banner.err { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+/* Controles flotantes de Zoom y Zonas */
+.zoom-box {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #38bdf8;
+  border-radius: 18px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 24px rgba(3, 105, 161, 0.25);
+}
+.zoom-row { display: flex; gap: 5px; justify-content: center; }
+.z-btn {
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 5px 9px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.z-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+
+/* Barra inferior interactiva de colores por Comunidad Autónoma */
+.legend-footer {
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 2px solid #bae6fd;
+  padding: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  z-index: 28;
+  flex-shrink: 0;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.legend-chip:hover {
+  transform: translateY(-1px);
+  border-color: #0f172a;
+}
+.legend-chip.active-com {
+  background: #fef9c3;
+  border-color: #0f172a;
+  box-shadow: 0 2px 0 #0f172a;
+}
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid #0f172a;
+  flex-shrink: 0;
+}
+
+/* Estilos SVG de las provincias y fronteras de comunidades */
+.prov-tile {
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill-opacity .22s, filter .18s;
+}
+.prov-tile:hover {
+  filter: brightness(1.08);
+}
+.prov-tile.unplaced {
+  fill-opacity: 0.62;
+}
+.prov-tile.unplaced.no-colors {
+  fill: #f8fafc !important;
+  fill-opacity: 0.45;
+}
+.prov-tile.placed {
+  fill-opacity: 1;
+  filter: url(#tileBevel);
+}
+.prov-tile.com-highlight {
+  filter: brightness(1.14) drop-shadow(0 0 6px #ffffff);
+  fill-opacity: 1 !important;
+}
+.prov-tile.hint-glow {
+  stroke: #fde047 !important;
+  stroke-width: 5.5 !important;
+  fill-opacity: 1 !important;
+  animation: glowPulse 0.65s infinite alternate;
+}
+
+/* Fronteras exteriores gruesas que separan cada Comunidad Autónoma */
+.com-border-line {
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.prov-hit-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.tile-badge {
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.tile-emoji {
+  font-size: 18px;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+}
+.tile-label {
+  font-size: 9.2px;
+  font-weight: 900;
+  fill: #0f172a;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* Pantalla final */
+.final-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 74, 110, 0.82);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.final-card {
+  background: #ffffff;
+  border: 5px solid #38bdf8;
+  border-radius: 30px;
+  padding: 36px 40px;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+}
+
+@keyframes glowPulse {
+  from { stroke-opacity: 0.45; }
+  to { stroke-opacity: 1; }
+}
+
+@media (max-width: 960px) {
+  .toast-banner { top: auto; bottom: 10px; max-width: 92vw; }
+}
+
+@media (max-width: 780px) {
+  .brand-title { display: none; }
+  .mode-grid { grid-template-columns: 1fr; }
+  .active-dock { width: 245px; padding: 9px 11px; top: 8px; left: 8px; }
+  .dock-emoji { font-size: 2.2rem; }
+  .dock-name { font-size: 1.1rem; }
+  .zoom-box { top: 8px; right: 8px; padding: 6px; }
+  .all-pieces-drawer { left: 8px; top: 165px; width: calc(100vw - 16px); max-height: 45vh; }
+}
+
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { width: 100% !important; height: 100dvh !important; }
+@media (max-width: 960px) {
+  .top-bar { height: auto !important; flex-wrap: wrap !important; padding: 6px 8px !important; gap: 6px !important; }
+  .brand-title { font-size: 1rem !important; white-space: normal !important; }
+  .home { padding: 5px 10px !important; font-size: 0.85rem !important; }
+  .btn-tool { padding: 5px 8px !important; font-size: 0.78rem !important; }
+}
+@media (max-width: 720px) {
+  .start-screen { padding: 12px !important; justify-content: flex-start !important; }
+  .start-card { padding: 16px 14px !important; border-radius: 20px !important; }
+  .start-card h1 { font-size: clamp(1.35rem, 6vw, 1.85rem) !important; }
+  .start-card p { font-size: 0.96rem !important; margin-bottom: 14px !important; }
+  .mode-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+  .com-selector-box, .region-selector-box { flex-wrap: wrap !important; }
+  .com-select, .region-select, select { max-width: 100% !important; font-size: 0.95rem !important; }
+  .active-dock { width: calc(100% - 16px) !important; max-width: 340px !important; left: 8px !important; top: 8px !important; padding: 8px 10px !important; }
+  .zoom-box { top: auto !important; bottom: 54px !important; right: 8px !important; padding: 6px !important; gap: 4px !important; }
+  .toast-banner { top: auto !important; bottom: 8px !important; left: 8px !important; transform: none !important; max-width: calc(100% - 170px) !important; font-size: 0.85rem !important; padding: 6px 12px !important; }
+  .all-pieces-drawer { left: 8px !important; top: 155px !important; width: calc(100% - 16px) !important; max-height: 45vh !important; }
+  .btn-big { padding: 13px 28px !important; font-size: 1.15rem !important; width: 100%; max-width: 300px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Barra superior -->
+  <header class="top-bar">
+    <a class="home" href="../index.html" onclick="stopAudio()">← Inicio</a>
+    <div class="brand-title">🗺️ Comunidades y Provincias de España</div>
+
+    <div class="hud-pills hidden" id="hudPills">
+      <span class="pill ok" id="placedBadge">✅ 0 / 12</span>
+      <span class="pill err" id="errBadge">❌ 0</span>
+    </div>
+
+    <div class="top-actions">
+      <div class="hidden" id="gameTools" style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-tool hint" onclick="showHint()">💡 Pista</button>
+        <button class="btn-tool active" id="btnColors" onclick="toggleColors()">🎨 Colores</button>
+        <button class="btn-tool active" id="btnLegend" onclick="toggleLegend()">🏷️ Leyenda</button>
+        <button class="btn-tool active" id="btnRelief" onclick="toggleRelief()">🏔️ Relieve</button>
+        <button class="btn-tool" onclick="backToMenu()">🔄 Modo</button>
+      </div>
+      <button class="btn-tool" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <!-- Pantalla inicial -->
+  <section class="start-screen" id="startScreen">
+    <div class="start-card">
+      <div class="start-emoji">🎨🇪🇸🧩</div>
+      <h1>Comunidades y Provincias de España</h1>
+      <p>
+        Cada Comunidad Autónoma está diferenciada con su propio color y frontera marcada. Coloca cada provincia en su lugar y descubre su dibujo representativo.
+      </p>
+
+      <div class="mode-grid">
+        <div class="mode-card selected" id="mode-quick" onclick="selectMode('quick')">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-title">Reto rápido (12)</div>
+          <div class="mode-desc">12 provincias al azar de toda España</div>
+        </div>
+        <div class="mode-card" id="mode-com" onclick="selectMode('com')">
+          <div class="mode-icon">🎨</div>
+          <div class="mode-title">Por Comunidad</div>
+          <div class="mode-desc">Practica una comunidad concreta</div>
+        </div>
+        <div class="mode-card" id="mode-all" onclick="selectMode('all')">
+          <div class="mode-icon">🏆</div>
+          <div class="mode-title">Mapa completo (52)</div>
+          <div class="mode-desc">Las 50 provincias más Ceuta y Melilla</div>
+        </div>
+      </div>
+
+      <div class="com-selector-box hidden" id="comSelectorBox">
+        <label for="comSelect" style="font-weight:900; font-size:1.1rem;">Comunidad Autónoma:</label>
+        <select id="comSelect" class="com-select"></select>
+      </div>
+
+      <button class="btn-big" onclick="startGame()">▶️ Empezar mapa</button>
+    </div>
+  </section>
+
+  <!-- Escenario gigante del mapa -->
+  <main class="stage hidden" id="stage">
+    <!-- Ficha flotante activa -->
+    <div class="active-dock" id="activeDock">
+      <div class="dock-header">
+        <span id="dockCounter">Pendientes: 12</span>
+        <button class="nav-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="toggleDrawer()">📋 Ver todas</button>
+      </div>
+      <div class="dock-card" id="dockCard" draggable="true">
+        <div class="dock-emoji" id="dockEmoji">⛪</div>
+        <div class="dock-info">
+          <div class="dock-name" id="dockName">León</div>
+          <div class="dock-symbol" id="dockSymbol">Catedral y Las Médulas</div>
+          <span class="dock-com" id="dockCom">Castilla y León</span>
+        </div>
+      </div>
+      <div class="dock-nav">
+        <button class="nav-btn" onclick="cyclePiece(-1)">◀ Anterior</button>
+        <button class="nav-btn" onclick="speakActive()" title="Escuchar">🔊</button>
+        <button class="nav-btn" onclick="cyclePiece(1)">Siguiente ▶</button>
+      </div>
+    </div>
+
+    <!-- Cajón desplegable con todas las fichas pendientes -->
+    <div class="all-pieces-drawer hidden" id="piecesDrawer"></div>
+
+    <!-- Controles flotantes de Zoom y Zonas -->
+    <div class="zoom-box">
+      <div class="zoom-row">
+        <button class="z-btn" onclick="changeZoom(0.4)" title="Acercar">🔍+</button>
+        <button class="z-btn" onclick="changeZoom(-0.4)" title="Alejar">🔍−</button>
+        <button class="z-btn" onclick="focusPreset('full')" title="Ver toda España">100%</button>
+      </div>
+      <div class="zoom-row">
+        <button class="z-btn" onclick="focusPreset('norte')">Norte</button>
+        <button class="z-btn" onclick="focusPreset('centro')">Centro</button>
+      </div>
+      <div class="zoom-row">
+        <button class="z-btn" onclick="focusPreset('sur')">Sur</button>
+        <button class="z-btn" onclick="focusPreset('islas')">Islas</button>
+      </div>
+    </div>
+
+    <!-- Mensaje flotante -->
+    <div class="toast-banner" id="toastBanner">Toca en el mapa el lugar de la provincia indicada.</div>
+
+    <!-- MAPA SVG CON COMUNIDADES SEPARADAS POR COLORES Y FRONTERAS -->
+    <svg id="spainMap" viewBox="0 0 1040 775" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="oceanGlow" cx="50%" cy="46%" r="58%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="60%" stop-color="#0284c7"/>
+          <stop offset="100%" stop-color="#075985"/>
+        </radialGradient>
+
+        <filter id="coastalShelf" x="-12%" y="-12%" width="124%" height="124%">
+          <feMorphology operator="dilate" radius="9" in="SourceAlpha" result="dilated"/>
+          <feGaussianBlur stdDeviation="6" in="dilated" result="blurred"/>
+          <feFlood flood-color="#a5f3fc" flood-opacity="0.55" result="shelfColor"/>
+          <feComposite in="shelfColor" in2="blurred" operator="in" result="shelf"/>
+          <feMerge>
+            <feMergeNode in="shelf"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <filter id="tileBevel" x="-8%" y="-8%" width="116%" height="116%">
+          <feDropShadow dx="0" dy="2" stdDeviation="1.8" flood-color="#0f172a" flood-opacity="0.28"/>
+        </filter>
+
+        <g id="peak">
+          <polygon points="-10,8 0,-8 10,8" fill="#334155" opacity="0.42"/>
+          <polygon points="-3.5,-2 0,-8 3.5,-2 0,0" fill="#ffffff" opacity="0.78"/>
+        </g>
+      </defs>
+
+      <!-- Fondo marino -->
+      <rect x="0" y="0" width="1040" height="775" fill="url(#oceanGlow)"/>
+
+      <!-- Ondas decorativas -->
+      <g fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round" pointer-events="none">
+        <path d="M 35 215 Q 47 208 59 215 T 83 215"/>
+        <path d="M 26 370 Q 38 363 50 370 T 74 370"/>
+        <path d="M 855 285 Q 867 278 879 285 T 903 285"/>
+        <path d="M 815 520 Q 827 513 839 520 T 863 520"/>
+        <path d="M 650 695 Q 662 688 674 695 T 698 695"/>
+      </g>
+
+      <!-- Etiquetas de mares -->
+      <text x="330" y="20" text-anchor="middle" font-size="13" font-weight="900" fill="rgba(255,255,255,0.72)" letter-spacing="4">MAR CANTÁBRICO</text>
+      <text x="20" y="330" text-anchor="middle" font-size="14" font-weight="900" fill="rgba(255,255,255,0.72)" letter-spacing="4" transform="rotate(-90 20 330)">OCÉANO ATLÁNTICO</text>
+      <text x="895" y="555" text-anchor="middle" font-size="15" font-weight="900" fill="rgba(255,255,255,0.75)" letter-spacing="4" transform="rotate(-35 895 555)">MAR MEDITERRÁNEO</text>
+
+      <!-- Países vecinos -->
+      <g pointer-events="none">
+        <path d="M 504,60 L 572,76 L 654,92 L 718,106 L 812,122 L 914,130 L 1040,102 L 1040,0 L 515,0 Z"
+              fill="#e2e8f0" fill-opacity="0.32" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+        <text x="795" y="52" text-anchor="middle" font-size="14" font-weight="900" fill="rgba(255,255,255,0.65)" letter-spacing="4">FRANCIA</text>
+
+        <path d="M 84,174 L 132,170 L 204,182 L 186,218 L 176,272 L 156,314 L 162,358 L 146,478 L 136,542 L 148,602 L 134,654 L 72,648 L 64,572 L 82,485 L 70,402 L 84,305 L 88,224 Z"
+              fill="#e2e8f0" fill-opacity="0.32" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+        <text x="110" y="425" text-anchor="middle" font-size="13" font-weight="900" fill="rgba(255,255,255,0.65)" letter-spacing="4" transform="rotate(-84 110 425)">PORTUGAL</text>
+
+        <path d="M 245,775 L 278,732 L 345,736 L 455,742 L 515,775 Z"
+              fill="#e2e8f0" fill-opacity="0.28" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      </g>
+
+      <!-- Recuadro de Islas Canarias -->
+      <g pointer-events="none">
+        <rect x="16" y="618" width="212" height="142" rx="16" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <text x="122" y="635" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff" letter-spacing="2">ISLAS CANARIAS</text>
+      </g>
+
+      <!-- Capa de provincias -->
+      <g id="mapShapes" filter="url(#coastalShelf)"></g>
+
+      <!-- Capa de fronteras gruesas entre Comunidades Autónomas -->
+      <g id="comBordersLayer" pointer-events="none"></g>
+
+      <!-- Capa de relieve físico -->
+      <g id="reliefLayer" pointer-events="none">
+        <g fill="none" stroke="#0369a1" stroke-width="2.1" stroke-linecap="round" opacity="0.6">
+          <path d="M 388,96 Q 495,165 605,225 T 768,316"/>
+          <path d="M 482,212 Q 380,234 285,244 T 176,272"/>
+          <path d="M 554,342 Q 430,388 312,412 T 146,478"/>
+          <path d="M 465,475 Q 355,505 265,528 T 134,654"/>
+          <path d="M 485,575 Q 365,608 285,648 T 244,696"/>
+        </g>
+        <use href="#peak" x="225" y="74"/><use href="#peak" x="268" y="72"/><use href="#peak" x="315" y="76"/><use href="#peak" x="362" y="82"/>
+        <use href="#peak" x="545" y="92"/><use href="#peak" x="595" y="102"/><use href="#peak" x="648" y="112"/><use href="#peak" x="705" y="122"/><use href="#peak" x="765" y="132"/><use href="#peak" x="825" y="142"/>
+        <use href="#peak" x="255" y="335"/><use href="#peak" x="305" y="325"/><use href="#peak" x="358" y="314"/><use href="#peak" x="412" y="302"/>
+        <use href="#peak" x="495" y="215"/><use href="#peak" x="545" y="258"/><use href="#peak" x="585" y="308"/><use href="#peak" x="625" y="352"/>
+        <use href="#peak" x="285" y="568"/><use href="#peak" x="345" y="562"/><use href="#peak" x="405" y="558"/>
+        <use href="#peak" x="345" y="704"/><use href="#peak" x="405" y="694"/><use href="#peak" x="465" y="682"/><use href="#peak" x="522" y="668"/>
+      </g>
+
+      <!-- Capa de iconos y nombres de provincias -->
+      <g id="mapMarkers"></g>
+    </svg>
+  </main>
+
+  <!-- Leyenda interactiva de Comunidades Autónomas por colores -->
+  <footer class="legend-footer hidden" id="legendFooter"></footer>
+
+  <!-- Pantalla final -->
+  <div class="final-overlay hidden" id="finalOverlay">
+    <div class="final-card">
+      <div style="font-size: 5.5rem; margin-bottom: 8px;">🏆🇪🇸🎉</div>
+      <h2 style="font-family: 'Fredoka', sans-serif; font-size: 2.3rem; color: #0369a1; margin-bottom: 8px;">¡Mapa completado!</h2>
+      <p id="finalSummary" style="font-size: 1.2rem; color: #475569; margin-bottom: 24px;"></p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-big" onclick="startGame()">Jugar otra vez 🔄</button>
+        <button class="btn-big" style="background: var(--azul); box-shadow: 0 6px 0 var(--azul-osc);" onclick="backToMenu()">Cambiar modo 🗺️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Paleta de alto contraste entre Comunidades Autónomas limítrofes
+const COMUNIDADES = {
+  "Galicia":            { color: "#10b981", bg: "#059669" }, // Verde esmeralda
+  "Asturias":           { color: "#0ea5e9", bg: "#0284c7" }, // Azul cielo
+  "Cantabria":          { color: "#84cc16", bg: "#65a30d" }, // Verde lima
+  "País Vasco":         { color: "#ef4444", bg: "#dc2626" }, // Rojo coral
+  "Navarra":            { color: "#9333ea", bg: "#7e22ce" }, // Morado
+  "La Rioja":           { color: "#06b6d4", bg: "#0891b2" }, // Turquesa cian
+  "Castilla y León":    { color: "#facc15", bg: "#ca8a04" }, // Amarillo dorado
+  "Madrid":             { color: "#7c3aed", bg: "#6d28d9" }, // Violeta intenso
+  "Aragón":             { color: "#f97316", bg: "#ea580c" }, // Naranja vivo
+  "Cataluña":           { color: "#84cc16", bg: "#65a30d" }, // Lima brillante
+  "Extremadura":        { color: "#f59e0b", bg: "#d97706" }, // Ámbar cálido
+  "Castilla-La Mancha": { color: "#ec4899", bg: "#db2777" }, // Rosa fucsia
+  "C. Valenciana":      { color: "#3b82f6", bg: "#2563eb" }, // Azul real
+  "Región de Murcia":   { color: "#0d9488", bg: "#0f766e" }, // Verde azulado (Teal)
+  "Andalucía":          { color: "#16a34a", bg: "#15803d" }, // Verde bosque
+  "Islas Baleares":     { color: "#f43f5e", bg: "#e11d48" }, // Coral rosado
+  "Canarias":           { color: "#fb923c", bg: "#ea580c" }, // Naranja sol
+  "Ceuta":              { color: "#8b5cf6", bg: "#7c3aed" }, // Índigo violeta
+  "Melilla":            { color: "#eab308", bg: "#ca8a04" }  // Dorado
+};
+
+const N = {
+  "C_COR_N": [136, 28], "C_COR_NW": [76, 48], "C_COR_PON": [74, 118],
+  "C_PON_PT": [84, 174], "B_PON_OUR": [132, 170], "B_OUR_ZAM": [204, 182],
+  "B_ZAM_W": [186, 218], "B_ZAM_SAL": [176, 272], "B_SAL_W": [156, 314],
+  "B_SAL_CAC": [162, 358], "B_CAC_BAD": [146, 478], "B_BAD_W": [136, 542],
+  "B_BAD_HUE": [148, 602], "C_HUE_W": [134, 654], "C_LUG_AST": [196, 38],
+  "C_AST_N": [268, 30], "C_AST_CAN": [326, 44], "C_CAN_N": [368, 42],
+  "C_CAN_BIZ": [414, 50], "C_BIZ_N": [436, 46], "C_BIZ_GIP": [462, 54],
+  "B_GIP_FR": [504, 60], "B_NAV_FR": [572, 76], "B_HUE_FR": [654, 92],
+  "B_HUE_LLE": [718, 106], "B_LLE_GIR": [812, 122], "C_GIR_FR": [914, 130],
+  "C_GIR_BCN": [884, 206], "C_BCN_TAR": [826, 256], "C_TAR_D": [768, 316],
+  "C_TAR_CAS": [752, 336], "C_CAS_VAL": [722, 426], "C_VAL_ALI": [716, 502],
+  "C_ALI_E": [728, 534], "C_ALI_MUR": [692, 582], "C_MUR_E": [682, 622],
+  "C_MUR_ALM": [636, 656], "C_ALM_SE": [598, 706], "C_ALM_GRA": [514, 712],
+  "C_GRA_MAL": [468, 712], "C_MAL_CAD": [378, 728], "C_CAD_S": [316, 762],
+  "C_CAD_W": [268, 728], "C_CAD_HUE": [244, 696], "I_COR_LUG_PON": [122, 92],
+  "I_LUG_PON_OUR": [136, 134], "I_LUG_OUR_LEO": [216, 136], "I_LUG_AST_LEO": [224, 94],
+  "I_AST_CAN_LEO": [332, 98], "I_CAN_LEO_PAL": [342, 92], "I_CAN_PAL_BUR": [388, 96],
+  "I_CAN_BIZ_BUR": [416, 84], "I_BIZ_ALA_BUR": [430, 100], "I_BIZ_GIP_ALA": [460, 91],
+  "I_GIP_ALA_NAV": [496, 102], "I_ALA_BUR_RIO": [444, 130], "I_ALA_NAV_RIO": [492, 136],
+  "I_NAV_RIO_ZAR": [562, 190], "I_NAV_HUE_ZAR": [592, 178], "I_BUR_RIO_SOR": [482, 186],
+  "I_RIO_SOR_ZAR": [568, 210], "I_OUR_LEO_ZAM": [230, 182], "I_LEO_ZAM_VAL": [295, 206],
+  "I_LEO_PAL_VAL": [345, 228], "I_PAL_BUR_VAL": [385, 226], "I_ZAM_VAL_SAL": [278, 271],
+  "I_VAL_SAL_AVI": [303, 296], "I_VAL_AVI_SEG": [348, 284], "I_VAL_BUR_SEG": [391, 258],
+  "I_BUR_SOR_SEG": [448, 255], "I_SAL_AVI_CAC": [261, 355], "I_AVI_SEG_MAD": [362, 318],
+  "I_SEG_SOR_GUA": [471, 290], "I_SEG_MAD_GUA": [430, 316], "I_AVI_MAD_TOL": [353, 371],
+  "I_AVI_TOL_CAC": [312, 387], "I_MAD_GUA_CUE": [473, 369], "I_MAD_TOL_CUE": [430, 399],
+  "I_SOR_ZAR_GUA": [554, 272], "I_ZAR_GUA_TER": [583, 292], "I_HUE_ZAR_LLE": [706, 205],
+  "I_ZAR_LLE_TAR": [727, 249], "I_ZAR_TER_TAR": [699, 290], "I_TER_TAR_CAS": [715, 313],
+  "I_LLE_GIR_BCN": [814, 167], "I_LLE_BCN_TAR": [753, 254], "I_GUA_TER_CUE": [564, 367],
+  "I_TER_CUE_VAL": [620, 403], "I_TER_CAS_VAL": [660, 414], "I_CAC_TOL_BAD": [278, 475],
+  "I_TOL_BAD_CR": [313, 492], "I_TOL_CUE_CR": [458, 447], "I_CUE_CR_ALB": [508, 465],
+  "I_CUE_VAL_ALB": [606, 460], "I_VAL_ALB_ALI": [650, 513], "I_ALB_ALI_MUR": [626, 543],
+  "I_BAD_CR_COR": [330, 556], "I_BAD_COR_SEV": [292, 559], "I_BAD_SEV_HUE": [235, 578],
+  "I_HUE_SEV_CAD": [238, 682], "I_CR_COR_JAE": [433, 541], "I_CR_JAE_ALB": [522, 554],
+  "I_JAE_ALB_GRA": [546, 598], "I_ALB_GRA_MUR": [578, 608], "I_GRA_MUR_ALM": [574, 646],
+  "I_SEV_COR_MAL": [354, 660], "I_SEV_CAD_MAL": [323, 694], "I_COR_MAL_GRA": [395, 668],
+  "I_COR_JAE_GRA": [409, 652]
+};
+
+const PROVINCIAS = [
+  // Galicia (4)
+  { id: "coruna", name: "A Coruña", com: "Galicia", icon: "🗼", symbol: "Torre de Hércules", pts: ["C_COR_NW","C_COR_N","I_COR_LUG_PON","C_COR_PON"] },
+  { id: "lugo", name: "Lugo", com: "Galicia", icon: "🏖️", symbol: "Playa de las Catedrales", pts: ["C_COR_N","C_LUG_AST","I_LUG_AST_LEO","I_LUG_OUR_LEO","I_LUG_PON_OUR","I_COR_LUG_PON"] },
+  { id: "pontevedra", name: "Pontevedra", com: "Galicia", icon: "🦪", symbol: "Rías Baixas y marisco", pts: ["C_COR_PON","I_COR_LUG_PON","I_LUG_PON_OUR","B_PON_OUR","C_PON_PT"] },
+  { id: "ourense", name: "Ourense", com: "Galicia", icon: "♨️", symbol: "Termas y Puente Romano", pts: ["I_LUG_PON_OUR","I_LUG_OUR_LEO","I_OUR_LEO_ZAM","B_OUR_ZAM","B_PON_OUR"] },
+
+  // Asturias & Cantabria (2)
+  { id: "asturias", name: "Asturias", com: "Asturias", icon: "🍏", symbol: "Sidra y Lagos Covadonga", pts: ["C_LUG_AST","C_AST_N","C_AST_CAN","I_AST_CAN_LEO","I_LUG_AST_LEO"] },
+  { id: "cantabria", name: "Cantabria", com: "Cantabria", icon: "🦬", symbol: "Cuevas de Altamira", pts: ["C_AST_CAN","C_CAN_N","C_CAN_BIZ","I_CAN_BIZ_BUR","I_CAN_PAL_BUR","I_CAN_LEO_PAL","I_AST_CAN_LEO"] },
+
+  // País Vasco (3)
+  { id: "vizcaya", name: "Vizcaya", com: "País Vasco", icon: "🏛️", symbol: "Museo Guggenheim", pts: ["C_CAN_BIZ","C_BIZ_N","C_BIZ_GIP","I_BIZ_GIP_ALA","I_BIZ_ALA_BUR","I_CAN_BIZ_BUR"], small: true },
+  { id: "guipuzcoa", name: "Guipúzcoa", com: "País Vasco", icon: "🐚", symbol: "Playa de La Concha", pts: ["C_BIZ_GIP","B_GIP_FR","I_GIP_ALA_NAV","I_BIZ_GIP_ALA"], small: true },
+  { id: "alava", name: "Álava", com: "País Vasco", icon: "🧂", symbol: "Valle Salado de Añana", pts: ["I_BIZ_ALA_BUR","I_BIZ_GIP_ALA","I_GIP_ALA_NAV","I_ALA_NAV_RIO","I_ALA_BUR_RIO"], small: true },
+
+  // Navarra & La Rioja (2)
+  { id: "navarra", name: "Navarra", com: "Navarra", icon: "🧣", symbol: "Sanfermines", pts: ["B_GIP_FR","B_NAV_FR","I_NAV_HUE_ZAR","I_NAV_RIO_ZAR","I_ALA_NAV_RIO","I_GIP_ALA_NAV"] },
+  { id: "rioja", name: "La Rioja", com: "La Rioja", icon: "🍇", symbol: "Viñedos y vendimia", pts: ["I_ALA_BUR_RIO","I_ALA_NAV_RIO","I_NAV_RIO_ZAR","I_RIO_SOR_ZAR","I_BUR_RIO_SOR"], small: true },
+
+  // Castilla y León (9)
+  { id: "leon", name: "León", com: "Castilla y León", icon: "⛪", symbol: "Catedral gótica y Las Médulas", pts: ["I_LUG_AST_LEO","I_AST_CAN_LEO","I_CAN_LEO_PAL","I_LEO_PAL_VAL","I_LEO_ZAM_VAL","I_OUR_LEO_ZAM","I_LUG_OUR_LEO"] },
+  { id: "palencia", name: "Palencia", com: "Castilla y León", icon: "🗿", symbol: "Cristo del Otero y románico", pts: ["I_CAN_LEO_PAL","I_CAN_PAL_BUR","I_PAL_BUR_VAL","I_LEO_PAL_VAL"] },
+  { id: "burgos", name: "Burgos", com: "Castilla y León", icon: "🦴", symbol: "Catedral y Atapuerca", pts: ["I_CAN_PAL_BUR","I_CAN_BIZ_BUR","I_BIZ_ALA_BUR","I_ALA_BUR_RIO","I_BUR_RIO_SOR","I_BUR_SOR_SEG","I_VAL_BUR_SEG","I_PAL_BUR_VAL"] },
+  { id: "zamora", name: "Zamora", com: "Castilla y León", icon: "🐺", symbol: "Lago de Sanabria", pts: ["B_OUR_ZAM","I_OUR_LEO_ZAM","I_LEO_ZAM_VAL","I_ZAM_VAL_SAL","B_ZAM_SAL","B_ZAM_W"] },
+  { id: "valladolid", name: "Valladolid", com: "Castilla y León", icon: "🏰", symbol: "Castillo de Peñafiel", pts: ["I_LEO_PAL_VAL","I_PAL_BUR_VAL","I_VAL_BUR_SEG","I_VAL_AVI_SEG","I_VAL_SAL_AVI","I_ZAM_VAL_SAL","I_LEO_ZAM_VAL"] },
+  { id: "segovia", name: "Segovia", com: "Castilla y León", icon: "🌉", symbol: "Acueducto romano", pts: ["I_VAL_BUR_SEG","I_BUR_SOR_SEG","I_SEG_SOR_GUA","I_SEG_MAD_GUA","I_AVI_SEG_MAD","I_VAL_AVI_SEG"] },
+  { id: "soria", name: "Soria", com: "Castilla y León", icon: "🌲", symbol: "Laguna Negra y Numancia", pts: ["I_BUR_RIO_SOR","I_RIO_SOR_ZAR","I_SOR_ZAR_GUA","I_SEG_SOR_GUA","I_BUR_SOR_SEG"] },
+  { id: "salamanca", name: "Salamanca", com: "Castilla y León", icon: "🐸", symbol: "Universidad y rana", pts: ["B_ZAM_SAL","I_ZAM_VAL_SAL","I_VAL_SAL_AVI","I_SAL_AVI_CAC","B_SAL_CAC","B_SAL_W"] },
+  { id: "avila", name: "Ávila", com: "Castilla y León", icon: "🧱", symbol: "Murallas medievales", pts: ["I_VAL_SAL_AVI","I_VAL_AVI_SEG","I_AVI_SEG_MAD","I_AVI_MAD_TOL","I_AVI_TOL_CAC","I_SAL_AVI_CAC"] },
+
+  // Madrid (1)
+  { id: "madrid", name: "Madrid", com: "Madrid", icon: "🐻", symbol: "El Oso y el Madroño", pts: ["I_AVI_SEG_MAD","I_SEG_MAD_GUA","I_MAD_GUA_CUE","I_MAD_TOL_CUE","I_AVI_MAD_TOL"], small: true },
+
+  // Aragón (3)
+  { id: "huesca", name: "Huesca", com: "Aragón", icon: "🏔️", symbol: "Pirineos y Ordesa", pts: ["B_NAV_FR","B_HUE_FR","B_HUE_LLE","I_HUE_ZAR_LLE","I_NAV_HUE_ZAR"] },
+  { id: "zaragoza", name: "Zaragoza", com: "Aragón", icon: "🕌", symbol: "Basílica del Pilar", pts: ["I_NAV_RIO_ZAR","I_NAV_HUE_ZAR","I_HUE_ZAR_LLE","I_ZAR_LLE_TAR","I_ZAR_TER_TAR","I_ZAR_GUA_TER","I_SOR_ZAR_GUA","I_RIO_SOR_ZAR"] },
+  { id: "teruel", name: "Teruel", com: "Aragón", icon: "🦕", symbol: "Dinópolis y arte mudéjar", pts: ["I_ZAR_GUA_TER","I_ZAR_TER_TAR","I_TER_TAR_CAS","I_TER_CAS_VAL","I_TER_CUE_VAL","I_GUA_TER_CUE"] },
+
+  // Cataluña (4)
+  { id: "lleida", name: "Lleida", com: "Cataluña", icon: "⛪", symbol: "La Seu Vella y Pirineo", pts: ["B_HUE_LLE","B_LLE_GIR","I_LLE_GIR_BCN","I_LLE_BCN_TAR","I_ZAR_LLE_TAR","I_HUE_ZAR_LLE"] },
+  { id: "girona", name: "Girona", com: "Cataluña", icon: "🎨", symbol: "Costa Brava y Dalí", pts: ["B_LLE_GIR","C_GIR_FR","C_GIR_BCN","I_LLE_GIR_BCN"] },
+  { id: "barcelona", name: "Barcelona", com: "Cataluña", icon: "🏗️", symbol: "La Sagrada Familia", pts: ["I_LLE_GIR_BCN","C_GIR_BCN","C_BCN_TAR","I_LLE_BCN_TAR"] },
+  { id: "tarragona", name: "Tarragona", com: "Cataluña", icon: "🏟️", symbol: "Anfiteatro romano", pts: ["I_ZAR_LLE_TAR","I_LLE_BCN_TAR","C_BCN_TAR","C_TAR_D","C_TAR_CAS","I_TER_TAR_CAS","I_ZAR_TER_TAR"] },
+
+  // Extremadura (2)
+  { id: "caceres", name: "Cáceres", com: "Extremadura", icon: "🦩", symbol: "Ciudad Monumental y cigüeñas", pts: ["B_SAL_CAC","I_SAL_AVI_CAC","I_AVI_TOL_CAC","I_CAC_TOL_BAD","B_CAC_BAD"] },
+  { id: "badajoz", name: "Badajoz", com: "Extremadura", icon: "🎭", symbol: "Teatro Romano de Mérida", pts: ["B_CAC_BAD","I_CAC_TOL_BAD","I_TOL_BAD_CR","I_BAD_CR_COR","I_BAD_COR_SEV","I_BAD_SEV_HUE","B_BAD_HUE","B_BAD_W"] },
+
+  // Castilla-La Mancha (5)
+  { id: "guadalajara", name: "Guadalajara", com: "Castilla-La Mancha", icon: "🍯", symbol: "Miel de la Alcarria", pts: ["I_SEG_SOR_GUA","I_SOR_ZAR_GUA","I_ZAR_GUA_TER","I_GUA_TER_CUE","I_MAD_GUA_CUE","I_SEG_MAD_GUA"] },
+  { id: "toledo", name: "Toledo", com: "Castilla-La Mancha", icon: "⚔️", symbol: "El Alcázar y espadas", pts: ["I_AVI_TOL_CAC","I_AVI_MAD_TOL","I_MAD_TOL_CUE","I_TOL_CUE_CR","I_TOL_BAD_CR","I_CAC_TOL_BAD"] },
+  { id: "cuenca", name: "Cuenca", com: "Castilla-La Mancha", icon: "🏘️", symbol: "Casas Colgadas", pts: ["I_MAD_GUA_CUE","I_GUA_TER_CUE","I_TER_CUE_VAL","I_CUE_VAL_ALB","I_CUE_CR_ALB","I_TOL_CUE_CR","I_MAD_TOL_CUE"] },
+  { id: "ciudadreal", name: "Ciudad Real", com: "Castilla-La Mancha", icon: "🌬️", symbol: "Molinos de Don Quijote", pts: ["I_TOL_BAD_CR","I_TOL_CUE_CR","I_CUE_CR_ALB","I_CR_JAE_ALB","I_CR_COR_JAE","I_BAD_CR_COR"] },
+  { id: "albacete", name: "Albacete", com: "Castilla-La Mancha", icon: "🔪", symbol: "Cuchillería y Lagunas Ruidera", pts: ["I_CUE_CR_ALB","I_CUE_VAL_ALB","I_VAL_ALB_ALI","I_ALB_ALI_MUR","I_ALB_GRA_MUR","I_JAE_ALB_GRA","I_CR_JAE_ALB"] },
+
+  // C. Valenciana y Murcia (4)
+  { id: "castellon", name: "Castellón", com: "C. Valenciana", icon: "🍊", symbol: "Peñíscola y naranjas", pts: ["I_TER_TAR_CAS","C_TAR_CAS","C_CAS_VAL","I_TER_CAS_VAL"] },
+  { id: "valencia", name: "Valencia", com: "C. Valenciana", icon: "🥘", symbol: "Paella y Fallas", pts: ["I_TER_CUE_VAL","I_TER_CAS_VAL","C_CAS_VAL","C_VAL_ALI","I_VAL_ALB_ALI","I_CUE_VAL_ALB"] },
+  { id: "alicante", name: "Alicante", com: "C. Valenciana", icon: "🌴", symbol: "Palmeral de Elche", pts: ["I_VAL_ALB_ALI","C_VAL_ALI","C_ALI_E","C_ALI_MUR","I_ALB_ALI_MUR"] },
+  { id: "murcia", name: "Murcia", com: "Región de Murcia", icon: "🍋", symbol: "Huerta y Catedral", pts: ["I_ALB_GRA_MUR","I_ALB_ALI_MUR","C_ALI_MUR","C_MUR_E","C_MUR_ALM","I_GRA_MUR_ALM"] },
+
+  // Andalucía (8)
+  { id: "huelva", name: "Huelva", com: "Andalucía", icon: "⛵", symbol: "Carabelas de Colón", pts: ["B_BAD_HUE","I_BAD_SEV_HUE","I_HUE_SEV_CAD","C_CAD_HUE","C_HUE_W"] },
+  { id: "sevilla", name: "Sevilla", com: "Andalucía", icon: "💃", symbol: "La Giralda y flamenco", pts: ["I_BAD_SEV_HUE","I_BAD_COR_SEV","I_SEV_COR_MAL","I_SEV_CAD_MAL","I_HUE_SEV_CAD"] },
+  { id: "cordoba", name: "Córdoba", com: "Andalucía", icon: "🕌", symbol: "La Mezquita", pts: ["I_BAD_CR_COR","I_CR_COR_JAE","I_COR_JAE_GRA","I_COR_MAL_GRA","I_SEV_COR_MAL","I_BAD_COR_SEV"] },
+  { id: "jaen", name: "Jaén", com: "Andalucía", icon: "🫒", symbol: "Olivos y aceite", pts: ["I_CR_COR_JAE","I_CR_JAE_ALB","I_JAE_ALB_GRA","I_COR_JAE_GRA"] },
+  { id: "cadiz", name: "Cádiz", com: "Andalucía", icon: "🎭", symbol: "Carnaval y playas", pts: ["C_CAD_HUE","I_HUE_SEV_CAD","I_SEV_CAD_MAL","C_MAL_CAD","C_CAD_S","C_CAD_W"] },
+  { id: "malaga", name: "Málaga", com: "Andalucía", icon: "🐟", symbol: "Espetos y Costa del Sol", pts: ["I_SEV_CAD_MAL","I_SEV_COR_MAL","I_COR_MAL_GRA","C_GRA_MAL","C_MAL_CAD"] },
+  { id: "granada", name: "Granada", com: "Andalucía", icon: "🏰", symbol: "La Alhambra", pts: ["I_COR_JAE_GRA","I_JAE_ALB_GRA","I_ALB_GRA_MUR","I_GRA_MUR_ALM","C_ALM_GRA","C_GRA_MAL","I_COR_MAL_GRA"] },
+  { id: "almeria", name: "Almería", com: "Andalucía", icon: "🌵", symbol: "Desierto de Tabernas", pts: ["I_GRA_MUR_ALM","C_MUR_ALM","C_ALM_SE","C_ALM_GRA"] },
+
+  // Baleares
+  {
+    id: "baleares", name: "Islas Baleares", com: "Islas Baleares", icon: "🥐", symbol: "Ensaimada y calas",
+    multi: [
+      [[812,412],[834,406],[838,424],[814,428]],
+      [[868,365],[934,352],[944,396],[878,404]],
+      [[966,336],[1004,330],[1006,352],[968,356]]
+    ],
+    center: [908, 380]
+  },
+
+  // Canarias
+  {
+    id: "tenerife", name: "S.C. Tenerife", com: "Canarias", icon: "🌋", symbol: "Volcán del Teide",
+    multi: [
+      [[28,654],[44,650],[46,676],[30,678]],
+      [[26,710],[42,706],[44,724],[28,726]],
+      [[56,690],[74,686],[76,704],[58,706]],
+      [[84,678],[122,668],[126,704],[82,708]]
+    ],
+    center: [102, 690]
+  },
+  {
+    id: "laspalmas", name: "Las Palmas", com: "Canarias", icon: "🍌", symbol: "Dunas y plátanos",
+    multi: [
+      [[122,714],[154,708],[156,740],[122,742]],
+      [[172,694],[198,682],[200,724],[172,726]],
+      [[202,658],[222,648],[224,672],[204,674]]
+    ],
+    center: [164, 710]
+  },
+
+  // Ceuta y Melilla
+  {
+    id: "ceuta", name: "Ceuta", com: "Ceuta", icon: "🏰", symbol: "Murallas Reales", small: true,
+    multi: [[[314,734],[346,734],[346,752],[314,752]]],
+    center: [330, 743]
+  },
+  {
+    id: "melilla", name: "Melilla", com: "Melilla", icon: "🏛️", symbol: "Arquitectura modernista", small: true,
+    multi: [[[462,742],[494,742],[494,760],[462,760]]],
+    center: [478, 751]
+  }
+];
+
+let selectedMode = 'quick';
+let queue = [];
+let activeIdx = 0;
+let placedIds = new Set();
+let errors = 0;
+let showComColors = true;
+let showLegend = true;
+let showRelief = true;
+let highlightedCom = null;
+
+let zoom = 1, panX = 0, panY = 0;
+let isDragging = false, dragStartX = 0, dragStartY = 0;
+
+const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+function playTone(type) {
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'snap') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } else if (type === 'err') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.linearRampToValueAtTime(150, now + 0.18);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } else if (type === 'win') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.frequency.setValueAtTime(freq, now + i * 0.1);
+      g.gain.setValueAtTime(0.16, now + i * 0.1);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+      o.start(now + i * 0.1);
+      o.stop(now + i * 0.1 + 0.35);
+    });
+  }
+}
+
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+function stopAudio() { if (synth) synth.cancel(); }
+function say(text) {
+  if (!synth || !text) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  u.rate = 0.92;
+  const v = synth.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('es'));
+  if (v) u.voice = v;
+  synth.speak(u);
+}
+
+(function initComSelect() {
+  const sel = document.getElementById('comSelect');
+  Object.keys(COMUNIDADES).forEach(com => {
+    const opt = document.createElement('option');
+    opt.value = com;
+    opt.textContent = com;
+    sel.appendChild(opt);
+  });
+})();
+
+function selectMode(mode) {
+  selectedMode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`mode-${mode}`).classList.add('selected');
+  document.getElementById('comSelectorBox').classList.toggle('hidden', mode !== 'com');
+}
+
+function toggleColors() {
+  showComColors = !showComColors;
+  document.getElementById('btnColors').classList.toggle('active', showComColors);
+  renderMap();
+}
+
+function toggleLegend() {
+  showLegend = !showLegend;
+  document.getElementById('btnLegend').classList.toggle('active', showLegend);
+  document.getElementById('legendFooter').classList.toggle('hidden', !showLegend);
+}
+
+function toggleRelief() {
+  showRelief = !showRelief;
+  document.getElementById('btnRelief').classList.toggle('active', showRelief);
+  document.getElementById('reliefLayer').classList.toggle('hidden', !showRelief);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function applyTransform() {
+  document.getElementById('spainMap').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+}
+
+function changeZoom(delta) {
+  zoom = Math.min(3.4, Math.max(1, +(zoom + delta).toFixed(2)));
+  if (zoom === 1) { panX = 0; panY = 0; }
+  applyTransform();
+}
+
+function focusPreset(zone) {
+  if (zone === 'full') { zoom = 1; panX = 0; panY = 0; }
+  else if (zone === 'norte') { zoom = 2.05; panX = 110; panY = 235; }
+  else if (zone === 'centro') { zoom = 2.05; panX = 70; panY = 20; }
+  else if (zone === 'sur') { zoom = 2.05; panX = 95; panY = -225; }
+  else if (zone === 'islas') { zoom = 2.1; panX = -220; panY = -120; }
+  applyTransform();
+}
+
+(function initPanZoom() {
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('spainMap');
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    changeZoom(e.deltaY < 0 ? 0.28 : -0.28);
+  }, { passive: false });
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('.active-dock') || e.target.closest('.zoom-box') || e.target.closest('.all-pieces-drawer')) return;
+    isDragging = true;
+    dragStartX = e.clientX - panX;
+    dragStartY = e.clientY - panY;
+    svg.classList.add('dragging');
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    panX = e.clientX - dragStartX;
+    panY = e.clientY - dragStartY;
+    applyTransform();
+  });
+
+  window.addEventListener('pointerup', () => {
+    isDragging = false;
+    svg.classList.remove('dragging');
+  });
+})();
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildSmoothPath(keys) {
+  const pts = keys.map(k => N[k]);
+  const n = pts.length;
+  const mx0 = (pts[n - 1][0] + pts[0][0]) / 2;
+  const my0 = (pts[n - 1][1] + pts[0][1]) / 2;
+  const parts = [`M ${mx0.toFixed(1)},${my0.toFixed(1)}`];
+  for (let i = 0; i < n; i++) {
+    const curr = pts[i];
+    const next = pts[(i + 1) % n];
+    const mx = (curr[0] + next[0]) / 2;
+    const my = (curr[1] + next[1]) / 2;
+    parts.push(`Q ${curr[0].toFixed(1)},${curr[1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`);
+  }
+  parts.push('Z');
+  return parts.join(' ');
+}
+
+// Dibuja los bordes exteriores gruesos entre distintas Comunidades Autónomas
+function renderCommunityBorders() {
+  const layer = document.getElementById('comBordersLayer');
+  layer.innerHTML = '';
+
+  const edgeMap = new Map();
+  PROVINCIAS.forEach(prov => {
+    if (!prov.pts) return;
+    const n = prov.pts.length;
+    for (let i = 0; i < n; i++) {
+      const k1 = prov.pts[i];
+      const k2 = prov.pts[(i + 1) % n];
+      const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+      if (!edgeMap.has(key)) edgeMap.set(key, { k1, k2, coms: new Set() });
+      edgeMap.get(key).coms.add(prov.com);
+    }
+  });
+
+  // También añadimos la curva suave correspondiente a cada provincia para que coincida exacto con el contorno curvo
+  PROVINCIAS.forEach(prov => {
+    if (!prov.pts) return;
+    const pts = prov.pts.map(k => N[k]);
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      const kPrev = prov.pts[(i - 1 + n) % n];
+      const kCurr = prov.pts[i];
+      const kNext = prov.pts[(i + 1) % n];
+
+      const e1 = kPrev < kCurr ? `${kPrev}|${kCurr}` : `${kCurr}|${kPrev}`;
+      const e2 = kCurr < kNext ? `${kCurr}|${kNext}` : `${kNext}|${kCurr}`;
+
+      const isComBorder1 = edgeMap.get(e1).coms.size > 1;
+      const isComBorder2 = edgeMap.get(e2).coms.size > 1;
+
+      if (isComBorder1 && isComBorder2) {
+        const m1x = (prev[0] + curr[0]) / 2;
+        const m1y = (prev[1] + curr[1]) / 2;
+        const m2x = (curr[0] + next[0]) / 2;
+        const m2y = (curr[1] + next[1]) / 2;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${m1x.toFixed(1)},${m1y.toFixed(1)} Q ${curr[0].toFixed(1)},${curr[1].toFixed(1)} ${m2x.toFixed(1)},${m2y.toFixed(1)}`);
+        path.setAttribute('class', 'com-border-line');
+        layer.appendChild(path);
+      } else if (isComBorder1) {
+        const m1x = (prev[0] + curr[0]) / 2;
+        const m1y = (prev[1] + curr[1]) / 2;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', m1x.toFixed(1));
+        line.setAttribute('y1', m1y.toFixed(1));
+        line.setAttribute('x2', curr[0]);
+        line.setAttribute('y2', curr[1]);
+        line.setAttribute('class', 'com-border-line');
+        layer.appendChild(line);
+      } else if (isComBorder2) {
+        const m2x = (curr[0] + next[0]) / 2;
+        const m2y = (curr[1] + next[1]) / 2;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', curr[0]);
+        line.setAttribute('y1', curr[1]);
+        line.setAttribute('x2', m2x.toFixed(1));
+        line.setAttribute('y2', m2y.toFixed(1));
+        line.setAttribute('class', 'com-border-line');
+        layer.appendChild(line);
+      }
+    }
+  });
+}
+
+function getCentroid(prov) {
+  if (prov.center) return prov.center;
+  const coords = prov.pts.map(k => N[k]);
+  let sx = 0, sy = 0;
+  coords.forEach(([x, y]) => { sx += x; sy += y; });
+  return [Math.round(sx / coords.length), Math.round(sy / coords.length)];
+}
+
+function startGame() {
+  stopAudio();
+  errors = 0;
+  activeIdx = 0;
+  highlightedCom = null;
+  placedIds.clear();
+  focusPreset('full');
+
+  if (selectedMode === 'quick') {
+    queue = shuffle(PROVINCIAS).slice(0, 12);
+  } else if (selectedMode === 'com') {
+    const com = document.getElementById('comSelect').value;
+    queue = shuffle(PROVINCIAS.filter(p => p.com === com));
+  } else {
+    queue = shuffle(PROVINCIAS);
+  }
+
+  const targetSet = new Set(queue.map(p => p.id));
+  PROVINCIAS.forEach(p => {
+    if (!targetSet.has(p.id)) placedIds.add(p.id);
+  });
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('finalOverlay').classList.add('hidden');
+  document.getElementById('stage').classList.remove('hidden');
+  document.getElementById('hudPills').classList.remove('hidden');
+  document.getElementById('gameTools').classList.remove('hidden');
+  document.getElementById('legendFooter').classList.toggle('hidden', !showLegend);
+  document.getElementById('piecesDrawer').classList.add('hidden');
+
+  updateHUD();
+  updateDock();
+  renderMap();
+  renderCommunityBorders();
+  renderLegendFooter();
+  setToast(`Coloca ${queue[0].name} (${queue[0].com}) en el mapa.`, 'neutral');
+  say(queue[0].name);
+}
+
+function backToMenu() {
+  stopAudio();
+  document.getElementById('stage').classList.add('hidden');
+  document.getElementById('finalOverlay').classList.add('hidden');
+  document.getElementById('hudPills').classList.add('hidden');
+  document.getElementById('gameTools').classList.add('hidden');
+  document.getElementById('legendFooter').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+function updateHUD() {
+  const total = queue.length;
+  const done = queue.filter(p => placedIds.has(p.id)).length;
+  document.getElementById('placedBadge').textContent = `✅ ${done} / ${total}`;
+  document.getElementById('errBadge').textContent = `❌ ${errors}`;
+}
+
+function setToast(msg, type) {
+  const el = document.getElementById('toastBanner');
+  el.textContent = msg;
+  el.className = 'toast-banner' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+}
+
+function getRemaining() {
+  return queue.filter(p => !placedIds.has(p.id));
+}
+
+function updateDock() {
+  const rem = getRemaining();
+  if (rem.length === 0) return;
+  if (activeIdx >= rem.length) activeIdx = 0;
+  if (activeIdx < 0) activeIdx = rem.length - 1;
+
+  const p = rem[activeIdx];
+  const st = COMUNIDADES[p.com];
+
+  document.getElementById('dockCounter').textContent = `Pendientes: ${rem.length}`;
+  document.getElementById('dockEmoji').textContent = p.icon;
+  document.getElementById('dockName').textContent = p.name;
+  document.getElementById('dockSymbol').textContent = p.symbol;
+  const comBadge = document.getElementById('dockCom');
+  comBadge.textContent = p.com;
+  comBadge.style.background = st.bg;
+  document.getElementById('dockCard').style.borderLeftColor = st.color;
+
+  renderDrawer();
+}
+
+function cyclePiece(dir) {
+  const rem = getRemaining();
+  if (rem.length <= 1) return;
+  activeIdx = (activeIdx + dir + rem.length) % rem.length;
+  updateDock();
+  const p = rem[activeIdx];
+  setToast(`Ficha actual: ${p.name} (${p.com}).`, 'neutral');
+  say(p.name);
+}
+
+function speakActive() {
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const p = rem[activeIdx];
+  say(`${p.name}. ${p.symbol}.`);
+}
+
+function toggleDrawer() {
+  const drawer = document.getElementById('piecesDrawer');
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) renderDrawer();
+}
+
+function renderDrawer() {
+  const drawer = document.getElementById('piecesDrawer');
+  const rem = getRemaining();
+  drawer.innerHTML = '';
+  rem.forEach((p, idx) => {
+    const st = COMUNIDADES[p.com];
+    const item = document.createElement('div');
+    item.className = 'mini-piece' + (idx === activeIdx ? ' selected' : '');
+    item.style.borderLeftColor = st.color;
+    item.innerHTML = `<span>${p.icon}</span><span>${p.name}</span>`;
+    item.onclick = () => {
+      activeIdx = idx;
+      updateDock();
+      drawer.classList.add('hidden');
+      say(p.name);
+    };
+    drawer.appendChild(item);
+  });
+}
+
+function renderLegendFooter() {
+  const footer = document.getElementById('legendFooter');
+  footer.innerHTML = '';
+  Object.entries(COMUNIDADES).forEach(([comName, st]) => {
+    const chip = document.createElement('div');
+    chip.className = 'legend-chip' + (highlightedCom === comName ? ' active-com' : '');
+    chip.innerHTML = `<span class="legend-swatch" style="background:${st.color};"></span><span>${comName}</span>`;
+    chip.onclick = () => {
+      highlightedCom = (highlightedCom === comName) ? null : comName;
+      renderLegendFooter();
+      renderMap();
+      if (highlightedCom) {
+        setToast(`Comunidad resaltada: ${highlightedCom}`, 'neutral');
+        say(highlightedCom);
+      }
+    };
+    footer.appendChild(chip);
+  });
+}
+
+document.getElementById('dockCard').addEventListener('dragstart', e => {
+  const rem = getRemaining();
+  if (rem.length) e.dataTransfer.setData('text/plain', rem[activeIdx].id);
+});
+
+function renderMap() {
+  const shapesGroup = document.getElementById('mapShapes');
+  const markersGroup = document.getElementById('mapMarkers');
+  shapesGroup.innerHTML = '';
+  markersGroup.innerHTML = '';
+
+  PROVINCIAS.forEach(prov => {
+    const isPlaced = placedIds.has(prov.id);
+    const fillColor = COMUNIDADES[prov.com].color;
+    const noColorCls = showComColors ? '' : 'no-colors';
+    const hlCls = (highlightedCom === prov.com) ? 'com-highlight' : '';
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+    if (prov.multi) {
+      prov.multi.forEach(coords => {
+        const ptsStr = coords.map(c => c.join(',')).join(' ');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.setAttribute('points', ptsStr);
+        poly.setAttribute('fill', fillColor);
+        poly.setAttribute('class', `prov-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+        poly.dataset.provId = prov.id;
+        attachEvents(poly, prov.id);
+        g.appendChild(poly);
+
+        if (prov.small && !isPlaced) {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          halo.setAttribute('points', ptsStr);
+          halo.setAttribute('class', 'prov-hit-halo');
+          attachEvents(halo, prov.id);
+          g.appendChild(halo);
+        }
+      });
+    } else {
+      const d = buildSmoothPath(prov.pts);
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', fillColor);
+      path.setAttribute('class', `prov-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+      path.dataset.provId = prov.id;
+      attachEvents(path, prov.id);
+      g.appendChild(path);
+
+      if (prov.small && !isPlaced) {
+        const halo = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        halo.setAttribute('d', d);
+        halo.setAttribute('class', 'prov-hit-halo');
+        attachEvents(halo, prov.id);
+        g.appendChild(halo);
+      }
+    }
+
+    shapesGroup.appendChild(g);
+
+    if (isPlaced) {
+      const [cx, cy] = getCentroid(prov);
+      const mg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      mg.setAttribute('class', 'tile-badge');
+
+      const tEmoji = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tEmoji.setAttribute('x', cx);
+      tEmoji.setAttribute('y', cy - 6);
+      tEmoji.setAttribute('class', 'tile-emoji');
+      tEmoji.textContent = prov.icon;
+
+      const tName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tName.setAttribute('x', cx);
+      tName.setAttribute('y', cy + 10);
+      tName.setAttribute('class', 'tile-label');
+      tName.textContent = prov.name;
+
+      mg.appendChild(tEmoji);
+      mg.appendChild(tName);
+      markersGroup.appendChild(mg);
+    }
+  });
+}
+
+function attachEvents(el, provId) {
+  el.addEventListener('click', () => handleMapClick(provId));
+  el.addEventListener('dragover', e => e.preventDefault());
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    handleMapClick(provId);
+  });
+}
+
+function handleMapClick(clickedId) {
+  if (placedIds.has(clickedId)) {
+    const p = PROVINCIAS.find(x => x.id === clickedId);
+    setToast(`${p.icon} ${p.name} (${p.com}): ${p.symbol}.`, 'neutral');
+    say(`${p.name}. ${p.symbol}.`);
+    return;
+  }
+
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const currentTarget = rem[activeIdx];
+
+  if (clickedId === currentTarget.id) {
+    placedIds.add(clickedId);
+    playTone('snap');
+    document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+
+    updateHUD();
+    renderMap();
+
+    const nextRem = getRemaining();
+    if (nextRem.length === 0) {
+      setToast(`🎉 ¡Completado! Has colocado ${currentTarget.name}.`, 'ok');
+      setTimeout(finishGame, 650);
+    } else {
+      updateDock();
+      const nextProv = getRemaining()[activeIdx];
+      setToast(`✅ ¡Muy bien! ${currentTarget.name} (${currentTarget.symbol}). Siguiente: ${nextProv.name}.`, 'ok');
+      say(`¡Muy bien! ${currentTarget.name}.`);
+    }
+  } else {
+    errors++;
+    playTone('err');
+    updateHUD();
+    const clickedProv = PROVINCIAS.find(x => x.id === clickedId);
+    setToast(`❌ Ese lugar es de ${clickedProv.com}. Busca ${currentTarget.name} en ${currentTarget.com}.`, 'err');
+    say('Repítelo otra vez.');
+  }
+}
+
+function showHint() {
+  document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const target = rem[activeIdx];
+  document.querySelectorAll(`.prov-tile[data-prov-id="${target.id}"]`).forEach(el => {
+    el.classList.add('hint-glow');
+  });
+  setToast(`💡 Pista: ${target.name} está brillando en ${target.com}.`, 'neutral');
+}
+
+function finishGame() {
+  playTone('win');
+  const total = queue.length;
+  document.getElementById('finalSummary').textContent =
+    `Has completado las ${total} provincias con ${errors} ${errors === 1 ? 'fallo' : 'fallos'}.`;
+  document.getElementById('finalOverlay').classList.remove('hidden');
+  say('¡Muy bien! Has completado el mapa.');
+}
+</script>
+
+<!-- GoatCounter: estadísticas de visitas -->
+<script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
