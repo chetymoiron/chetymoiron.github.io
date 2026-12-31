@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CRÍTICO: Esta etiqueta evita que los servidores de audio bloqueen la petición al subirlo a tu web -->
+    <meta name="referrer" content="no-referrer">
+    <title>Traductor Mágico</title>
+    <!-- Importamos fuentes amigables para niños y para el texto en árabe -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Comic+Neue:wght@700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS para los estilos rápidos y bonitos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'nunito': ['Nunito', 'sans-serif'],
+                        'comic': ['Comic Neue', 'cursive'],
+                        'cairo': ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Efectos 3D y animaciones personalizadas para los botones */
+        .btn-3d {
+            transition: all 0.1s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            border-bottom-width: 0px !important;
+            margin-top: 4px;
+        }
+        .bounce-in {
+            animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .twinkle {
+            animation: twinkle 1.5s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { overflow: visible !important; }
+@media (max-width: 720px) {
+  body { padding: 8px !important; }
+  .app { padding: 12px 10px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.2rem, 5.2vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .overlay h2 { font-size: clamp(1.8rem, 7vw, 2.8rem) !important; }
+  .overlay .trophy { font-size: clamp(3.5rem, 12vw, 5rem) !important; }
+}
+html, body { max-width: 100%; overflow-x: hidden; }
+</style>
+</head>
+<body class="bg-blue-50 font-nunito text-slate-800 min-h-screen flex items-center justify-center p-3 sm:p-4">
+
+    <!-- Contenedor Principal de la App -->
+    <div class="bg-white max-w-2xl w-full rounded-[2rem] shadow-2xl border-4 border-blue-200 p-5 sm:p-8 md:p-10 flex flex-col items-center relative overflow-hidden mx-auto">
+        
+        <div class="w-full flex justify-start mb-3"><a href="../index.html" class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-800 font-black text-sm transition">← Inicio</a></div><!-- Encabezado -->
+        <div class="text-center mb-6 md:mb-8">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-indigo-600 mb-1">✨ Traductor Mágico ✨</h1>
+            <h2 class="text-lg sm:text-xl font-bold text-purple-500 mb-3">By ChetyMoiron</h2>
+            <p class="text-base sm:text-lg font-bold text-slate-500 px-2">Escribe una palabra en español y descubre su dibujo, en inglés y en árabe.</p>
+        </div>
+
+        <!-- Zona 2: Input de Texto -->
+        <div class="w-full max-w-md mb-6 md:mb-8">
+            <input id="word-input" type="text" placeholder="Escribe la palabra..." class="w-full text-center font-comic text-2xl sm:text-3xl font-bold text-slate-700 bg-white border-4 border-emerald-300 rounded-2xl py-3 px-4 sm:py-4 sm:px-6 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-200 transition-all placeholder:text-slate-300 shadow-inner" />
+        </div>
+
+        <!-- Zona 3: Botón de Traducción -->
+        <button id="translate-btn" class="btn-3d w-full sm:w-auto justify-center bg-amber-400 hover:bg-amber-500 border-b-8 border-amber-600 text-white font-black text-2xl md:text-3xl py-3 px-8 sm:py-4 sm:px-10 rounded-2xl sm:rounded-full shadow-lg flex items-center gap-3 mb-4">
+            <span>🪄 ¡Traducir!</span>
+        </button>
+
+        <!-- Zona 4: Estado de Carga -->
+        <div id="loading-state" class="hidden flex-col items-center my-8">
+            <div class="text-5xl twinkle mb-3">🔮</div>
+            <p class="font-bold text-xl text-indigo-500">Buscando la palabra mágica...</p>
+        </div>
+
+        <!-- Zona 5: Área de Resultados -->
+        <div id="result-state" class="hidden w-full flex flex-col items-center mt-6 p-4 sm:p-6 bg-slate-50 border-4 border-slate-200 rounded-3xl bounce-in">
+            
+            <!-- Imagen real o Emoji (Generado por Wikipedia o Diccionario) -->
+            <div class="h-48 md:h-64 w-full flex justify-center items-center mb-6">
+                <img id="result-img" src="" alt="Imagen traducida" class="hidden h-full object-contain rounded-2xl drop-shadow-lg" onerror="this.classList.add('hidden'); document.getElementById('result-emoji').classList.remove('hidden');" />
+                <div id="result-emoji" class="text-[8rem] leading-none drop-shadow-md">🎨</div>
+            </div>
+
+            <!-- Resultado Árabe (Fila Superior) -->
+            <div class="flex flex-row items-center justify-center gap-3 sm:gap-4 mb-6 w-full px-2">
+                <h2 id="result-ar" dir="rtl" class="font-cairo text-4xl sm:text-6xl md:text-7xl font-black text-purple-600 leading-tight break-words text-center flex-1 max-w-[75%]">كلمة</h2>
+                <button id="btn-speak-ar" onclick="speakText('ar')" class="btn-3d shrink-0 bg-emerald-400 border-b-4 border-emerald-600 text-white p-3 rounded-full hover:bg-emerald-500 transition-transform" title="Escuchar en árabe">
+                    <span class="text-2xl leading-none">🔊</span>
+                </button>
+            </div>
+            <!-- Reproductor HTML nativo oculto para saltar bloqueos de iframe en la Pizarra Smart -->
+            <audio id="ar-audio-player" class="hidden" preload="none"></audio>
+
+            <div class="w-full h-1 bg-slate-200 rounded-full mb-6"></div>
+
+            <!-- Resultado Inglés (Fila Inferior) -->
+            <div class="flex flex-row items-center justify-center gap-3 sm:gap-4 w-full px-2">
+                <h2 id="result-en" translate="no" class="font-comic text-3xl sm:text-4xl md:text-5xl font-bold text-blue-600 break-words text-center flex-1 max-w-[75%]"></h2>
+                <button id="btn-speak-en" onclick="speakText('en')" class="btn-3d shrink-0 bg-blue-400 border-b-4 border-blue-600 text-white p-3 rounded-full hover:bg-blue-500 transition-transform" title="Escuchar en inglés">
+                    <span class="text-2xl leading-none">🔊</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mensaje de Error Amigable -->
+        <div id="error-state" class="hidden mt-6 text-center bg-red-50 text-red-600 border-4 border-red-200 p-4 rounded-2xl w-full">
+            <span class="text-3xl block mb-2">😢</span>
+            <p class="font-bold text-lg" id="error-msg">¡Ups! La varita mágica falló. Inténtalo de nuevo.</p>
+        </div>
+
+    </div>
+
+    <!-- Firma del creador -->
+    <div class="fixed bottom-3 right-4 sm:bottom-4 sm:right-6 text-slate-400 font-nunito font-bold text-sm bg-white/60 px-3 py-1.5 rounded-full backdrop-blur-sm shadow-sm pointer-events-none select-none">
+        Hecho por Chety Moirón
+    </div>
+
+    <script>
+        // --- Diccionario de Emojis Infantiles ---
+        const emojiDictionary = {
+            "perro": "🐶", "gato": "🐱", "casa": "🏠", "sol": "☀️", "luna": "🌙",
+            "agua": "💧", "coche": "🚗", "tren": "🚂", "manzana": "🍎", "pelota": "⚽",
+            "oso": "🧸", "muñeca": "🪆", "flor": "🌸", "árbol": "🌳", "arbol": "🌳",
+            "niño": "👦", "niña": "👧", "pájaro": "🐦", "pajaro": "🐦", "pez": "🐟", 
+            "rana": "🐸", "león": "🦁", "leon": "🦁", "vaca": "🐄", "cerdo": "🐷", 
+            "libro": "📖", "lápiz": "✏️", "lapiz": "✏️", "colegio": "🏫", "estrella": "⭐", 
+            "nube": "☁️", "fuego": "🔥", "pan": "🍞", "queso": "🧀"
+        };
+
+        // --- MOTOR DE AUDIO HÍBRIDO (Nativo para Inglés + Nube HTML5 para Árabe) ---
+        const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+        const arAudioPlayer = document.getElementById('ar-audio-player');
+
+        // Referencias a los elementos del DOM y variables de estado
+        const wordInput = document.getElementById('word-input');
+        const translateBtn = document.getElementById('translate-btn');
+        const loadingState = document.getElementById('loading-state');
+        const resultState = document.getElementById('result-state');
+        const errorState = document.getElementById('error-state');
+        const errorMsg = document.getElementById('error-msg');
+        const resultImg = document.getElementById('result-img');
+        const resultEmoji = document.getElementById('result-emoji');
+        const resultEn = document.getElementById('result-en');
+        const resultAr = document.getElementById('result-ar');
+
+        let currentWordEn = "";
+        let currentWordAr = "";
+
+        function sayNative(text, langCode) {
+            if (!synth) return;
+            synth.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = langCode;
+            u.rate = 0.85;
+            synth.speak(u);
+        }
+
+        function speakText(language) {
+            const textToSpeak = (language === 'en') ? currentWordEn : currentWordAr;
+            if (!textToSpeak) return;
+
+            const btn = document.getElementById(language === 'en' ? 'btn-speak-en' : 'btn-speak-ar');
+            if (btn) {
+                btn.classList.add('scale-110', 'ring-4', 'ring-amber-300');
+                setTimeout(() => {
+                    btn.classList.remove('scale-110', 'ring-4', 'ring-amber-300');
+                }, 1000);
+            }
+
+            if (language === 'en') {
+                // El inglés usa la voz nativa de la pizarra que funciona perfecto
+                sayNative(textToSpeak, 'en-US');
+            } else if (language === 'ar') {
+                // Comprobamos si la pizarra tiene alguna voz en árabe instalada
+                const voices = synth ? synth.getVoices() : [];
+                const hasArabicVoice = voices.some(v => v.lang.toLowerCase().includes('ar'));
+
+                if (hasArabicVoice) {
+                    sayNative(textToSpeak, 'ar-SA');
+                } else {
+                    // Si la pizarra no tiene voz árabe, usamos un servidor de audio directo mediante etiqueta HTML <audio>
+                    arAudioPlayer.pause();
+                    arAudioPlayer.src = `https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text=${encodeURIComponent(textToSpeak)}`;
+                    arAudioPlayer.play().catch(() => {
+                        // Plan B extremo si el cortafuegos del colegio bloquea StreamElements
+                        arAudioPlayer.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=${encodeURIComponent(textToSpeak)}`;
+                        arAudioPlayer.play().catch(e => console.error("Audio bloqueado:", e));
+                    });
+                }
+            }
+        }
+
+        // --- Interacción con la API de Traducción (MyMemory) y Wikipedia ---
+        translateBtn.addEventListener('click', async () => {
+            const originalWord = wordInput.value.trim();
+            const searchWord = originalWord.toLowerCase();
+            
+            if (originalWord === "") {
+                showError("¡Tienes que escribir una palabra primero!");
+                wordInput.focus();
+                return;
+            }
+
+            // Desbloqueo de audio en móviles/tablets
+            if (synth) {
+                let unlock = new SpeechSynthesisUtterance(' ');
+                unlock.volume = 0;
+                synth.speak(unlock);
+            }
+
+            // Preparar UI para la carga
+            hideAllStates();
+            loadingState.classList.remove('hidden');
+            loadingState.classList.add('flex');
+            translateBtn.disabled = true;
+            translateBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            try {
+                const transArUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(originalWord)}&langpair=es|ar`;
+                const transEnUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(originalWord)}&langpair=es|en`;
+                const wikiUrl = `https://es.wikipedia.org/w/api.php?action=query&prop=pageimages&format=json&piprop=original&generator=search&gsrsearch=${encodeURIComponent(originalWord)}&gsrlimit=5&origin=*`;
+
+                const [transArRes, transEnRes, wikiRes] = await Promise.all([
+                    fetch(transArUrl),
+                    fetch(transEnUrl),
+                    fetch(wikiUrl).catch(() => null)
+                ]);
+                
+                if (!transArRes.ok || !transEnRes.ok) {
+                    throw new Error("Error de conexión con la traducción");
+                }
+
+                const dataAr = await transArRes.json();
+                const dataEn = await transEnRes.json();
+                
+                if (dataAr.responseData && dataAr.responseData.translatedText && dataEn.responseData && dataEn.responseData.translatedText) {
+                    currentWordAr = dataAr.responseData.translatedText;
+                    currentWordEn = dataEn.responseData.translatedText;
+
+                    // 1. Buscar imagen en Wikipedia
+                    let imageUrl = null;
+                    if (wikiRes && wikiRes.ok) {
+                        const wikiData = await wikiRes.json();
+                        if (wikiData.query && wikiData.query.pages) {
+                            const pages = Object.values(wikiData.query.pages);
+                            
+                            pages.sort((a, b) => {
+                                if (a.title.toLowerCase() === searchWord) return -1;
+                                if (b.title.toLowerCase() === searchWord) return 1;
+                                return (a.index || 0) - (b.index || 0);
+                            });
+                            
+                            for (const page of pages) {
+                                if (page.original && page.original.source) {
+                                    const imgUrl = page.original.source;
+                                    if (!imgUrl.includes('Disambig') && !imgUrl.includes('Question_book')) {
+                                        imageUrl = imgUrl;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // 2. Actualizar interfaz visual
+                    if (imageUrl) {
+                        resultImg.src = imageUrl;
+                        resultImg.onload = () => {
+                            resultImg.classList.remove('hidden');
+                            resultEmoji.classList.add('hidden');
+                        };
+                        resultImg.onerror = () => {
+                            resultImg.classList.add('hidden');
+                            resultEmoji.textContent = emojiDictionary[searchWord] || "✨";
+                            resultEmoji.classList.remove('hidden');
+                        };
+                    } else {
+                        resultImg.classList.add('hidden');
+                        resultEmoji.textContent = emojiDictionary[searchWord] || "✨";
+                        resultEmoji.classList.remove('hidden');
+                    }
+
+                    // Textos
+                    resultEn.textContent = currentWordEn;
+                    resultAr.textContent = currentWordAr;
+
+                    // Mostrar resultado
+                    loadingState.classList.remove('flex');
+                    loadingState.classList.add('hidden');
+                    resultState.classList.remove('hidden');
+                    resultState.classList.add('flex');
+                } else {
+                    throw new Error("Traducción no encontrada");
+                }
+            } catch (error) {
+                console.error(error);
+                showError("No pudimos traducir esa palabra. Intenta con otra.");
+            } finally {
+                translateBtn.disabled = false;
+                translateBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        });
+
+        function hideAllStates() {
+            loadingState.classList.remove('flex');
+            loadingState.classList.add('hidden');
+            resultState.classList.remove('flex');
+            resultState.classList.add('hidden');
+            errorState.classList.add('hidden');
+        }
+
+        function showError(message) {
+            hideAllStates();
+            errorMsg.textContent = message;
+            errorState.classList.remove('hidden');
+        }
+
+        // Permitir traducir pulsando "Enter"
+        wordInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                translateBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
