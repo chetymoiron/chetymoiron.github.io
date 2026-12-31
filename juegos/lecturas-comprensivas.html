@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuaderno Interactivo de Comprensión Lectora (1º y 2º de Primaria)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      user-select: none;
+    }
+    .font-kids {
+      font-family: 'Comic Neue', cursive, sans-serif;
+    }
+    .canvas-container {
+      touch-action: none;
+    }
+    /* Estilos de botones interactivos */
+    .bounce-hover:hover {
+      transform: translateY(-3px) scale(1.02);
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+  
+/* === Mejoras responsive ChetyMoiron (ordenador, tableta y móvil en vertical) === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+@media (max-width: 680px) {
+  body { padding: 8px !important; }
+  .app { padding: 14px 12px !important; border-radius: 18px !important; min-height: auto !important; }
+  .top { flex-wrap: wrap; gap: 8px !important; }
+  .top > div[style*="width:"] { display: none !important; }
+  .home { padding: 8px 12px !important; font-size: 0.92rem !important; }
+  h1 { font-size: clamp(1.25rem, 5.5vw, 1.7rem) !important; }
+  .subtitle { font-size: 0.9rem !important; }
+  .hud { flex-wrap: wrap; gap: 6px; padding: 10px 12px !important; font-size: 1rem !important; }
+  .feature-grid { grid-template-columns: 1fr !important; }
+  .options-grid { grid-template-columns: 1fr !important; }
+  .final-score { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .progress-wrap { min-width: 0 !important; }
+}
+html, body { max-width: 100%; overflow-x: hidden; }
+</style>
+</head>
+<body class="bg-amber-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ENCABEZADO Y CONTROL SUPERIOR -->
+  <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="../index.html" class="px-3 py-1.5 bg-indigo-500 hover:bg-indigo-400 text-white font-bold rounded-xl text-sm whitespace-nowrap mr-2">← Inicio</a><div class="flex items-center space-x-3 cursor-pointer" onclick="goToMenu()">
+        <span class="text-3xl">📚</span>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black font-kids tracking-wide">Mi Cuaderno Lector</h1>
+          <p class="text-xs text-indigo-200">1º y 2º de Primaria</p>
+        </div>
+      </div>
+      
+      <!-- Contador de logros y navegación -->
+      <div class="flex items-center space-x-4">
+        <div class="bg-indigo-700/80 px-3 py-1.5 rounded-2xl flex items-center space-x-2 border border-indigo-400/40">
+          <span class="text-xl text-yellow-300">⭐</span>
+          <span id="starCounter" class="font-black text-lg text-yellow-200">0</span>
+          <span class="text-xs text-indigo-200 uppercase font-bold tracking-wider hidden sm:inline">Puntos</span>
+        </div>
+        <button id="btnSoundToggle" onclick="toggleMute()" class="p-2 bg-indigo-500 hover:bg-indigo-400 rounded-xl text-xl" title="Sonido activo/desactivado">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DINÁMICO -->
+  <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+
+    <!-- VISTA 1: MENÚ DE CUENTOS -->
+    <section id="menuView" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <h2 class="text-3xl font-black text-indigo-900 font-kids mb-2">¡Elige una historia para leer y jugar!</h2>
+        <p class="text-slate-600 text-sm md:text-base">
+          Lee el cuento a tu ritmo o escucha la lectura. Luego responde el reto y colorea la ilustración.
+        </p>
+      </div>
+
+      <div id="storiesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Tarjetas inyectadas dinámicamente -->
+      </div>
+    </section>
+
+    <!-- VISTA 2: TALLER DE LECTURA Y ACTIVIDADES -->
+    <section id="workshopView" class="hidden flex-col gap-6">
+      <!-- Barra de navegación de la historia -->
+      <div class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-indigo-100 shadow-sm">
+        <button onclick="goToMenu()" class="flex items-center space-x-2 text-indigo-600 font-bold px-3 py-1.5 rounded-xl hover:bg-indigo-50 transition">
+          <span>⬅️</span>
+          <span>Elegir otro cuento</span>
+        </button>
+        <span id="storyIndicator" class="font-extrabold text-indigo-900 text-sm md:text-base">Cuento 1 de 8</span>
+        <div class="flex items-center space-x-2">
+          <button id="btnPrevStory" onclick="navigateStory(-1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30">◀</button>
+          <button id="btnNextStory" onclick="navigateStory(1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30">▶</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- PANEL IZQUIERDO: TEXTO Y LECTURA (5 cols) -->
+        <article class="lg:col-span-5 bg-white p-6 rounded-3xl border-2 border-indigo-100 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between pb-3 border-b border-indigo-50 mb-4">
+            <h3 id="storyTitle" class="text-2xl font-black text-indigo-950 font-kids">Título</h3>
+            <button id="btnSpeak" onclick="readAloudCurrentStory()" class="flex items-center space-x-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl shadow transition bounce-hover text-sm">
+              <span id="speakIcon">🔊</span>
+              <span id="speakText">Escuchar</span>
+            </button>
+          </div>
+
+          <div id="storyTextContainer" class="text-lg md:text-xl leading-relaxed text-slate-700 space-y-3 font-kids tracking-wide">
+            <!-- Párrafos inyectados con capacidad de resaltado -->
+          </div>
+
+          <!-- Ajuste de tipografía para iniciación lectora -->
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-bold">
+            <span>Tamaño de letra:</span>
+            <div class="space-x-1">
+              <button onclick="setFontSize('sm')" class="px-2.5 py-1 bg-slate-100 rounded-lg hover:bg-slate-200">A-</button>
+              <button onclick="setFontSize('base')" class="px-2.5 py-1 bg-slate-100 rounded-lg hover:bg-slate-200">A</button>
+              <button onclick="setFontSize('lg')" class="px-2.5 py-1 bg-slate-100 rounded-lg hover:bg-slate-200">A+</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANEL DERECHO: RETOS INTERACTIVOS (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+          
+          <!-- Pestañas de modo: Preguntas / Dibujo y Coloreado -->
+          <div class="flex bg-indigo-100/70 p-1 rounded-2xl w-fit self-center md:self-start">
+            <button id="tabQuiz" onclick="switchTab('quiz')" class="px-5 py-2 rounded-xl font-black text-sm transition bg-white text-indigo-900 shadow-sm">
+              📝 Preguntas de Comprensión
+            </button>
+            <button id="tabCanvas" onclick="switchTab('canvas')" class="px-5 py-2 rounded-xl font-black text-sm text-indigo-600 hover:text-indigo-900 transition">
+              🎨 Taller Creativo / Colorear
+            </button>
+          </div>
+
+          <!-- MÓDULO 1: PREGUNTAS INTERACTIVAS -->
+          <div id="quizSection" class="bg-white p-6 rounded-3xl border-2 border-indigo-100 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-black uppercase text-indigo-500 tracking-wider">Demuestra lo que has leído</span>
+              <span id="quizScoreBadge" class="text-xs bg-indigo-50 text-indigo-700 font-extrabold px-3 py-1 rounded-full border border-indigo-200"></span>
+            </div>
+
+            <div id="questionsContainer" class="space-y-6">
+              <!-- Preguntas dinámicas -->
+            </div>
+          </div>
+
+          <!-- MÓDULO 2: TABLERO DE DIBUJO Y COLOREADO -->
+          <div id="canvasSection" class="hidden bg-white p-5 rounded-3xl border-2 border-indigo-100 shadow-sm flex flex-col items-center">
+            <div class="w-full flex items-center justify-between mb-3">
+              <div>
+                <h4 id="canvasTaskTitle" class="font-extrabold text-slate-800 text-sm md:text-base">Misión Creativa</h4>
+                <p id="canvasTaskDesc" class="text-xs text-slate-500">Dibuja o colorea según las indicaciones del texto.</p>
+              </div>
+              <button onclick="clearCanvas()" class="text-xs font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl transition">
+                Borrar todo 🗑️
+              </button>
+            </div>
+
+            <!-- Paleta de colores -->
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-200 w-full">
+              <button class="w-8 h-8 rounded-full border-2 border-slate-300 ring-2 ring-indigo-500 focus:outline-none" style="background-color: #000000;" onclick="setColor('#000000', this)"></button>
+              <button class="w-8 h-8 rounded-full border-2 border-slate-300" style="background-color: #ef4444;" onclick="setColor('#ef4444', this)"></button>
+              <button class="w-8 h-8 rounded-full border-2 border-slate-300" style="background-color: #3b82f6;" onclick="setColor('#3b82f6', this)"></button>
+              <button class="w-8 h-8 rounded-full border-2 border-slate-300" style="background-color: #22c55e;" onclick="setColor('#22c55e', this)"></button>
+              <button class="w-8 h-8 rounded-full border-2 border-slate-300" style="background-color: #eab308;" onclick="setColor('#eab308', this)"></button>
+              <button class="w-8 h-8 rounded-full border-2 border-slate-300" style="background-color: #a855f7;" onclick="setColor('#a855f7', this)"></button>
+              <button class="w-8 h-8 rounded-full border-2 border-slate-300" style="background-color: #78350f;" onclick="setColor('#78350f', this)"></button>
+              <button class="w-8 h-8 rounded-full border-2 border-slate-300" style="background-color: #ffffff;" onclick="setColor('#ffffff', this)" title="Goma de borrar">⚪</button>
+              
+              <div class="h-6 w-px bg-slate-300 mx-1"></div>
+
+              <!-- Selector de grosor -->
+              <div class="flex items-center space-x-1">
+                <button onclick="setLineWidth(4)" class="w-7 h-7 flex items-center justify-center bg-white rounded-lg border border-slate-300 font-bold text-xs">S</button>
+                <button onclick="setLineWidth(8)" class="w-7 h-7 flex items-center justify-center bg-white rounded-lg border-2 border-indigo-500 font-bold text-xs">M</button>
+                <button onclick="setLineWidth(16)" class="w-7 h-7 flex items-center justify-center bg-white rounded-lg border border-slate-300 font-bold text-xs">L</button>
+              </div>
+            </div>
+
+            <!-- Superficie del Canvas -->
+            <div class="canvas-container relative border-4 border-dashed border-indigo-200 rounded-2xl bg-white overflow-hidden shadow-inner w-full flex justify-center">
+              <canvas id="paintCanvas" width="560" height="340" class="cursor-crosshair bg-white max-w-full h-auto"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">Puedes dibujar con el ratón o directamente con el dedo en pantallas táctiles.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE FELICITACIÓN POR COMPLETAR LECTURA -->
+  <div id="rewardModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-yellow-300 transform scale-95 transition-all">
+      <div class="text-6xl mb-3 animate-bounce">🎉</div>
+      <h3 class="text-2xl font-black text-indigo-900 font-kids mb-1">¡Excelente trabajo!</h3>
+      <p id="rewardModalMsg" class="text-slate-600 text-sm mb-6">Has demostrado una comprensión brillante de este cuento.</p>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex justify-around items-center">
+        <div>
+          <p class="text-xs text-amber-700 font-bold">Estrellas ganadas</p>
+          <p id="modalStars" class="text-2xl font-black text-amber-500">+3 ⭐</p>
+        </div>
+      </div>
+      <button onclick="closeModalAndNext()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-2xl shadow-lg transition bounce-hover">
+        Continuar al siguiente cuento
+      </button>
+    </div>
+  </div>
+
+  <!-- SCRIPT CON DATOS DEL CUADERNILLO Y LÓGICA INTERACTIVA -->
+  <script>
+    // BASE DE DATOS DE HISTORIAS CON TEXTOS REFINADOS (Pedagógicamente accesibles para 1º/2º)
+    const storiesData = [
+      {
+        id: "oso-susu",
+        icon: "🧸",
+        title: "El oso de Susu",
+        summary: "Conoce a Marcelo, un oso tierno con un elegante moño rojo.",
+        phonicsFocus: "Sonido S, M y grafías iniciales",
+        text: "Susu tiene un oso grande y cariñoso llamado Marcelo. Es de color café, con ojos despiertos y orejas redondas.\n\nA Marcelo le encanta llevar puesto su moño de color rojo brillante. Cada día, muy temprano por las mañanas, Susu sale al parque a pasear alegremente con Marcelo.",
+        questions: [
+          {
+            prompt: "1. ¿Cómo se llama el gran oso de peluche de Susu?",
+            options: ["Manuel", "Marcelo", "Juan", "Pepe"],
+            correctIndex: 1,
+            feedback: "¡Muy bien! El oso se llama Marcelo."
+          },
+          {
+            prompt: "2. ¿De qué color es el moño preferido de Marcelo?",
+            options: ["Azul marino", "Verde bosque", "Rojo brillante", "Amarillo claro"],
+            correctIndex: 2,
+            feedback: "¡Exacto! El texto menciona claramente su moño rojo."
+          },
+          {
+            prompt: "3. ¿En qué momento del día sale Susu a pasear con su oso?",
+            options: ["Por las mañanas", "Al mediodía", "A medianoche", "Solo cuando llueve"],
+            correctIndex: 0,
+            feedback: "¡Bien hecho! Salen a caminar todas las mañanas."
+          }
+        ],
+        creativeMission: {
+          title: "¡Dibuja o viste al oso Marcelo!",
+          desc: "Dibuja a Marcelo de color café y no olvides pintar su gran moño rojo en el cuello."
+        }
+      },
+      {
+        id: "familia-memo",
+        icon: "🏡",
+        title: "La familia de Memo",
+        summary: "Descubre quiénes forman la familia de Susi, Juan, Ema, Mimi y Memo.",
+        phonicsFocus: "Consonantes M, S, P",
+        text: "Susi es la mamá de la casa y Juan es el papá. Juntos tienen tres hijos que se quieren mucho: Memo, Ema y la pequeña Mimi.\n\nPor las tardes, la mamá ayuda a Mimi con sus tareas mientras Juan prepara la merienda en la cocina. Es una familia unida que disfruta pasar tiempo junta.",
+        questions: [
+          {
+            prompt: "1. ¿Quién es la mamá de Memo, Ema y Mimi?",
+            options: ["Ema", "Mimi", "Susi", "Clara"],
+            correctIndex: 2,
+            feedback: "¡Correcto! Susi es la mamá."
+          },
+          {
+            prompt: "2. ¿Cómo se llama el papá de los tres niños?",
+            options: ["Juan", "Tomás", "Mateo", "Carlos"],
+            correctIndex: 0,
+            feedback: "¡Eso es! El papá de la familia se llama Juan."
+          },
+          {
+            prompt: "3. ¿Cuántos hermanos son en total en la familia?",
+            options: ["Un solo hijo", "Dos hermanos", "Tres hermanos", "Cinco hermanos"],
+            correctIndex: 2,
+            feedback: "¡Excelente conteo! Son Memo, Ema y Mimi (3 hermanos)."
+          }
+        ],
+        creativeMission: {
+          title: "La casa de la familia",
+          desc: "Dibuja una casa bonita con una ventana donde se asomen los tres hermanos."
+        }
+      },
+      {
+        id: "tio-tomas",
+        icon: "🍵",
+        title: "La merienda del tío Tomás",
+        summary: "El té caliente de Tomás y los ricos tomates que cocina su tía Mimi.",
+        phonicsFocus: "Consonante T",
+        text: "El tío Tomás se sienta bajo el porche a tomar té caliente con su amigo Matute. Mientras tanto, en la cocina, la tía Mimi pica tomates frescos y jugosos para preparar la comida del mediodía.\n\nSus hijos Mateo y Tita juegan cerca: Mateo conduce una moto de juguete pequeña y Tita dibuja sobre su mesita de madera.",
+        questions: [
+          {
+            prompt: "1. ¿Con quién se reúne el tío Tomás a tomar té?",
+            options: ["Con Matute", "Con el perro", "Con el cartero", "Con el vecino Juan"],
+            correctIndex: 0,
+            feedback: "¡Bien leído! Tomás comparte el té con su amigo Matute."
+          },
+          {
+            prompt: "2. ¿Qué verdura utiliza la tía Mimi para cocinar?",
+            options: ["Papas", "Tomates", "Lechuga", "Zanahorias"],
+            correctIndex: 1,
+            feedback: "¡Exacto! Usa tomates para la comida."
+          },
+          {
+            prompt: "3. ¿Qué juguete tiene en sus manos Mateo?",
+            options: ["Una pelota grande", "Una nave espacial", "Una pequeña moto", "Un camión de madera"],
+            correctIndex: 2,
+            feedback: "¡Estupendo! Mateo tiene una moto pequeña."
+          }
+        ],
+        creativeMission: {
+          title: "La mesa de té",
+          desc: "Dibuja una taza humeante de té caliente y tres tomates redondos y rojos."
+        }
+      },
+      {
+        id: "comida-alma",
+        icon: "🍲",
+        title: "El almuerzo preparado por Alma",
+        summary: "Toda la familia colabora para preparar un nutritivo almuerzo.",
+        phonicsFocus: "Consonante L",
+        text: "Alma es una chica alta a la que le apasiona cocinar platos saludables. Hoy la casa está muy activa: Luis y Lola limpian el suelo de la sala para recibir a los invitados.\n\nTito ayuda guardando el equipaje, mientras Elisa remueve la olla de sopa caliente en la cocina. El primo Lalo, que camina con muletas porque se torció el pie, espera sonriente a que la sopa esté lista para servir.",
+        questions: [
+          {
+            prompt: "1. Físicamente, ¿cómo describe el texto a Alma?",
+            options: ["Es bajita y rápida", "Es alta", "Tiene el pelo rizado", "Usa muletas"],
+            correctIndex: 1,
+            feedback: "¡Muy bien! El texto dice expresamente: 'Alma es una chica alta'."
+          },
+          {
+            prompt: "2. ¿Quiénes son los encargados de limpiar la sala?",
+            options: ["Elisa y Tito", "Lalo y Alma", "Luis y Lola", "Mamá y Papá"],
+            correctIndex: 2,
+            feedback: "¡Perfecto! Luis y Lola limpian el suelo de la sala."
+          },
+          {
+            prompt: "3. ¿Por qué motivo Lalo espera sentado con muletas?",
+            options: ["Porque no tiene ganas de jugar", "Porque se torció el pie y necesita apoyo", "Porque va a bailar", "Porque es el cocinero"],
+            correctIndex: 1,
+            feedback: "¡Gran deducción! Lalo utiliza muletas porque necesita apoyo para caminar."
+          }
+        ],
+        creativeMission: {
+          title: "La gran olla humeante",
+          desc: "Dibuja una olla grande con verduras de colores y humo sabroso subiendo."
+        }
+      },
+      {
+        id: "granja-gustavo",
+        icon: "🚜",
+        title: "Un paseo por la granja de Gustavo",
+        summary: "Patos, gansos y un simpático gato en un campo lleno de vida.",
+        phonicsFocus: "Consonante G suave",
+        text: "Gustavo invitó a su primo Diego a pasar el sábado en su granja. Al llegar, descubrieron muchas sorpresas: un pato blanco nadaba feliz en la laguna, mientras un ganso estiraba el cuello junto al río.\n\nEn el granero, la gallina cacareaba sobre la paja. De repente, una gota de agua de la manguera salpicó los guantes de Gustavo, provocando las risas de ambos niños.",
+        questions: [
+          {
+            prompt: "1. ¿A quién invitó Gustavo a visitar su granja?",
+            options: ["A su primo Diego", "Al tío Tomás", "Al maestro", "A su hermano Lalo"],
+            correctIndex: 0,
+            feedback: "¡Así es! Invitó a su primo Diego."
+          },
+          {
+            prompt: "2. ¿Qué animal estaba nadando en la laguna?",
+            options: ["El caballo", "El pato blanco", "La gallina", "El perro"],
+            correctIndex: 1,
+            feedback: "¡Correcto! El pato blanco nadaba en el agua."
+          },
+          {
+            prompt: "3. ¿Qué prenda de Gustavo se mojó con el agua?",
+            options: ["Sus botas altas", "Su sombrero de paja", "Sus guantes", "Su chaqueta"],
+            correctIndex: 2,
+            feedback: "¡Bien observado! Las gotas salpicaron sus guantes."
+          }
+        ],
+        creativeMission: {
+          title: "Animales en el estanque",
+          desc: "Pinta un estanque con agua azul y dibuja un patito amarillo nadando plácidamente."
+        }
+      },
+      {
+        id: "vaca-voladora",
+        icon: "🐄",
+        title: "El misterio de la vaca curiosa",
+        summary: "Viviana es una vaca muy especial a la que le gustan las uvas verdes.",
+        phonicsFocus: "Consonante V",
+        text: "—¡Mira hacia lo alto de la colina! —exclamó Víctor sorprendido.\nEntre las ramas nevadas apareció Viviana, una vaca muy simpática de manchas negras. A Viviana le fascina saborear racimos de uvas verdes y pasear cuando caen los primeros copos de nieve suave.\n\nDesde su ventana, el vecino Salvador toca melodías con su violín de madera, y Viviana mueve las orejas al compás de la música.",
+        questions: [
+          {
+            prompt: "1. ¿Cómo se llama la vaca de nuestra historia?",
+            options: ["Valentina", "Viviana", "Victoria", "Vanesa"],
+            correctIndex: 1,
+            feedback: "¡Acertaste! Se llama Viviana."
+          },
+          {
+            prompt: "2. ¿Qué fruta deliciosa le encanta comer a Viviana?",
+            options: ["Manzanas rojas", "Plátanos maduros", "Uvas verdes", "Naranjas dulces"],
+            correctIndex: 2,
+            feedback: "¡Genial! Le encantan los racimos de uvas verdes."
+          },
+          {
+            prompt: "3. ¿Qué instrumento musical toca Salvador desde su ventana?",
+            options: ["La guitarra", "El violín", "El tambor", "La flauta"],
+            correctIndex: 1,
+            feedback: "¡Muy bien! Salvador toca el violín."
+          }
+        ],
+        creativeMission: {
+          title: "La vaca y la música",
+          desc: "Dibuja a la vaca Viviana con notas musicales flotando a su alrededor."
+        }
+      },
+      {
+        id: "caja-misteriosa",
+        icon: "📦",
+        title: "La caja de recuerdos lejanos",
+        summary: "José recibe una caja de madera llena de objetos asombrosos.",
+        phonicsFocus: "Consonante J",
+        text: "Un amigo que viajó al extranjero le envió a José una gran caja de madera repleta de sorpresas. Al quitar la tapa con cuidado, José y Juanita fueron descubriendo tesoros:\n\nHabía un reloj de bolsillo de color rojo intenso, dos sonajas brillantes para bebés, una vasija de barro pintada a mano y cuatro jícamas frescas para compartir en la merienda.",
+        questions: [
+          {
+            prompt: "1. ¿De qué color era el reloj de bolsillo que encontraron?",
+            options: ["Rojo intenso", "Plateado oscuro", "Amarillo brillante", "Azul cielo"],
+            correctIndex: 0,
+            feedback: "¡Correcto! Encontraron un reloj rojo intenso."
+          },
+          {
+            prompt: "2. ¿Cuántas sonajas para bebé venían dentro de la caja?",
+            options: ["Una sola", "Dos sonajas", "Cinco sonajas", "Ninguna"],
+            correctIndex: 1,
+            feedback: "¡Exacto! El texto cuenta que sacaron dos sonajas."
+          },
+          {
+            prompt: "3. ¿Qué hicieron los niños al abrir la caja?",
+            options: ["La rompieron con un palo", "La abrieron con cuidado para descubrir las sorpresas", "La tiraron a la basura", "La escondieron en el bosque"],
+            correctIndex: 1,
+            feedback: "¡Excelente! Fueron cuidadosos para no romper los tesoros."
+          }
+        ],
+        creativeMission: {
+          title: "Objetos de la caja",
+          desc: "Dibuja el reloj de bolsillo rojo y una sonaja de colores llamativos."
+        }
+      },
+      {
+        id: "rancho-chela",
+        icon: "🛶",
+        title: "Una tarde en el rancho de Chela",
+        summary: "Paseos en lancha y chocolate caliente con churros crujientes.",
+        phonicsFocus: "Dígrafo Ch",
+        text: "Chela está pasando unos días estupendos en el rancho de sus abuelos. Como el coche familiar tuvo un pequeño pinchazo, su primo Nacho la invitó a cruzar el río a bordo de una lancha de madera.\n\nAl caer la tarde fresca, su amigo Chucho encendió el fuego y preparó chocolate bien caliente con leche para acompañar unos churros recién hechos.",
+        questions: [
+          {
+            prompt: "1. ¿En qué transporte paseó Chela para cruzar el río?",
+            options: ["En un tractor verde", "En una lancha de madera", "A caballo", "En bicicleta"],
+            correctIndex: 1,
+            feedback: "¡Muy bien! Navegó en la lancha de Nacho."
+          },
+          {
+            prompt: "2. ¿Qué merienda caliente prepararon al atardecer?",
+            options: ["Té con galletas", "Sopa de fideos", "Chocolate caliente con churros", "Leche fría con pan"],
+            correctIndex: 2,
+            feedback: "¡Riquísimo y correcto! Chocolate con churros."
+          },
+          {
+            prompt: "3. ¿Por qué tuvieron que usar la lancha en lugar del coche?",
+            options: ["Porque no había gasolina", "Porque el coche tuvo un pinchazo", "Porque querían pescar", "Porque llovía mucho"],
+            correctIndex: 1,
+            feedback: "¡Buena memoria! El coche sufrió un desperfecto."
+          }
+        ],
+        creativeMission: {
+          title: "El río y la lancha",
+          desc: "Dibuja una lancha flotando sobre olas suaves y una taza de humeante chocolate."
+        }
+      }
+    ];
+
+    // ESTADO DE LA APLICACIÓN
+    let currentStoryIndex = 0;
+    let totalScore = 0;
+    let soundEnabled = true;
+    let completedQuizzes = new Set();
+    let currentStoryScores = {};
+
+    // INICIALIZACIÓN
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStoriesMenu();
+      initCanvas();
+      loadProgress();
+    });
+
+    // RENDERIZADO DEL MENÚ DE CUENTOS
+    function renderStoriesMenu() {
+      const grid = document.getElementById('storiesGrid');
+      grid.innerHTML = '';
+
+      storiesData.forEach((story, idx) => {
+        const isDone = completedQuizzes.has(story.id);
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-3xl p-5 border-2 border-indigo-100 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between bounce-hover cursor-pointer";
+        card.onclick = () => openStory(idx);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-4xl p-2 bg-indigo-50 rounded-2xl">${story.icon}</span>
+              ${isDone ? '<span class="bg-amber-100 text-amber-800 text-xs font-black px-2.5 py-1 rounded-full border border-amber-300">¡Completado! ⭐</span>' : '<span class="text-xs font-bold text-slate-400">Por leer</span>'}
+            </div>
+            <h3 class="text-xl font-black text-indigo-950 font-kids mb-1">${story.title}</h3>
+            <p class="text-xs text-indigo-600 font-bold mb-2 uppercase tracking-wide">${story.phonicsFocus}</p>
+            <p class="text-xs text-slate-600 leading-relaxed">${story.summary}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-black text-indigo-600">3 retos de lectura</span>
+            <span class="text-indigo-600 font-black text-sm">Comenzar ➔</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ABRIR UNA HISTORIA ESPECÍFICA
+    function openStory(index) {
+      currentStoryIndex = index;
+      const story = storiesData[currentStoryIndex];
+
+      document.getElementById('menuView').classList.add('hidden');
+      const workshop = document.getElementById('workshopView');
+      workshop.classList.remove('hidden');
+      workshop.classList.add('flex');
+
+      // Actualizar datos del cuento
+      document.getElementById('storyTitle').innerText = story.title;
+      document.getElementById('storyIndicator').innerText = `Cuento ${index + 1} de ${storiesData.length}`;
+      
+      // Botones anterior / siguiente
+      document.getElementById('btnPrevStory').disabled = (index === 0);
+      document.getElementById('btnNextStory').disabled = (index === storiesData.length - 1);
+
+      // Renderizar texto con párrafos
+      const container = document.getElementById('storyTextContainer');
+      container.innerHTML = '';
+      story.text.split('\n\n').forEach(paragraph => {
+        const p = document.createElement('p');
+        p.innerText = paragraph;
+        container.appendChild(p);
+      });
+
+      // Actualizar misiones creativas
+      document.getElementById('canvasTaskTitle').innerText = story.creativeMission.title;
+      document.getElementById('canvasTaskDesc').innerText = story.creativeMission.desc;
+
+      // Renderizar preguntas
+      renderQuestions(story);
+
+      // Resetear estado del canvas para la historia
+      clearCanvas();
+
+      // Regresar a la pestaña de preguntas por defecto
+      switchTab('quiz');
+
+      // Scroll arriba suave
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // NAVEGAR ENTRE HISTORIAS
+    function navigateStory(direction) {
+      stopAudio();
+      const newIndex = currentStoryIndex + direction;
+      if (newIndex >= 0 && newIndex < storiesData.length) {
+        openStory(newIndex);
+      }
+    }
+
+    function goToMenu() {
+      stopAudio();
+      document.getElementById('workshopView').classList.add('hidden');
+      document.getElementById('workshopView').classList.remove('flex');
+      document.getElementById('menuView').classList.remove('hidden');
+      renderStoriesMenu();
+    }
+
+    // RENDERIZADO DE LAS PREGUNTAS
+    function renderQuestions(story) {
+      const qContainer = document.getElementById('questionsContainer');
+      qContainer.innerHTML = '';
+
+      if (!currentStoryScores[story.id]) {
+        currentStoryScores[story.id] = { answered: 0, correct: 0, userChoices: {} };
+      }
+
+      const state = currentStoryScores[story.id];
+      updateScoreBadge(story);
+
+      story.questions.forEach((q, qIndex) => {
+        const qCard = document.createElement('div');
+        qCard.className = "p-4 rounded-2xl bg-slate-50 border border-slate-200";
+
+        const title = document.createElement('p');
+        title.className = "font-black text-slate-800 text-sm md:text-base mb-3 font-kids";
+        title.innerText = q.prompt;
+        qCard.appendChild(title);
+
+        const optionsGrid = document.createElement('div');
+        optionsGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+
+        const answeredChoice = state.userChoices[qIndex];
+
+        q.options.forEach((optText, optIndex) => {
+          const btn = document.createElement('button');
+          btn.className = "w-full text-left p-3 rounded-xl border text-sm font-bold transition flex items-center justify-between";
+          
+          if (answeredChoice !== undefined) {
+            btn.disabled = true;
+            if (optIndex === q.correctIndex) {
+              btn.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-900');
+              btn.innerHTML = `<span>${optText}</span> <span>✅</span>`;
+            } else if (optIndex === answeredChoice) {
+              btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+              btn.innerHTML = `<span>${optText}</span> <span>❌</span>`;
+            } else {
+              btn.classList.add('bg-white', 'border-slate-200', 'text-slate-400', 'opacity-60');
+              btn.innerText = optText;
+            }
+          } else {
+            btn.classList.add('bg-white', 'border-slate-200', 'hover:border-indigo-400', 'hover:bg-indigo-50/50', 'text-slate-700');
+            btn.innerText = optText;
+            btn.onclick = () => selectAnswer(story, qIndex, optIndex);
+          }
+
+          optionsGrid.appendChild(btn);
+        });
+
+        qCard.appendChild(optionsGrid);
+
+        // Feedback si ya fue respondida
+        if (answeredChoice !== undefined) {
+          const feed = document.createElement('p');
+          feed.className = answeredChoice === q.correctIndex 
+            ? "mt-2.5 text-xs font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg border border-emerald-200"
+            : "mt-2.5 text-xs font-bold text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-200";
+          feed.innerText = answeredChoice === q.correctIndex 
+            ? q.feedback 
+            : `Pista: Revisa de nuevo el texto para encontrar el dato correcto.`;
+          qCard.appendChild(feed);
+        }
+
+        qContainer.appendChild(qCard);
+      });
+    }
+
+    // ACCIÓN DE SELECCIONAR RESPUESTA
+    function selectAnswer(story, qIndex, selectedIndex) {
+      const q = story.questions[qIndex];
+      const isCorrect = (selectedIndex === q.correctIndex);
+      const state = currentStoryScores[story.id];
+
+      state.userChoices[qIndex] = selectedIndex;
+      state.answered++;
+
+      if (isCorrect) {
+        state.correct++;
+        addStars(1);
+        playSound('success');
+      } else {
+        playSound('error');
+      }
+
+      renderQuestions(story);
+
+      // Comprobar si completó las 3 preguntas
+      if (state.answered === story.questions.length) {
+        if (!completedQuizzes.has(story.id)) {
+          completedQuizzes.add(story.id);
+          addStars(2); // Bono por completar la historia
+          saveProgress();
+          showRewardModal(story, state.correct);
+        }
+      }
+    }
+
+    function updateScoreBadge(story) {
+      const state = currentStoryScores[story.id];
+      const badge = document.getElementById('quizScoreBadge');
+      badge.innerText = `Aciertos: ${state.correct} de ${story.questions.length}`;
+    }
+
+    // GESTIÓN DE RECOMPENSAS Y MODAL
+    function showRewardModal(story, correctCount) {
+      const modal = document.getElementById('rewardModal');
+      const msg = document.getElementById('rewardModalMsg');
+      const stars = document.getElementById('modalStars');
+
+      if (correctCount === 3) {
+        msg.innerText = `¡Perfecto! Has respondido correctamente las 3 preguntas sobre "${story.title}".`;
+        stars.innerText = `+5 ⭐ (Aciertos y bono)`;
+      } else {
+        msg.innerText = `¡Bien esforzado! Has completado las preguntas de "${story.title}". Puedes releer para conseguir la puntuación perfecta.`;
+        stars.innerText = `+${correctCount + 2} ⭐`;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeModalAndNext() {
+      document.getElementById('rewardModal').classList.add('hidden');
+      if (currentStoryIndex < storiesData.length - 1) {
+        navigateStory(1);
+      } else {
+        goToMenu();
+      }
+    }
+
+    function addStars(num) {
+      totalScore += num;
+      document.getElementById('starCounter').innerText = totalScore;
+      saveProgress();
+    }
+
+    // SÍNTESIS DE VOZ (LECTURA EN VOZ ALTA ACCESIBLE)
+    let synth = window.speechSynthesis;
+    let currentUtterance = null;
+    let isSpeaking = false;
+
+    function readAloudCurrentStory() {
+      if (!('speechSynthesis' in window)) {
+        alert("Tu navegador no soporta síntesis de voz en tiempo real.");
+        return;
+      }
+
+      if (isSpeaking) {
+        stopAudio();
+        return;
+      }
+
+      const story = storiesData[currentStoryIndex];
+      const fullText = `${story.title}. ${story.text}`;
+
+      currentUtterance = new SpeechSynthesisUtterance(fullText);
+      currentUtterance.lang = 'es-ES';
+      currentUtterance.rate = 0.88; // Velocidad pausada idónea para 1º y 2º
+      currentUtterance.pitch = 1.05;
+
+      // Intentar asignar una voz en español natural
+      const voices = synth.getVoices();
+      const spanishVoice = voices.find(v => v.lang.startsWith('es'));
+      if (spanishVoice) {
+        currentUtterance.voice = spanishVoice;
+      }
+
+      currentUtterance.onstart = () => {
+        isSpeaking = true;
+        document.getElementById('speakIcon').innerText = "⏹️";
+        document.getElementById('speakText').innerText = "Pausar";
+        document.getElementById('btnSpeak').classList.replace('bg-emerald-500', 'bg-rose-500');
+        document.getElementById('btnSpeak').classList.replace('hover:bg-emerald-600', 'hover:bg-rose-600');
+      };
+
+      currentUtterance.onend = () => {
+        stopAudio();
+      };
+
+      currentUtterance.onerror = () => {
+        stopAudio();
+      };
+
+      synth.speak(currentUtterance);
+    }
+
+    function stopAudio() {
+      if (synth && synth.speaking) {
+        synth.cancel();
+      }
+      isSpeaking = false;
+      const btn = document.getElementById('btnSpeak');
+      if (btn) {
+        document.getElementById('speakIcon').innerText = "🔊";
+        document.getElementById('speakText').innerText = "Escuchar";
+        btn.classList.replace('bg-rose-500', 'bg-emerald-500');
+        btn.classList.replace('hover:bg-rose-600', 'hover:bg-emerald-600');
+      }
+    }
+
+    // AJUSTE DE TAMAÑO DE TIPOGRAFÍA
+    function setFontSize(size) {
+      const el = document.getElementById('storyTextContainer');
+      el.classList.remove('text-base', 'text-lg', 'text-xl', 'text-2xl');
+      if (size === 'sm') el.classList.add('text-base');
+      if (size === 'base') el.classList.add('text-lg');
+      if (size === 'lg') el.classList.add('text-2xl');
+    }
+
+    // ALTERNAR PESTAÑAS (QUIZ VS DIBUJO)
+    function switchTab(tab) {
+      const quizSec = document.getElementById('quizSection');
+      const canvasSec = document.getElementById('canvasSection');
+      const tabQuiz = document.getElementById('tabQuiz');
+      const tabCanvas = document.getElementById('tabCanvas');
+
+      if (tab === 'quiz') {
+        quizSec.classList.remove('hidden');
+        canvasSec.classList.add('hidden');
+
+        tabQuiz.className = "px-5 py-2 rounded-xl font-black text-sm transition bg-white text-indigo-900 shadow-sm";
+        tabCanvas.className = "px-5 py-2 rounded-xl font-black text-sm text-indigo-600 hover:text-indigo-900 transition";
+      } else {
+        quizSec.classList.add('hidden');
+        canvasSec.classList.remove('hidden');
+
+        tabCanvas.className = "px-5 py-2 rounded-xl font-black text-sm transition bg-white text-indigo-900 shadow-sm";
+        tabQuiz.className = "px-5 py-2 rounded-xl font-black text-sm text-indigo-600 hover:text-indigo-900 transition";
+        resizeCanvasIfNeeded();
+      }
+    }
+
+    // EFECTOS DE SONIDO SINTETIZADOS CON WEB AUDIO API (Sin dependencias externas)
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+
+        if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.linearRampToValueAtTime(190, now + 0.2);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {
+        // Ignorar si el navegador bloquea audio sin interacción
+      }
+    }
+
+    function toggleMute() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSoundToggle').innerText = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // LÓGICA DEL CANVAS DE DIBUJO Y COLOREADO
+    let canvas, ctx;
+    let isDrawing = false;
+    let currentColor = '#000000';
+    let currentWidth = 8;
+
+    function initCanvas() {
+      canvas = document.getElementById('paintCanvas');
+      ctx = canvas.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Eventos de ratón
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('mouseleave', endDraw);
+
+      // Eventos táctiles
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        isDrawing = true;
+        ctx.beginPath();
+        ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+      });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (!isDrawing) return;
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = currentWidth;
+        ctx.stroke();
+      });
+
+      canvas.addEventListener('touchend', endDraw);
+    }
+
+    function startDraw(e) {
+      isDrawing = true;
+      const rect = canvas.getBoundingClientRect();
+      ctx.beginPath();
+      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      const rect = canvas.getBoundingClientRect();
+      ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+      ctx.strokeStyle = currentColor;
+      ctx.lineWidth = currentWidth;
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      if (isDrawing) {
+        ctx.closePath();
+        isDrawing = false;
+      }
+    }
+
+    function setColor(color, btn) {
+      currentColor = color;
+      // Resaltar botón seleccionado
+      const buttons = btn.parentElement.querySelectorAll('button');
+      buttons.forEach(b => b.classList.remove('ring-2', 'ring-indigo-500'));
+      btn.classList.add('ring-2', 'ring-indigo-500');
+    }
+
+    function setLineWidth(width) {
+      currentWidth = width;
+    }
+
+    function clearCanvas() {
+      if (ctx && canvas) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function resizeCanvasIfNeeded() {
+      // Mantiene escala correcta sin deformar el contexto
+      const container = canvas.parentElement;
+      const maxW = Math.min(560, container.clientWidth - 20);
+      if (maxW > 0 && maxW !== canvas.width) {
+        // Redimensionamiento responsivo preservando proporción
+        const currentData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        // Ajuste pasivo
+      }
+    }
+
+    // PERSISTENCIA LOCAL (Progreso del estudiante)
+    function saveProgress() {
+      try {
+        localStorage.setItem('cuaderno_stars', totalScore);
+        localStorage.setItem('cuaderno_completed', JSON.stringify([...completedQuizzes]));
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const savedStars = localStorage.getItem('cuaderno_stars');
+        if (savedStars) {
+          totalScore = parseInt(savedStars, 10);
+          document.getElementById('starCounter').innerText = totalScore;
+        }
+        const savedDone = localStorage.getItem('cuaderno_completed');
+        if (savedDone) {
+          completedQuizzes = new Set(JSON.parse(savedDone));
+          renderStoriesMenu();
+        }
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
