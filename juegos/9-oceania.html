@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Mapa Interactivo de Oceanía · Regiones y Países · Chety Moirón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #0284c7;
+  --azul-osc: #0369a1;
+  --verde: #10b981;
+  --verde-osc: #047857;
+  --rojo: #ef4444;
+  --amarillo: #f59e0b;
+  --blanco: #ffffff;
+  --texto: #0f172a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: #0c4a6e;
+  color: var(--texto);
+}
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.hidden { display: none !important; }
+
+/* Barra superior */
+.top-bar {
+  height: 50px;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 2px solid #bae6fd;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 30;
+  flex-shrink: 0;
+}
+
+.home {
+  text-decoration: none;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 900;
+  padding: 6px 13px;
+  border-radius: 11px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background .2s;
+}
+.home:hover { background: #bae6fd; }
+
+.brand-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.3rem;
+  color: #0369a1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hud-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  font-weight: 900;
+  font-size: 0.9rem;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+.pill.ok { background: #dcfce7; color: #15803d; }
+.pill.err { background: #fee2e2; color: #b91c1c; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-tool {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f1f5f9;
+  color: #1e293b;
+  box-shadow: 0 2px 0 #cbd5e1;
+  transition: transform .1s, background .15s;
+}
+.btn-tool:hover { background: #e2e8f0; }
+.btn-tool:active { transform: translateY(2px); box-shadow: none; }
+.btn-tool.hint { background: #fef3c7; color: #92400e; box-shadow: 0 2px 0 #fcd34d; }
+.btn-tool.active { background: #dbeafe; color: #1d4ed8; box-shadow: 0 2px 0 #93c5fd; }
+
+/* PANTALLA DE INICIO */
+.start-screen {
+  flex: 1;
+  background: radial-gradient(circle at 50% 35%, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.start-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #38bdf8;
+  border-radius: 28px;
+  padding: 28px 32px;
+  max-width: 860px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(3, 105, 161, 0.22);
+}
+
+.start-emoji { font-size: 4.2rem; margin-bottom: 6px; }
+.start-card h1 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 2.2rem;
+  color: #0369a1;
+  margin-bottom: 8px;
+}
+.start-card p {
+  font-size: 1.12rem;
+  color: #475569;
+  max-width: 680px;
+  margin: 0 auto 22px;
+  line-height: 1.5;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.mode-card {
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.mode-card:hover { border-color: var(--azul); background: #f0f9ff; transform: translateY(-2px); }
+.mode-card.selected { border-color: var(--azul); background: #e0f2fe; box-shadow: 0 5px 0 #7dd3fc; }
+.mode-icon { font-size: 2.4rem; }
+.mode-title { font-size: 1.15rem; font-weight: 900; color: #0f172a; }
+.mode-desc { font-size: 0.9rem; color: #64748b; font-weight: 700; }
+
+.reg-selector-box {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.reg-select {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 3px solid var(--azul);
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.btn-big {
+  background: var(--verde);
+  color: #fff;
+  border: 0;
+  border-radius: 18px;
+  padding: 16px 46px;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--verde-osc);
+  transition: transform .1s;
+}
+.btn-big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--verde-osc); }
+
+/* ESCENARIO GIGANTE DEL MAPA */
+.stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: radial-gradient(circle at 48% 46%, #38bdf8 0%, #0284c7 58%, #0369a1 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.stage:active { cursor: grabbing; }
+
+svg#oceaniaMap {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+svg#oceaniaMap.dragging { transition: none; }
+
+/* Tarjeta flotante de la ficha activa */
+.active-dock {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 20px;
+  padding: 11px 13px;
+  width: 285px;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dock-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-left-width: 11px;
+  border-radius: 15px;
+  padding: 9px 11px;
+  cursor: grab;
+}
+.dock-card:active { cursor: grabbing; }
+
+.dock-emoji {
+  font-size: 2.7rem;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
+}
+
+.dock-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  overflow: hidden;
+}
+.dock-name {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+}
+.dock-symbol {
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: #475569;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.dock-reg {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.75rem;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-top: 5px;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+}
+
+.dock-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+}
+.nav-btn {
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 5px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.nav-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+
+/* Cajón desplegable con todas las fichas pendientes */
+.all-pieces-drawer {
+  position: absolute;
+  top: 12px;
+  left: 306px;
+  z-index: 24;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 20px;
+  padding: 12px;
+  width: 345px;
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+  box-shadow: 0 12px 30px rgba(3, 105, 161, 0.28);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.mini-piece {
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-left-width: 8px;
+  border-radius: 12px;
+  padding: 7px 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+.mini-piece:hover { background: #e0f2fe; }
+.mini-piece.selected { background: #fef9c3; border-color: #eab308; }
+
+/* Mensaje flotante */
+.toast-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #38bdf8;
+  color: #0369a1;
+  padding: 7px 20px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 1rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+  max-width: 44vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast-banner.ok { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+.toast-banner.err { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+/* Controles flotantes de Zoom y Zonas */
+.zoom-box {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #38bdf8;
+  border-radius: 18px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 24px rgba(3, 105, 161, 0.25);
+}
+.zoom-row { display: flex; gap: 5px; justify-content: center; }
+.z-btn {
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 5px 9px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.z-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+
+/* Barra inferior interactiva de colores por Región Europea */
+.legend-footer {
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 2px solid #bae6fd;
+  padding: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  z-index: 28;
+  flex-shrink: 0;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  padding: 3px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.legend-chip:hover {
+  transform: translateY(-1px);
+  border-color: #0f172a;
+}
+.legend-chip.active-reg {
+  background: #fef9c3;
+  border-color: #0f172a;
+  box-shadow: 0 2px 0 #0f172a;
+}
+.legend-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #0f172a;
+  flex-shrink: 0;
+}
+
+/* Estilos SVG de los países con contornos geográficos reales a escala */
+.country-tile {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  cursor: pointer;
+  transition: fill-opacity .22s, filter .18s;
+}
+.country-tile:hover {
+  filter: brightness(1.08);
+}
+.country-tile.unplaced {
+  fill-opacity: 0.62;
+}
+.country-tile.unplaced.no-colors {
+  fill: #f8fafc !important;
+  fill-opacity: 0.45;
+}
+.country-tile.placed {
+  fill-opacity: 1;
+  filter: url(#tileBevel);
+}
+.country-tile.reg-highlight {
+  filter: brightness(1.14) drop-shadow(0 0 6px #ffffff);
+  fill-opacity: 1 !important;
+}
+.country-tile.hint-glow {
+  stroke: #fde047 !important;
+  stroke-width: 4.5 !important;
+  fill-opacity: 1 !important;
+  animation: glowPulse 0.65s infinite alternate;
+}
+
+/* Fronteras gruesas que separan cada Región Europea */
+.reg-border-line {
+  fill: none;
+  stroke: #0f172a;
+  stroke-opacity: 0.88;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.country-hit-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 22;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.tile-badge {
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.tile-emoji {
+  font-size: 14.5px;
+  filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.38));
+}
+.tile-emoji.compact {
+  font-size: 10.5px;
+}
+.tile-label {
+  font-size: 8.4px;
+  font-weight: 900;
+  fill: #0f172a;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+}
+.tile-label.compact {
+  font-size: 6.9px;
+  stroke-width: 2.2px;
+}
+
+@media (max-width: 720px) {
+  .legend-footer { padding: 4px 6px !important; gap: 3px !important; }
+  .legend-chip { font-size: 0.67rem !important; padding: 1px 6px !important; gap: 4px !important; border-width: 1.5px !important; }
+  .legend-swatch { width: 9px !important; height: 9px !important; }
+  .active-dock { padding: 6px 8px !important; max-width: 310px !important; }
+  .dock-card { padding: 5px 8px !important; gap: 8px !important; }
+  .dock-emoji { font-size: 1.8rem !important; }
+  .dock-name { font-size: 1rem !important; }
+  .dock-symbol { font-size: 0.72rem !important; }
+  .dock-nav { margin-top: 4px !important; gap: 4px !important; }
+  .nav-btn { padding: 4px 6px !important; font-size: 0.76rem !important; }
+  .zoom-box { bottom: 48px !important; padding: 4px !important; gap: 3px !important; }
+  .z-btn { padding: 4px 7px !important; font-size: 0.76rem !important; }
+}
+/* Pantalla final */
+.final-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 74, 110, 0.82);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.final-card {
+  background: #ffffff;
+  border: 5px solid #38bdf8;
+  border-radius: 30px;
+  padding: 36px 40px;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+}
+
+@keyframes glowPulse {
+  from { stroke-opacity: 0.45; }
+  to { stroke-opacity: 1; }
+}
+
+@media (max-width: 960px) {
+  .toast-banner { top: auto; bottom: 10px; max-width: 92vw; }
+}
+
+@media (max-width: 780px) {
+  .brand-title { display: none; }
+  .mode-grid { grid-template-columns: 1fr; }
+  .active-dock { width: 245px; padding: 9px 11px; top: 8px; left: 8px; }
+  .dock-emoji { font-size: 2.2rem; }
+  .dock-name { font-size: 1.1rem; }
+  .zoom-box { top: 8px; right: 8px; padding: 6px; }
+  .all-pieces-drawer { left: 8px; top: 165px; width: calc(100vw - 16px); max-height: 45vh; }
+}
+
+/* === Mejoras responsive ChetyMoiron === */
+html, body { max-width: 100%; overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+.app { width: 100% !important; height: 100dvh !important; }
+@media (max-width: 960px) {
+  .top-bar { height: auto !important; flex-wrap: wrap !important; padding: 6px 8px !important; gap: 6px !important; }
+  .brand-title { font-size: 1rem !important; white-space: normal !important; }
+  .home { padding: 5px 10px !important; font-size: 0.85rem !important; }
+  .btn-tool { padding: 5px 8px !important; font-size: 0.78rem !important; }
+}
+@media (max-width: 720px) {
+  .start-screen { padding: 12px !important; justify-content: flex-start !important; }
+  .start-card { padding: 16px 14px !important; border-radius: 20px !important; }
+  .start-card h1 { font-size: clamp(1.35rem, 6vw, 1.85rem) !important; }
+  .start-card p { font-size: 0.96rem !important; margin-bottom: 14px !important; }
+  .mode-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+  .com-selector-box, .region-selector-box { flex-wrap: wrap !important; }
+  .com-select, .region-select, select { max-width: 100% !important; font-size: 0.95rem !important; }
+  .active-dock { width: calc(100% - 16px) !important; max-width: 340px !important; left: 8px !important; top: 8px !important; padding: 8px 10px !important; }
+  .zoom-box { top: auto !important; bottom: 54px !important; right: 8px !important; padding: 6px !important; gap: 4px !important; }
+  .toast-banner { top: auto !important; bottom: 8px !important; left: 8px !important; transform: none !important; max-width: calc(100% - 170px) !important; font-size: 0.85rem !important; padding: 6px 12px !important; }
+  .all-pieces-drawer { left: 8px !important; top: 155px !important; width: calc(100% - 16px) !important; max-height: 45vh !important; }
+  .btn-big { padding: 13px 28px !important; font-size: 1.15rem !important; width: 100%; max-width: 300px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Barra superior -->
+  <header class="top-bar">
+    <a class="home" href="../index.html" onclick="stopAudio()">← Inicio</a>
+    <div class="brand-title">🗺️ Regiones y Países de Oceanía</div>
+
+    <div class="hud-pills hidden" id="hudPills">
+      <span class="pill ok" id="placedBadge">✅ 0 / 12</span>
+      <span class="pill err" id="errBadge">❌ 0</span>
+    </div>
+
+    <div class="top-actions">
+      <div class="hidden" id="gameTools" style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-tool hint" onclick="showHint()">💡 Pista</button>
+        <button class="btn-tool active" id="btnColors" onclick="toggleColors()">🎨 Colores</button>
+        <button class="btn-tool active" id="btnLegend" onclick="toggleLegend()">🏷️ Leyenda</button>
+        <button class="btn-tool active" id="btnRelief" onclick="toggleRelief()">🏔️ Relieve</button>
+        <button class="btn-tool" onclick="backToMenu()">🔄 Modo</button>
+      </div>
+      <button class="btn-tool" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <!-- Pantalla inicial -->
+  <section class="start-screen" id="startScreen">
+    <div class="start-card">
+      <div class="start-emoji">🌏🦘🧩</div>
+      <h1>Regiones y Países de Oceanía</h1>
+      <p>
+        Descubre Australia, Nueva Zelanda y los archipiélagos de Melanesia, Micronesia y Polinesia a escala real sobre el Océano Pacífico.
+      </p>
+
+      <div class="mode-grid">
+        <div class="mode-card selected" id="mode-quick" onclick="selectMode('quick')">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-title">Reto rápido (8)</div>
+          <div class="mode-desc">8 países al azar de toda Oceanía</div>
+        </div>
+        <div class="mode-card" id="mode-reg" onclick="selectMode('reg')">
+          <div class="mode-icon">🎨</div>
+          <div class="mode-title">Por Región</div>
+          <div class="mode-desc">Practica una región concreta de Oceanía</div>
+        </div>
+        <div class="mode-card" id="mode-all" onclick="selectMode('all')">
+          <div class="mode-icon">🏆</div>
+          <div class="mode-title">Mapa completo (14)</div>
+          <div class="mode-desc">Los 14 países independientes de Oceanía</div>
+        </div>
+      </div>
+
+      <div class="reg-selector-box hidden" id="regSelectorBox">
+        <label for="regSelect" style="font-weight:900; font-size:1.1rem;">Región de Oceanía:</label>
+        <select id="regSelect" class="reg-select"></select>
+      </div>
+
+      <button class="btn-big" onclick="startGame()">▶️ Empezar mapa</button>
+    </div>
+  </section>
+
+  <!-- Escenario gigante del mapa -->
+  <main class="stage hidden" id="stage">
+    <!-- Ficha flotante activa -->
+    <div class="active-dock" id="activeDock">
+      <div class="dock-header">
+        <span id="dockCounter">Pendientes: 12</span>
+        <button class="nav-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="toggleDrawer()">📋 Ver todos</button>
+      </div>
+      <div class="dock-card" id="dockCard" draggable="true">
+        <div class="dock-emoji" id="dockEmoji">🗼</div>
+        <div class="dock-info">
+          <div class="dock-name" id="dockName">Francia</div>
+          <div class="dock-symbol" id="dockSymbol">La Torre Eiffel</div>
+          <span class="dock-reg" id="dockReg">Europa Atlántica</span>
+        </div>
+      </div>
+      <div class="dock-nav">
+        <button class="nav-btn" onclick="cyclePiece(-1)">◀ Anterior</button>
+        <button class="nav-btn" onclick="speakActive()" title="Escuchar">🔊</button>
+        <button class="nav-btn" onclick="cyclePiece(1)">Siguiente ▶</button>
+      </div>
+    </div>
+
+    <!-- Cajón desplegable con todas las fichas pendientes -->
+    <div class="all-pieces-drawer hidden" id="piecesDrawer"></div>
+
+    <!-- Controles flotantes de Zoom y Zonas -->
+    <div class="zoom-box">
+      <div class="zoom-row">
+        <button class="z-btn" onclick="changeZoom(0.4)" title="Acercar">🔍+</button>
+        <button class="z-btn" onclick="changeZoom(-0.4)" title="Alejar">🔍−</button>
+        <button class="z-btn" onclick="focusPreset('full')" title="Ver toda Oceanía">100%</button>
+      </div>
+      <div class="zoom-row">
+        <button class="z-btn" onclick="focusPreset('micro')">Micronesia</button>
+        <button class="z-btn" onclick="focusPreset('mela')">Melanesia</button>
+      </div>
+      <div class="zoom-row">
+        <button class="z-btn" onclick="focusPreset('aust')">Australasia</button>
+        <button class="z-btn" onclick="focusPreset('poli')">Polinesia</button>
+      </div>
+    </div>
+
+    <!-- Mensaje flotante -->
+    <div class="toast-banner" id="toastBanner">Toca en el mapa el lugar del país indicado.</div>
+
+    <!-- MAPA SVG DE EUROPA CON SILUETAS Y FRONTERAS GEOGRÁFICAS PRECISAS -->
+    <svg id="oceaniaMap" viewBox="0 0 1060 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="oceanGlow" cx="48%" cy="46%" r="60%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="60%" stop-color="#0284c7"/>
+          <stop offset="100%" stop-color="#075985"/>
+        </radialGradient>
+
+        <filter id="coastalShelf" x="-12%" y="-12%" width="124%" height="124%">
+          <feMorphology operator="dilate" radius="6" in="SourceAlpha" result="dilated"/>
+          <feGaussianBlur stdDeviation="4" in="dilated" result="blurred"/>
+          <feFlood flood-color="#a5f3fc" flood-opacity="0.48" result="shelfColor"/>
+          <feComposite in="shelfColor" in2="blurred" operator="in" result="shelf"/>
+          <feMerge>
+            <feMergeNode in="shelf"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <filter id="tileBevel" x="-8%" y="-8%" width="116%" height="116%">
+          <feDropShadow dx="0" dy="1.8" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.28"/>
+        </filter>
+
+        <g id="peak">
+          <polygon points="-8,6 0,-6 8,6" fill="#334155" opacity="0.45"/>
+          <polygon points="-2.8,-1.5 0,-6 2.8,-1.5 0,0" fill="#ffffff" opacity="0.82"/>
+        </g>
+      </defs>
+
+      <!-- Fondo marino -->
+      <rect x="0" y="0" width="1060" height="800" fill="url(#oceanGlow)"/>
+
+      <!-- Ondas decorativas -->
+      <g fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round" pointer-events="none">
+        <path d="M 48 250 Q 60 243 72 250 T 96 250"/>
+        <path d="M 38 430 Q 50 423 62 430 T 86 430"/>
+        <path d="M 310 660 Q 322 653 334 660 T 358 660"/>
+        <path d="M 675 685 Q 687 678 699 685 T 723 685"/>
+        <path d="M 735 555 Q 747 548 759 555 T 783 555"/>
+      </g>
+
+      <!-- Etiquetas de mares y océanos -->
+      <text x="530" y="52" text-anchor="middle" font-size="14" font-weight="900" fill="rgba(255,255,255,0.74)" letter-spacing="5">OCÉANO PACÍFICO</text>
+      <text x="108" y="540" text-anchor="middle" font-size="14" font-weight="900" fill="rgba(255,255,255,0.74)" letter-spacing="4" transform="rotate(-78 108 540)">OCÉANO ÍNDICO</text>
+      <text x="572" y="662" text-anchor="middle" font-size="10.5" font-weight="900" fill="rgba(255,255,255,0.72)" letter-spacing="2.5">MAR DE TASMANIA</text>
+      <text x="568" y="458" text-anchor="middle" font-size="10" font-weight="900" fill="rgba(255,255,255,0.72)" letter-spacing="2">MAR DEL CORAL</text>
+
+      <!-- Territorios vecinos (Indonesia / Filipinas de contexto) -->
+      <g pointer-events="none">
+        <path d="M274.7,346.5L273.6,343.0L275.2,341.0L273.2,339.8L275.3,336.4L290.7,332.5L293.6,333.8Z M246.3,18.3L252.3,22.0L256.0,20.1L254.4,29.2L257.1,35.4L253.1,46.2L248.3,49.1L246.2,56.1L248.6,69.4L252.3,72.2L252.3,69.7L256.1,67.7L258.6,69.2L259.8,74.3L261.9,70.6L266.0,73.2L263.6,75.5L265.3,81.7L268.4,82.5L267.4,88.0L265.9,86.5L266.6,83.9L261.2,82.4L260.2,77.8L255.6,72.4L255.2,80.7L248.5,72.1L244.6,75.4L240.5,72.7L238.7,73.6L238.7,69.2L241.8,63.9L238.9,61.2L237.4,66.1L234.6,61.5L233.0,45.4L236.1,47.7L238.0,47.0L239.1,29.5L241.9,19.5Z M207.0,136.0L207.4,132.8L224.5,112.3L227.4,102.1L228.5,112.0L220.4,118.8L217.1,126.5Z M253.4,99.0L256.3,99.2L256.7,101.0L259.1,99.9L258.6,102.8L255.4,108.2L248.1,112.6L250.0,98.7L248.5,96.2Z M257.7,128.7L251.7,119.9L255.8,116.8L257.2,107.5L259.7,106.2L262.2,108.7L258.3,119.4L259.4,126.3Z M271.2,102.2L274.3,101.8L275.1,103.7L276.7,114.2L275.6,115.6L274.3,113.5L274.5,117.4L272.5,115.9L272.8,108.7L271.8,106.6L269.9,107.1L269.2,99.9Z M277.5,88.4L279.9,92.3L279.3,99.3L281.1,105.6L275.2,102.2L275.0,97.3L270.5,92.8L269.4,87.9Z M239.0,77.4L243.3,77.9L245.9,81.4L245.7,87.1L242.8,92.0L235.8,78.2Z M282.7,125.7L285.2,130.0L283.6,134.2L286.3,138.8L287.0,150.0L283.5,154.6L283.4,160.9L280.5,149.0L279.3,149.8L276.4,156.5L278.8,164.8L275.9,169.3L275.0,163.8L272.3,166.0L265.0,159.8L264.4,152.9L266.4,148.2L261.9,143.3L260.4,143.4L259.4,148.1L256.9,144.7L254.6,146.7L252.8,143.9L248.4,153.4L246.8,153.2L249.6,141.8L255.5,139.3L260.2,132.9L263.7,136.1L263.1,140.6L266.6,138.5L268.6,134.2L271.4,134.6L272.7,129.8L275.1,131.0L275.7,129.2L278.2,129.3L278.3,120.7Z M259.9,124.2L260.3,118.2L266.5,103.0L265.8,113.2Z M270.7,120.3L266.5,122.5L264.0,119.9L268.6,116.0Z M264.3,91.2L266.8,97.4L262.1,92.0L259.3,95.4L260.3,87.8Z M270.5,75.6L268.9,76.8L267.8,75.3L269.7,70.5Z M201.2,336.0L200.9,339.2L194.5,338.0L196.4,337.5L196.1,333.9L199.0,331.2L201.8,332.8Z M190.7,330.7L193.0,333.6L188.4,338.8L187.5,335.5L182.2,330.8Z M256.8,288.4L255.1,295.3L257.0,297.6L252.4,301.5L253.9,289.2L255.8,286.5Z M252.3,296.9L249.4,298.2L249.8,291.0L252.6,289.2Z M362.8,242.7L367.2,243.5L370.8,248.8L367.4,248.8L365.9,244.7Z M363.6,253.7L376.0,256.1L370.2,257.2Z M322.9,235.0L326.9,236.8L326.8,239.3L324.1,239.0L321.8,235.9L323.6,239.9L317.9,237.5Z M302.4,210.9L301.0,211.1L300.4,208.0L303.7,204.5Z M299.7,254.5L294.6,255.3L293.1,253.7L295.3,250.7Z M272.0,255.0L275.0,257.1L267.2,258.6L267.2,254.5Z M328.4,328.8L326.6,328.8L326.7,325.2L331.0,318.5L330.9,324.5Z M289.1,325.0L286.3,328.3L280.5,328.7L281.9,324.9Z M269.9,330.5L274.0,330.9L274.8,332.7L268.9,334.0Z M324.6,250.5L321.6,246.6L323.6,245.5L325.2,246.4Z M254.5,336.0L239.5,339.8L229.7,338.9L228.7,336.1L229.2,333.7L235.5,331.6L242.9,335.6L247.4,334.2L250.5,336.2L255.0,332.4L254.9,329.9L256.3,332.7Z M230.8,344.9L237.8,351.7L237.1,354.6L232.3,354.5L221.7,346.6L224.6,344.8Z M215.0,332.6L218.2,332.1L219.1,333.7L220.9,332.3L222.6,337.1L216.8,338.8L216.3,336.7L208.9,340.6L202.7,340.6L202.9,335.1L205.7,333.1L212.8,337.3L215.1,335.8L210.7,330.6L213.8,330.3Z M271.2,223.3L267.2,229.5L261.3,231.4L254.7,229.2L233.6,228.8L230.3,231.8L229.1,241.5L234.5,251.1L238.6,250.7L242.3,244.7L245.8,246.0L256.3,241.7L258.6,244.1L258.1,246.8L253.9,245.6L248.3,253.3L243.1,257.3L240.5,257.1L248.8,269.2L248.5,277.5L253.8,282.7L254.1,286.6L247.5,288.3L246.9,291.7L243.0,290.9L243.1,283.1L236.7,276.4L237.9,267.3L234.5,266.3L231.1,269.6L233.1,300.6L226.9,301.8L223.7,297.4L225.7,286.9L224.5,276.7L219.5,275.9L218.2,267.0L222.8,257.7L224.3,245.7L226.1,243.0L227.2,245.1L226.2,236.0L229.1,226.9L231.2,223.5L233.9,225.0L237.6,219.4L253.4,225.1L262.9,225.0L273.2,215.2L274.3,217.3Z M296.0,225.0L300.3,218.5L304.4,216.5L304.5,222.0L300.6,226.4L306.2,232.5L298.2,229.5L297.4,231.5L298.2,237.9L302.1,245.5L295.7,237.8L293.4,221.6L295.2,213.3L298.8,209.2L297.4,213.5L298.5,219.4L295.4,223.1Z M313.8,268.7L320.9,271.8L323.5,276.9L323.1,280.3L314.6,274.1L311.4,275.6L306.1,273.0L303.1,275.5L299.7,272.1L297.7,276.1L297.5,272.8L300.2,268.7Z M288.6,271.3L291.8,274.8L291.9,277.7L287.2,279.9L282.7,277.0L281.4,272.2Z M273.2,339.8L275.2,341.0L273.8,348.3L269.4,353.9L262.7,355.8L262.9,347.7L265.7,344.5L268.2,345.3Z M357.7,302.0L357.5,308.9L355.1,309.4L352.6,306.2L354.2,303.5L353.0,302.0L356.1,298.7Z M356.0,310.6L353.2,316.1L352.3,307.7Z M391.1,332.0L383.4,333.4L387.0,323.8L393.0,321.7L394.9,325.3Z M411.6,265.7L412.4,341.9L403.8,331.1L404.7,327.9L398.4,331.0L397.2,328.6L394.2,331.6L395.8,324.0L392.7,320.1L396.5,319.4L391.4,316.4L393.7,315.5L387.7,303.2L388.9,301.6L386.7,302.0L386.5,299.2L379.6,293.1L361.4,287.3L356.9,282.9L358.6,281.3L350.7,279.8L348.1,275.9L349.4,270.9L345.7,280.8L344.4,282.7L341.5,282.6L340.0,273.7L333.1,267.8L335.4,266.5L339.7,267.8L343.7,263.6L348.2,265.8L350.1,259.7L336.0,261.3L332.7,253.3L324.6,251.3L326.8,245.1L336.7,239.2L350.5,243.7L353.0,251.0L352.5,262.1L354.8,268.3L355.7,264.5L358.8,273.2L361.8,274.6L367.0,270.2L371.6,261.7L377.5,259.7L378.0,256.6L383.9,252.4L401.2,262.6Z M176.3,318.4L170.1,319.8L166.6,318.0L167.8,316.0L177.4,315.7L178.3,317.0Z M294.6,238.7L297.3,244.5L296.3,245.4L293.7,244.5L292.3,240.9L292.5,238.9Z M318.9,254.9L319.5,258.2L318.0,259.1L313.6,256.9Z M256.6,248.8L256.9,251.3L258.6,249.5L259.3,252.0L257.2,251.9L256.3,254.0L256.1,250.3L253.9,253.6L254.0,248.9Z M196.7,280.4L195.0,282.6L194.2,277.4L196.3,273.2Z" fill="#e2e8f0" fill-opacity="0.24" stroke="rgba(255,255,255,0.38)" stroke-width="1.2"/>
+      </g>
+
+      <!-- Capa de países con contornos geográficos reales a escala -->
+      <g id="mapShapes" filter="url(#coastalShelf)"></g>
+
+      <!-- Capa de fronteras/halos de archipiélagos pequeños -->
+      <g id="regBordersLayer" pointer-events="none"></g>
+
+      <!-- Capa de relieve físico proyectada a la misma escala -->
+      <g id="reliefLayer" pointer-events="none">
+        <g fill="none" stroke="#0369a1" stroke-width="1.9" stroke-linecap="round" opacity="0.62">
+          <path d="M 485.9,557.0 Q 462.6,589.8 451.3,605.8 Q 440.0,621.9 424.6,629.8 L 409.2,637.8"/>
+        </g>
+        <use href="#peak" x="475.8" y="490.1"/><use href="#peak" x="502.4" y="557.0"/><use href="#peak" x="488.4" y="632.5"/><use href="#peak" x="651.3" y="720.3"/><use href="#peak" x="670.8" y="702.4"/><use href="#peak" x="429.5" y="299.6"/><use href="#peak" x="455.8" y="323.0"/>
+      </g>
+      <!-- Capa de iconos y nombres de países -->
+      <g id="mapMarkers"></g>
+    </svg>
+  </main>
+
+  <!-- Leyenda interactiva de Regiones Europeas por colores -->
+  <footer class="legend-footer hidden" id="legendFooter"></footer>
+
+  <!-- Pantalla final -->
+  <div class="final-overlay hidden" id="finalOverlay">
+    <div class="final-card">
+      <div style="font-size: 5.5rem; margin-bottom: 8px;">🏆🦘🎉</div>
+      <h2 style="font-family: 'Fredoka', sans-serif; font-size: 2.3rem; color: #0369a1; margin-bottom: 8px;">¡Mapa de Oceanía completado!</h2>
+      <p id="finalSummary" style="font-size: 1.2rem; color: #475569; margin-bottom: 24px;"></p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-big" onclick="startGame()">Jugar otra vez 🔄</button>
+        <button class="btn-big" style="background: var(--azul); box-shadow: 0 6px 0 var(--azul-osc);" onclick="backToMenu()">Cambiar modo 🗺️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const REGIONES = {
+  "Australasia": { color: "#f97316", bg: "#ea580c" },
+  "Melanesia":   { color: "#10b981", bg: "#059669" },
+  "Micronesia":  { color: "#3b82f6", bg: "#2563eb" },
+  "Polinesia":   { color: "#a855f7", bg: "#9333ea" }
+};
+const REG_BORDER_PATHS = [];
+
+const PAISES = [
+  { id: "australia", name: "Australia", reg: "Australasia", icon: "🦘", symbol: "Canguros, koalas y la Ópera de Sídney", center: [363, 526], d: "M432.1,374.9L431.6,379.0L434.2,382.9L437.6,402.7L439.4,404.0L443.8,401.3L450.9,409.5L452.5,426.4L456.8,432.2L458.8,440.5L458.1,447.8L460.8,451.0L461.3,455.8L467.9,460.6L470.2,460.4L473.1,464.9L481.8,470.8L482.9,472.9L481.2,474.1L488.0,485.4L490.3,495.1L492.6,496.3L492.9,492.0L497.3,496.4L498.0,494.3L500.1,506.6L508.5,514.0L519.9,534.5L519.7,548.2L524.0,564.4L519.6,585.0L519.0,594.4L515.4,605.3L510.2,610.2L506.2,617.5L502.7,632.6L498.2,641.3L496.7,658.9L493.3,661.4L480.8,663.1L473.2,670.6L468.2,671.3L470.2,672.4L469.9,675.6L467.8,672.7L466.1,673.1L464.9,670.7L461.7,669.3L462.1,666.3L458.3,669.0L456.3,667.3L457.8,667.3L459.3,664.7L457.4,662.8L453.6,665.2L455.8,666.0L447.4,672.2L438.7,667.8L432.9,666.6L430.6,667.5L422.1,662.7L416.8,656.0L415.7,646.9L409.0,638.6L411.6,638.9L411.4,636.4L405.5,639.3L402.8,638.9L404.9,632.8L400.9,623.7L398.5,634.0L392.2,635.0L392.9,631.6L395.9,631.6L396.1,623.6L399.1,617.4L398.2,613.4L399.2,612.3L397.1,606.7L397.3,609.4L393.6,618.0L387.5,622.2L383.7,628.9L384.7,632.3L382.1,631.9L377.5,628.1L378.2,627.1L380.1,628.1L373.7,614.8L368.4,611.0L368.5,606.4L363.5,602.8L356.0,600.1L351.6,600.6L342.4,595.1L324.9,597.3L312.4,603.4L301.1,603.7L288.6,611.4L283.9,621.0L273.2,621.8L267.0,620.1L254.8,621.6L252.2,625.8L247.9,627.0L240.7,633.1L229.9,632.4L216.5,624.6L215.1,616.8L218.2,618.1L220.0,613.3L217.6,597.2L210.8,585.0L206.7,569.6L199.4,557.9L197.1,549.8L188.5,537.0L189.7,537.6L189.7,535.8L192.3,541.1L193.9,541.2L194.2,538.6L189.8,530.5L192.3,533.1L192.8,536.4L193.8,535.1L195.3,538.5L197.2,538.1L196.5,533.3L187.9,517.5L189.4,506.1L187.8,497.3L189.7,488.8L191.5,495.6L195.4,488.1L211.0,474.9L217.0,475.7L227.9,470.5L230.6,467.4L234.7,467.9L246.3,463.0L252.4,450.1L256.4,445.9L254.3,439.5L254.9,434.8L260.5,426.7L266.3,439.2L266.2,433.6L268.3,434.6L268.6,432.3L265.0,427.4L265.8,424.3L268.0,426.1L269.5,424.8L275.9,426.3L272.6,425.2L274.4,420.2L273.3,421.4L272.4,415.9L274.4,413.3L277.7,415.3L275.6,412.0L277.2,410.2L280.0,411.6L278.2,406.9L281.6,404.2L281.8,401.6L282.3,404.8L283.6,404.1L284.3,405.8L285.3,404.4L285.3,398.4L287.2,400.5L288.4,398.9L289.9,400.5L292.5,395.7L297.4,399.0L304.0,406.9L303.4,414.0L304.1,412.8L305.0,413.6L304.2,410.7L307.4,407.6L311.6,408.9L313.1,412.0L313.4,408.7L316.7,411.8L316.6,408.5L318.4,408.2L314.1,403.2L317.7,393.7L321.2,390.6L320.2,386.6L324.0,383.0L323.9,380.5L326.1,381.9L326.0,379.7L329.5,376.2L330.9,378.7L337.9,377.6L339.3,378.9L341.8,376.9L341.3,371.4L339.5,369.5L336.0,369.4L333.8,367.3L335.0,365.9L336.7,367.5L338.2,366.4L341.3,369.7L343.7,368.6L345.7,372.0L356.5,376.1L359.2,375.3L361.8,377.7L363.5,378.0L369.4,373.4L367.7,377.9L370.3,377.7L371.0,380.4L372.5,380.5L372.5,377.0L374.8,375.0L378.4,379.5L375.0,384.6L374.5,389.7L373.1,388.7L370.0,390.6L370.4,397.9L366.1,407.4L366.5,409.3L374.0,416.8L377.6,418.1L378.4,420.5L386.4,424.4L391.2,430.0L397.8,432.0L400.0,437.0L406.9,441.3L410.9,440.4L413.5,438.0L418.0,422.5L419.5,410.8L417.8,396.3L418.8,386.4L421.5,384.0L419.3,379.5L420.8,375.2L421.6,376.1L423.1,363.2L425.6,360.4L428.4,365.2L429.4,373.4Z M519.1,532.2L518.7,526.0L520.5,520.8L521.3,524.5Z M401.9,428.3L399.0,430.2L400.1,427.1L402.5,426.3L403.5,427.6Z M376.9,396.4L378.4,396.2L377.3,399.5L378.7,402.0L373.8,401.1L374.5,397.1L376.4,394.9Z M322.2,371.7L323.5,373.3L318.6,373.0L320.6,367.7Z M323.4,368.2L329.0,366.0L331.4,368.9L326.5,374.6L322.6,371.0L321.3,366.1Z M398.3,640.3L402.6,641.5L399.0,641.9L397.4,643.8L390.1,641.9L390.7,640.4L396.1,638.7Z M460.3,692.2L470.4,696.0L474.4,696.1L475.4,694.3L479.0,694.4L482.8,692.2L484.8,692.9L486.4,706.6L485.3,704.1L483.4,710.1L484.1,715.9L482.7,716.5L481.5,714.6L482.6,713.6L480.9,712.8L480.1,714.7L478.8,712.3L478.6,716.5L476.7,715.9L476.0,720.4L469.7,719.7L469.2,718.1L470.8,717.5L468.3,717.2L465.1,713.6L462.5,706.7L464.7,709.3L465.0,707.9L462.7,706.4L458.6,698.3L457.8,691.1Z M451.3,685.5L451.5,680.0L452.8,683.8Z M482.6,681.8L485.0,684.1L485.2,686.0L483.6,686.9L480.8,683.0Z" },
+  { id: "nuevazelanda", name: "Nueva Zelanda", reg: "Australasia", icon: "🥝", symbol: "El kiwi y paisajes de montaña", center: [655, 723], d: "M675.9,697.2L682.5,693.6L681.1,697.1L682.9,694.3L685.2,694.6L683.0,696.8L685.7,695.4L683.1,698.7L683.9,702.9L675.4,714.1L669.8,718.9L673.7,721.0L673.7,722.7L669.3,722.7L669.2,721.5L667.7,722.9L665.9,721.3L666.8,723.2L659.5,726.8L654.9,742.3L643.8,749.5L636.7,749.4L635.4,747.0L632.8,747.1L630.7,745.0L624.7,745.5L626.2,743.2L624.2,744.0L624.7,742.5L623.0,743.2L623.1,742.0L627.0,740.8L625.5,740.2L626.9,739.1L625.1,738.5L626.1,736.9L628.2,737.9L627.4,735.1L629.2,734.7L628.7,733.6L630.4,732.3L630.8,733.5L633.4,730.0L634.2,730.7L633.9,729.1L638.7,724.5L644.2,723.3L653.2,715.4L656.5,714.6L658.5,711.6L658.7,713.2L663.1,702.4L666.8,699.8L669.8,692.0L673.4,689.3L675.1,689.5L673.2,691.0L675.2,692.9Z M634.8,751.8L635.4,753.8L630.0,755.6L632.2,750.3Z M681.6,631.8L683.0,630.9L688.1,634.0L688.3,635.7L689.7,635.1L691.4,640.8L689.9,640.9L692.8,646.2L691.7,651.8L697.9,655.5L697.8,648.0L700.1,650.7L702.0,660.1L710.8,663.7L717.0,659.2L721.0,660.6L718.1,669.5L715.6,671.2L714.6,676.5L711.8,674.8L708.2,676.4L706.8,679.8L708.0,681.0L705.5,685.9L697.9,696.5L692.4,700.5L691.5,698.6L689.3,698.7L689.4,696.6L687.5,697.3L692.1,690.6L692.5,685.4L682.4,677.3L689.3,671.9L692.6,661.8L690.5,654.5L691.5,655.7L693.2,654.3L689.7,652.8L687.8,648.2L689.4,649.3L689.6,645.5L686.8,644.3L686.0,642.0L686.8,646.8L682.3,638.2L684.1,635.9L682.0,637.8L677.4,626.7L680.1,626.5Z" },
+  { id: "papua", name: "Papúa Nueva Guinea", reg: "Melanesia", icon: "🦜", symbol: "Aves del paraíso y selvas", center: [440, 312], d: "M516.2,290.9L515.5,291.7L514.2,289.4L513.6,283.5L510.2,277.1L496.8,267.2L497.5,265.2L508.0,273.2L516.6,283.2L517.6,286.1Z M507.0,285.5L508.8,284.5L511.3,286.0L510.8,291.6L507.6,294.6L508.5,299.1L503.6,300.2L501.1,304.5L494.5,308.5L487.4,308.8L485.0,306.3L482.8,306.9L476.5,302.7L476.7,299.2L488.9,299.9L491.1,293.8L492.0,299.8L498.2,299.0L501.9,293.2L504.9,292.3L504.2,284.3Z M412.4,341.9L411.0,314.1L411.6,265.7L433.7,275.3L438.6,279.7L442.2,279.9L453.5,291.6L453.3,298.4L469.3,306.1L471.7,313.2L464.0,315.2L466.1,321.6L474.3,330.0L478.4,341.1L483.7,340.9L484.3,346.3L490.8,348.5L488.6,349.9L489.7,352.3L498.1,354.9L494.6,355.8L496.4,358.2L493.6,359.8L488.6,356.3L471.4,353.0L464.8,345.0L464.3,341.2L461.4,339.9L456.1,329.7L442.8,323.8L439.7,326.0L435.4,322.5L438.0,328.2L434.3,328.8L435.1,331.2L425.7,332.6L422.9,331.1L430.8,334.4L433.1,340.1L426.9,344.3L423.3,342.5L413.8,343.1Z M464.7,258.0L467.9,259.2L460.1,260.9L461.1,258.2Z M494.1,266.3L491.7,266.3L489.9,264.1L492.2,263.0L494.0,264.0Z M495.3,344.6L498.3,346.5L498.0,348.7L494.5,347.8Z M542.2,313.5L540.2,315.5L536.9,313.9L535.7,309.0L531.8,304.6L531.5,298.9L534.7,301.0Z" },
+  { id: "salomon", name: "Islas Salomón", reg: "Melanesia", icon: "🐚", symbol: "Lagunas de coral en el Pacífico", center: [579, 348], small: true, halo: true, d: "M574.6,334.8L573.6,334.5L573.5,333.5Z M637.1,371.6L636.0,371.7L635.5,370.7L636.5,370.6Z M630.3,361.0L628.9,361.3L628.3,362.1L627.4,361.3L629.4,359.9L630.6,360.3Z M582.2,373.1L581.1,373.3L579.6,371.6L577.3,370.6L577.3,369.3Z M590.7,347.8L590.8,349.5L589.5,348.5L589.2,344.6Z M570.3,342.0L569.0,341.4L569.8,340.4L570.6,340.9Z M578.8,340.5L580.9,342.2L580.6,342.6L578.3,341.5Z M557.9,331.7L559.1,334.8L558.4,336.0L556.4,334.0L556.2,332.0L554.4,332.1L553.9,332.7L553.2,331.9L555.6,328.4L556.5,328.9L557.0,331.4Z M560.9,336.8L560.1,337.8L559.0,336.7L560.0,334.8L561.1,335.3L560.6,335.9Z M554.7,337.2L553.2,335.4L554.6,333.8L554.2,336.4Z M548.6,327.9L547.1,325.4L547.5,323.9L549.7,325.6Z M547.9,330.8L547.6,328.4L547.9,330.8Z M552.8,330.1L551.7,330.2L551.0,329.0L551.5,327.3L552.2,327.1L552.9,328.2Z M541.2,318.3L539.8,318.2L540.4,316.8L541.4,317.6Z M556.9,337.7L555.3,337.1L556.9,337.7Z M575.2,343.7L577.1,345.6L580.4,345.4L582.7,347.4L584.4,350.6L582.9,351.4L580.1,350.1L575.6,349.4L574.0,346.0L574.1,344.2Z M576.3,335.1L568.2,329.3L565.2,326.0L564.0,323.5L566.4,324.2L569.6,327.7L572.4,329.2L576.0,332.7L575.6,333.6Z M555.5,321.0L555.1,322.1L554.0,321.1L552.2,320.9L546.9,314.4L546.8,312.6L551.6,315.9L553.0,319.0Z M583.9,332.5L586.0,336.0L585.5,338.2L587.4,340.1L589.2,347.7L584.9,342.4L584.0,340.1L583.1,336.1L583.5,335.1L582.5,333.2Z M592.1,356.7L595.5,357.5L597.8,361.8L595.7,361.8L592.8,360.5L590.6,358.8L590.2,356.4L588.5,356.0L588.6,354.6Z" },
+  { id: "vanuatu", name: "Vanuatu", reg: "Melanesia", icon: "🌋", symbol: "Volcanes activos e islas verdes", center: [636, 413], small: true, halo: true, d: "M635.1,408.2L635.6,412.0L636.5,411.8L637.1,409.5L637.9,409.4L638.9,415.3L637.9,416.9L635.6,417.5L635.0,417.5L634.0,414.9L634.2,412.6L633.2,408.5L633.6,406.1Z M640.4,422.3L644.3,425.9L645.0,427.5L644.1,428.5L642.5,428.2L641.5,429.3L640.7,429.0L639.7,423.1L639.3,422.6L638.3,423.2L637.5,422.1L638.1,419.2L639.6,419.6Z M652.2,431.7L652.9,432.2L652.5,433.5L649.2,432.0L645.8,432.5L644.5,428.8L644.8,427.1L646.4,425.7L650.3,431.1Z M650.0,427.0L647.7,427.3L644.5,426.5L642.7,424.1L645.4,422.9L647.4,420.2Z M649.7,437.9L651.9,441.4L650.9,443.7L646.2,443.3L647.2,442.5L646.7,441.6L644.7,441.7L645.3,440.2L646.7,438.1Z M646.1,416.2L644.4,417.7L641.3,417.6L640.2,416.7L644.0,412.1L648.4,411.1Z M647.7,425.7L645.7,416.7L646.7,409.8L649.0,423.3L648.7,425.3Z M648.2,418.4L647.6,421.1L646.4,418.0L645.7,405.0L646.1,403.8L646.8,403.7L648.3,412.7Z M640.4,420.3L639.7,421.7L635.7,418.3L636.7,415.1L641.1,416.2Z M644.1,402.5L642.9,404.5L639.6,403.9L638.8,403.3L639.1,400.0L641.9,397.9L644.6,399.5Z M641.8,400.5L640.7,400.6L638.9,395.5L639.4,393.8L641.7,392.2L643.7,395.0L643.9,396.6L643.5,399.1L642.2,399.5Z M663.1,469.4L661.7,472.2L659.6,472.2L657.0,470.2L657.6,467.7L660.6,467.2Z M659.4,463.0L658.2,466.1L656.3,465.4L653.6,461.2L654.3,457.4L656.2,457.0L656.7,460.6Z M657.9,456.9L657.1,458.0L656.4,457.8L652.1,455.3L652.7,450.2L654.9,449.9L655.4,452.0L656.7,452.9L655.7,453.6Z" },
+  { id: "fiyi", name: "Fiyi", reg: "Melanesia", icon: "🏝️", symbol: "Más de 300 islas tropicales", center: [730, 443], small: true, halo: true, d: "M748.2,423.7L744.3,429.0L744.3,430.3L747.5,427.7L747.4,430.3L743.0,431.0L742.2,430.0L741.2,429.9L739.4,432.1L738.4,431.9L736.8,432.9L736.0,430.9L735.1,430.8L735.9,428.9L736.8,429.4L737.8,429.0L739.2,427.3L742.7,426.1L744.4,424.6Z M733.0,437.5L735.5,440.7L736.0,445.6L729.8,447.7L724.5,445.6L724.1,443.1L725.5,441.7L725.4,440.4L726.3,439.4L729.1,437.7L732.2,436.8Z M748.1,432.3L747.9,432.8L748.0,430.7L749.2,429.6L749.5,430.5Z M747.9,432.8L747.0,432.8L748.0,430.7Z M734.0,455.8L732.9,456.6L732.3,456.1L731.2,457.5L729.5,457.5L732.7,455.3Z" },
+  { id: "palaos", name: "Palaos", reg: "Micronesia", icon: "🪼", symbol: "Lago de las Medusas y arrecifes", center: [357, 147], small: true, halo: true, d: "M326.5,200.0L325.0,200.1L326.5,198.2L327.1,198.5Z M356.9,151.8L355.2,152.6L354.4,149.7L354.8,146.4L356.0,143.8L357.5,142.7L358.7,139.3L358.0,147.3Z" },
+  { id: "micronesia", name: "Micronesia", reg: "Micronesia", icon: "⛵", symbol: "Atolones y navegación tradicional", center: [562, 154], small: true, halo: true, d: "M604.1,171.8L604.5,174.3L602.0,173.1L601.6,172.2L603.1,171.3Z M388.1,124.5L385.0,128.8L384.8,127.4L387.1,121.9L388.3,120.1L389.8,119.6L390.9,122.0L389.6,124.1Z M505.7,149.3L505.4,150.0L502.7,149.4L504.0,148.7L504.2,147.8L503.6,147.6L505.0,147.0Z M506.9,148.5L505.9,148.5L506.3,146.7L508.0,147.0Z M564.3,156.9L562.7,157.8L560.6,157.4L560.0,154.3L559.1,153.5L559.3,152.0L560.7,150.7L563.8,151.7L564.9,153.9Z" },
+  { id: "marshall", name: "Islas Marshall", reg: "Micronesia", icon: "🌴", symbol: "Anillos de islas de coral", center: [675, 152], small: true, halo: true, d: "M660.5,169.7L659.7,171.3L658.8,171.2L660.2,168.3L661.1,163.6L664.3,160.0L664.0,162.0L661.9,164.1Z M656.6,149.4L656.0,150.2L652.2,149.7L650.5,148.7L650.7,148.0Z M675.3,150.8L676.8,152.0L679.7,151.9L682.4,154.8L678.6,152.8L676.8,153.0Z M671.3,149.9L676.2,152.6L682.7,151.4L676.5,153.6L671.0,151.4L668.7,149.0L669.2,148.2Z M637.4,104.6L635.6,104.6L637.3,103.8Z" },
+  { id: "nauru", name: "Nauru", reg: "Micronesia", icon: "🥥", symbol: "La república insular más pequeña", center: [638, 241], small: true, halo: true, d: "M638.9,241.0L638.2,242.8L637.3,242.5L637.2,240.0L638.2,239.5Z" },
+  { id: "kiribati", name: "Kiribati", reg: "Micronesia", icon: "🌅", symbol: "El primer país en ver el amanecer", center: [704, 243], small: true, halo: true, d: "M691.6,197.9L689.1,199.6L688.4,199.3L691.3,196.8Z M690.1,199.1L687.2,201.1L686.4,200.0L687.4,200.0L689.4,198.0L691.7,197.9L691.5,198.9Z M692.3,215.1L692.5,216.3L688.9,210.8L689.0,209.9Z M691.0,216.5L689.6,216.7L690.9,214.9L690.8,211.6L691.3,211.9L691.6,215.2Z M691.1,220.0L693.2,222.1L692.2,225.2L689.4,229.4L688.6,229.0L692.3,222.7L690.8,220.8L689.9,221.2L689.4,219.4Z M705.2,248.1L704.0,249.6L703.0,240.0L701.3,239.0L700.2,237.0L703.9,239.7Z M706.9,249.6L707.1,252.4L706.2,252.0L704.6,245.5L705.7,246.2Z M689.3,220.1L688.2,220.3L688.9,219.2L693.8,217.7L694.5,218.3L694.2,219.2Z M661.1,245.8L660.0,245.3L660.6,244.3L661.3,244.9Z" },
+  { id: "samoa", name: "Samoa", reg: "Polinesia", icon: "🌺", symbol: "Cultura polinesia y cascadas", center: [814, 394], small: true, halo: true, d: "M815.8,391.6L817.1,393.2L817.5,395.3L816.9,397.3L813.0,397.1L810.2,392.5Z M824.5,400.2L820.4,400.2L817.6,399.2L815.7,396.3L818.6,395.3L822.4,396.7L822.9,398.0L824.5,398.7Z" },
+  { id: "tonga", name: "Tonga", reg: "Polinesia", icon: "🐋", symbol: "Ballenas jorobadas y arrecifes", center: [786, 481], small: true, halo: true, d: "M787.8,480.8L788.8,479.6L790.5,479.1L787.7,484.8L782.3,480.3L781.6,478.2L783.1,476.5L782.9,477.9L787.9,479.9L786.6,480.3Z M799.6,452.4L798.0,455.5L797.3,455.4L795.2,452.5L798.0,448.9L799.3,448.6L801.0,449.8Z M789.4,479.5L788.7,487.2L786.9,482.1Z" },
+  { id: "tuvalu", name: "Tuvalu", reg: "Polinesia", icon: "🐢", symbol: "Atolones bajos de aguas turquesas", center: [744, 335], small: true, halo: true, d: "M744.3,335.8L743.6,336.4L743.9,332.8Z" }
+];
+
+let selectedMode = 'quick';
+let queue = [];
+let activeIdx = 0;
+let placedIds = new Set();
+let errors = 0;
+let showRegColors = true;
+let showLegend = true;
+let showRelief = true;
+let highlightedReg = null;
+
+let zoom = 1, panX = 0, panY = 0;
+let isDragging = false, dragStartX = 0, dragStartY = 0;
+
+const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+function playTone(type) {
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'snap') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } else if (type === 'err') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.linearRampToValueAtTime(150, now + 0.18);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } else if (type === 'win') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.frequency.setValueAtTime(freq, now + i * 0.1);
+      g.gain.setValueAtTime(0.16, now + i * 0.1);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+      o.start(now + i * 0.1);
+      o.stop(now + i * 0.1 + 0.35);
+    });
+  }
+}
+
+const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+function stopAudio() { if (synth) synth.cancel(); }
+function say(text) {
+  if (!synth || !text) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  u.rate = 0.92;
+  const v = synth.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('es'));
+  if (v) u.voice = v;
+  synth.speak(u);
+}
+
+(function initRegSelect() {
+  const sel = document.getElementById('regSelect');
+  Object.keys(REGIONES).forEach(reg => {
+    const opt = document.createElement('option');
+    opt.value = reg;
+    opt.textContent = reg;
+    sel.appendChild(opt);
+  });
+})();
+
+function selectMode(mode) {
+  selectedMode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`mode-${mode}`).classList.add('selected');
+  document.getElementById('regSelectorBox').classList.toggle('hidden', mode !== 'reg');
+}
+
+function toggleColors() {
+  showRegColors = !showRegColors;
+  document.getElementById('btnColors').classList.toggle('active', showRegColors);
+  renderMap();
+}
+
+function toggleLegend() {
+  showLegend = !showLegend;
+  document.getElementById('btnLegend').classList.toggle('active', showLegend);
+  document.getElementById('legendFooter').classList.toggle('hidden', !showLegend);
+}
+
+function toggleRelief() {
+  showRelief = !showRelief;
+  document.getElementById('btnRelief').classList.toggle('active', showRelief);
+  document.getElementById('reliefLayer').classList.toggle('hidden', !showRelief);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function applyTransform() {
+  document.getElementById('oceaniaMap').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+}
+
+function changeZoom(delta) {
+  zoom = Math.min(3.4, Math.max(1, +(zoom + delta).toFixed(2)));
+  if (zoom === 1) { panX = 0; panY = 0; }
+  applyTransform();
+}
+
+function focusPreset(zone) {
+  if (zone === 'full') { zoom = 1; panX = 0; panY = 0; }
+  else if (zone === 'aust') { zoom = 1.65; panX = 110; panY = -175; }
+  else if (zone === 'mela') { zoom = 2.05; panX = -65; panY = 25; }
+  else if (zone === 'micro') { zoom = 1.95; panX = -55; panY = 205; }
+  else if (zone === 'poli') { zoom = 2.15; panX = -275; panY = 0; }
+  applyTransform();
+}
+(function initPanZoom() {
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('oceaniaMap');
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    changeZoom(e.deltaY < 0 ? 0.28 : -0.28);
+  }, { passive: false });
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('.active-dock') || e.target.closest('.zoom-box') || e.target.closest('.all-pieces-drawer')) return;
+    isDragging = true;
+    dragStartX = e.clientX - panX;
+    dragStartY = e.clientY - panY;
+    svg.classList.add('dragging');
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    panX = e.clientX - dragStartX;
+    panY = e.clientY - dragStartY;
+    applyTransform();
+  });
+
+  window.addEventListener('pointerup', () => {
+    isDragging = false;
+    svg.classList.remove('dragging');
+  });
+})();
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Dibuja halos guía suaves alrededor de los pequeños países insulares del Pacífico para facilitar la ubicación
+function renderRegionBorders() {
+  const layer = document.getElementById('regBordersLayer');
+  layer.innerHTML = '';
+  PAISES.forEach(p => {
+    if (!p.halo) return;
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', p.center[0]);
+    c.setAttribute('cy', p.center[1]);
+    c.setAttribute('r', 18);
+    c.setAttribute('fill', REGIONES[p.reg].color);
+    c.setAttribute('fill-opacity', '0.16');
+    c.setAttribute('stroke', 'rgba(255,255,255,0.68)');
+    c.setAttribute('stroke-width', '1.4');
+    c.setAttribute('stroke-dasharray', '3 3');
+    layer.appendChild(c);
+  });
+}
+function getCentroid(pais) {
+  return pais.center;
+}
+function startGame() {
+  stopAudio();
+  errors = 0;
+  activeIdx = 0;
+  highlightedReg = null;
+  placedIds.clear();
+  focusPreset('full');
+
+  if (selectedMode === 'quick') {
+    queue = shuffle(PAISES).slice(0, 8);
+  } else if (selectedMode === 'reg') {
+    const reg = document.getElementById('regSelect').value;
+    queue = shuffle(PAISES.filter(p => p.reg === reg));
+  } else {
+    queue = shuffle(PAISES);
+  }
+
+  const targetSet = new Set(queue.map(p => p.id));
+  PAISES.forEach(p => {
+    if (!targetSet.has(p.id)) placedIds.add(p.id);
+  });
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('finalOverlay').classList.add('hidden');
+  document.getElementById('stage').classList.remove('hidden');
+  document.getElementById('hudPills').classList.remove('hidden');
+  document.getElementById('gameTools').classList.remove('hidden');
+  document.getElementById('legendFooter').classList.toggle('hidden', !showLegend);
+  document.getElementById('piecesDrawer').classList.add('hidden');
+
+  updateHUD();
+  updateDock();
+  renderMap();
+  renderRegionBorders();
+  renderLegendFooter();
+  setToast(`Coloca ${queue[0].name} (${queue[0].reg}) en el mapa.`, 'neutral');
+  say(queue[0].name);
+}
+
+function backToMenu() {
+  stopAudio();
+  document.getElementById('stage').classList.add('hidden');
+  document.getElementById('finalOverlay').classList.add('hidden');
+  document.getElementById('hudPills').classList.add('hidden');
+  document.getElementById('gameTools').classList.add('hidden');
+  document.getElementById('legendFooter').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+function updateHUD() {
+  const total = queue.length;
+  const done = queue.filter(p => placedIds.has(p.id)).length;
+  document.getElementById('placedBadge').textContent = `✅ ${done} / ${total}`;
+  document.getElementById('errBadge').textContent = `❌ ${errors}`;
+}
+
+function setToast(msg, type) {
+  const el = document.getElementById('toastBanner');
+  el.textContent = msg;
+  el.className = 'toast-banner' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+}
+
+function getRemaining() {
+  return queue.filter(p => !placedIds.has(p.id));
+}
+
+function updateDock() {
+  const rem = getRemaining();
+  if (rem.length === 0) return;
+  if (activeIdx >= rem.length) activeIdx = 0;
+  if (activeIdx < 0) activeIdx = rem.length - 1;
+
+  const p = rem[activeIdx];
+  const st = REGIONES[p.reg];
+
+  document.getElementById('dockCounter').textContent = `Pendientes: ${rem.length}`;
+  document.getElementById('dockEmoji').textContent = p.icon;
+  document.getElementById('dockName').textContent = p.name;
+  document.getElementById('dockSymbol').textContent = p.symbol;
+  const regBadge = document.getElementById('dockReg');
+  regBadge.textContent = p.reg;
+  regBadge.style.background = st.bg;
+  document.getElementById('dockCard').style.borderLeftColor = st.color;
+
+  renderDrawer();
+}
+
+function cyclePiece(dir) {
+  const rem = getRemaining();
+  if (rem.length <= 1) return;
+  activeIdx = (activeIdx + dir + rem.length) % rem.length;
+  updateDock();
+  const p = rem[activeIdx];
+  setToast(`Ficha actual: ${p.name} (${p.reg}).`, 'neutral');
+  say(p.name);
+}
+
+function speakActive() {
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const p = rem[activeIdx];
+  say(`${p.name}. ${p.symbol}.`);
+}
+
+function toggleDrawer() {
+  const drawer = document.getElementById('piecesDrawer');
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) renderDrawer();
+}
+
+function renderDrawer() {
+  const drawer = document.getElementById('piecesDrawer');
+  const rem = getRemaining();
+  drawer.innerHTML = '';
+  rem.forEach((p, idx) => {
+    const st = REGIONES[p.reg];
+    const item = document.createElement('div');
+    item.className = 'mini-piece' + (idx === activeIdx ? ' selected' : '');
+    item.style.borderLeftColor = st.color;
+    item.innerHTML = `<span>${p.icon}</span><span>${p.name}</span>`;
+    item.onclick = () => {
+      activeIdx = idx;
+      updateDock();
+      drawer.classList.add('hidden');
+      say(p.name);
+    };
+    drawer.appendChild(item);
+  });
+}
+
+function renderLegendFooter() {
+  const footer = document.getElementById('legendFooter');
+  footer.innerHTML = '';
+  Object.entries(REGIONES).forEach(([regName, st]) => {
+    const chip = document.createElement('div');
+    chip.className = 'legend-chip' + (highlightedReg === regName ? ' active-reg' : '');
+    chip.innerHTML = `<span class="legend-swatch" style="background:${st.color};"></span><span>${regName}</span>`;
+    chip.onclick = () => {
+      highlightedReg = (highlightedReg === regName) ? null : regName;
+      renderLegendFooter();
+      renderMap();
+      if (highlightedReg) {
+        setToast(`Región resaltada: ${highlightedReg}`, 'neutral');
+        say(highlightedReg);
+      }
+    };
+    footer.appendChild(chip);
+  });
+}
+
+document.getElementById('dockCard').addEventListener('dragstart', e => {
+  const rem = getRemaining();
+  if (rem.length) e.dataTransfer.setData('text/plain', rem[activeIdx].id);
+});
+
+function renderMap() {
+  const shapesGroup = document.getElementById('mapShapes');
+  const markersGroup = document.getElementById('mapMarkers');
+  shapesGroup.innerHTML = '';
+  markersGroup.innerHTML = '';
+
+  PAISES.forEach(pais => {
+    const isPlaced = placedIds.has(pais.id);
+    const fillColor = REGIONES[pais.reg].color;
+    const noColorCls = showRegColors ? '' : 'no-colors';
+    const hlCls = (highlightedReg === pais.reg) ? 'reg-highlight' : '';
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', pais.d);
+    path.setAttribute('fill', fillColor);
+    path.setAttribute('class', `country-tile ${isPlaced ? 'placed' : 'unplaced'} ${noColorCls} ${hlCls}`);
+    path.dataset.paisId = pais.id;
+    attachEvents(path, pais.id);
+    g.appendChild(path);
+
+    if (pais.halo && !isPlaced) {
+      const halo = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      halo.setAttribute('d', pais.d);
+      halo.setAttribute('class', 'country-hit-halo');
+      attachEvents(halo, pais.id);
+      g.appendChild(halo);
+    }
+
+    shapesGroup.appendChild(g);
+
+    if (isPlaced) {
+      const [cx, cy] = getCentroid(pais);
+      const mg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      mg.setAttribute('class', 'tile-badge');
+      const compactCls = pais.small ? ' compact' : '';
+
+      const tEmoji = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tEmoji.setAttribute('x', cx);
+      tEmoji.setAttribute('y', cy - (pais.small ? 4.2 : 5.5));
+      tEmoji.setAttribute('class', 'tile-emoji' + compactCls);
+      tEmoji.textContent = pais.icon;
+
+      const tName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tName.setAttribute('x', cx);
+      tName.setAttribute('y', cy + (pais.small ? 7.2 : 9));
+      tName.setAttribute('class', 'tile-label' + compactCls);
+      tName.textContent = pais.name;
+
+      mg.appendChild(tEmoji);
+      mg.appendChild(tName);
+      markersGroup.appendChild(mg);
+    }
+  });
+}
+function attachEvents(el, paisId) {
+  el.addEventListener('click', () => handleMapClick(paisId));
+  el.addEventListener('dragover', e => e.preventDefault());
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    handleMapClick(paisId);
+  });
+}
+
+function handleMapClick(clickedId) {
+  if (placedIds.has(clickedId)) {
+    const p = PAISES.find(x => x.id === clickedId);
+    setToast(`${p.icon} ${p.name} (${p.reg}): ${p.symbol}.`, 'neutral');
+    say(`${p.name}. ${p.symbol}.`);
+    return;
+  }
+
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const currentTarget = rem[activeIdx];
+
+  if (clickedId === currentTarget.id) {
+    placedIds.add(clickedId);
+    playTone('snap');
+    document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+
+    updateHUD();
+    renderMap();
+
+    const nextRem = getRemaining();
+    if (nextRem.length === 0) {
+      setToast(`🎉 ¡Completado! Has colocado ${currentTarget.name}.`, 'ok');
+      setTimeout(finishGame, 650);
+    } else {
+      updateDock();
+      const nextPais = getRemaining()[activeIdx];
+      setToast(`✅ ¡Muy bien! ${currentTarget.name} (${currentTarget.symbol}). Siguiente: ${nextPais.name}.`, 'ok');
+      say(`¡Muy bien! ${currentTarget.name}.`);
+    }
+  } else {
+    errors++;
+    playTone('err');
+    updateHUD();
+    const clickedPais = PAISES.find(x => x.id === clickedId);
+    setToast(`❌ Ese país pertenece a ${clickedPais.reg}. Busca ${currentTarget.name} en ${currentTarget.reg}.`, 'err');
+    say('Repítelo otra vez.');
+  }
+}
+
+function showHint() {
+  document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+  const rem = getRemaining();
+  if (!rem.length) return;
+  const target = rem[activeIdx];
+  document.querySelectorAll(`.country-tile[data-pais-id="${target.id}"]`).forEach(el => {
+    el.classList.add('hint-glow');
+  });
+  setToast(`💡 Pista: ${target.name} está brillando en ${target.reg}.`, 'neutral');
+}
+
+function finishGame() {
+  playTone('win');
+  const total = queue.length;
+  document.getElementById('finalSummary').textContent =
+    `Has completado los ${total} países con ${errors} ${errors === 1 ? 'fallo' : 'fallos'}.`;
+  document.getElementById('finalOverlay').classList.remove('hidden');
+  say('¡Muy bien! Has completado el mapa de Oceanía.');
+}
+</script>
+
+<!-- GoatCounter: estadísticas de visitas -->
+<script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
