@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Matemáticas 3 · Retos de Dos Pasos (3.º Primaria) · Chety Moirón</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Fredoka:wght@600;700&family=Nunito:wght@600;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --azul: #3b82f6;
+      --azul-oscuro: #1d4ed8;
+      --verde: #10b981;
+      --verde-oscuro: #047857;
+      --rojo: #ef4444;
+      --amarillo: #f59e0b;
+      --morado: #8b5cf6;
+      --morado-oscuro: #6d28d9;
+      --fondo: #f0f9ff;
+      --blanco: #ffffff;
+      --texto: #0f172a;
+      --borde: #bae6fd;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100%;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 55%, #ecfdf5 100%);
+      color: var(--texto);
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(8px, 2vw, 18px);
+    }
+
+    button, a {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 840px;
+      background: var(--blanco);
+      border: 4px solid var(--borde);
+      border-radius: 26px;
+      box-shadow: 0 14px 38px rgba(29, 78, 216, 0.12);
+      padding: clamp(14px, 2.6vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2vw, 18px);
+      overflow-x: hidden;
+    }
+
+    /* Cabecera */
+    .top {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px 14px;
+      width: 100%;
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 14px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 900;
+      font-size: clamp(0.88rem, 2vw, 0.98rem);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-home:hover { background: var(--borde); }
+    .btn-home:active { transform: scale(0.97); }
+
+    .title-wrap {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      color: var(--azul-oscuro);
+      font-size: clamp(1.25rem, 3.4vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.18;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: var(--morado-oscuro);
+      font-size: clamp(0.82rem, 2vw, 0.95rem);
+      font-weight: 800;
+    }
+
+    .badges-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-self: end;
+    }
+
+    .counter {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 900;
+      font-size: clamp(0.86rem, 2vw, 1rem);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stars-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 900;
+      font-size: clamp(0.86rem, 2vw, 1rem);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Barra de progreso */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .hidden-screen {
+      display: none !important;
+    }
+
+    /* Pantalla de inicio y final */
+    .start-screen,
+    .final-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: clamp(12px, 2vh, 18px);
+      padding: clamp(18px, 4vh, 36px) 10px;
+    }
+
+    .hero-emoji {
+      font-size: clamp(2.8rem, 8.5vw, 4.2rem);
+      line-height: 1.15;
+    }
+
+    .start-screen h2,
+    .final-screen h2 {
+      margin: 0;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(1.45rem, 4.4vw, 2.05rem);
+      color: var(--azul-oscuro);
+      line-height: 1.25;
+    }
+
+    .final-screen h2 {
+      color: var(--verde-oscuro);
+    }
+
+    .start-screen p,
+    .final-screen p {
+      margin: 0;
+      color: #475569;
+      font-size: clamp(0.96rem, 2.5vw, 1.12rem);
+      font-weight: 700;
+      line-height: 1.5;
+      max-width: 580px;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 600px;
+    }
+
+    .f-pill {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    /* Botones principales */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 18px;
+      background: var(--verde);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(1.02rem, 2.6vw, 1.22rem);
+      padding: 13px clamp(22px, 5vw, 34px);
+      box-shadow: 0 5px 0 var(--verde-oscuro);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      min-height: 48px;
+      max-width: 100%;
+    }
+
+    .btn-primary:hover { filter: brightness(1.04); }
+    .btn-primary:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--verde-oscuro); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 18px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(0.98rem, 2.5vw, 1.14rem);
+      padding: 13px clamp(18px, 4vw, 26px);
+      text-decoration: none;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    .btn-secondary:hover { background: var(--borde); }
+
+    /* Área de juego */
+    #gameArea {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2vw, 16px);
+      width: 100%;
+    }
+
+    /* Tarjeta del enunciado */
+    .problem-card {
+      width: 100%;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: clamp(12px, 2.4vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .problem-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .problem-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .problem-emoji {
+      font-size: clamp(2.2rem, 6.5vw, 3rem);
+      line-height: 1;
+    }
+
+    .topic-tag {
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 2px solid #c4b5fd;
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-audio-es {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 13px;
+      background: var(--azul);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(0.84rem, 2.1vw, 0.95rem);
+      padding: 9px 13px;
+      box-shadow: 0 3px 0 var(--azul-oscuro);
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .btn-audio-es:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--azul-oscuro); }
+
+    .btn-audio-ar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 2px solid #d8b4fe;
+      border-radius: 13px;
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-family: 'Nunito', 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.84rem, 2.1vw, 0.95rem);
+      padding: 8px 12px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .btn-audio-ar:hover { background: #e9d5ff; }
+
+    .btn-hint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 2px solid #fcd34d;
+      border-radius: 13px;
+      background: #fef3c7;
+      color: #92400e;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(0.84rem, 2.1vw, 0.95rem);
+      padding: 8px 12px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .btn-hint:hover { background: #fde68a; }
+
+    .problem-text {
+      margin: 0;
+      font-size: clamp(1.04rem, 2.6vw, 1.24rem);
+      font-weight: 800;
+      line-height: 1.58;
+      color: var(--texto);
+      overflow-wrap: break-word;
+    }
+
+    .problem-text .num {
+      display: inline-block;
+      background: #fef08a;
+      color: #854d0e;
+      padding: 1px 8px;
+      border-radius: 8px;
+      font-weight: 900;
+      margin: 0 1px;
+    }
+
+    .problem-text .question {
+      display: block;
+      margin-top: 8px;
+      color: var(--azul-oscuro);
+      font-weight: 900;
+    }
+
+    .problem-arabic {
+      display: none;
+      margin-top: 2px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 2px solid #d8b4fe;
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-family: 'Cairo', 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 2.6vw, 1.2rem);
+      line-height: 1.65;
+      direction: rtl;
+      text-align: right;
+    }
+    .problem-arabic.visible { display: block; }
+
+    .hint-box {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #fffbeb;
+      border: 2px dashed #f59e0b;
+      color: #92400e;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 2.2vw, 1rem);
+      line-height: 1.45;
+    }
+    .hint-box.visible { display: block; }
+
+    /* Indicador visual de los 2 pasos */
+    .stepper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+      font-weight: 900;
+      font-size: clamp(0.84rem, 2.1vw, 0.96rem);
+      text-align: center;
+    }
+
+    .step-pill.active {
+      border-color: var(--azul);
+      background: #eff6ff;
+      color: var(--azul-oscuro);
+      box-shadow: 0 3px 0 #bfdbfe;
+    }
+
+    .step-pill.done {
+      border-color: var(--verde);
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    /* Resumen del Paso 1 ya resuelto */
+    .step1-summary {
+      width: 100%;
+      background: #ecfdf5;
+      border: 2px solid #6ee7b7;
+      border-radius: 16px;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 900;
+      color: #065f46;
+      font-size: clamp(0.92rem, 2.2vw, 1.04rem);
+    }
+
+    .summary-eq {
+      background: #ffffff;
+      border: 2px solid #34d399;
+      padding: 4px 12px;
+      border-radius: 10px;
+      color: #047857;
+      font-size: clamp(0.96rem, 2.3vw, 1.08rem);
+    }
+
+    /* Caja de trabajo del paso actual */
+    .work-box {
+      width: 100%;
+      background: #ffffff;
+      border: 3px solid #bae6fd;
+      border-radius: 20px;
+      padding: clamp(12px, 2.4vw, 18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .work-box.phase-calc {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .step-prompt {
+      margin: 0;
+      text-align: center;
+      color: #0369a1;
+      font-size: clamp(1rem, 2.6vw, 1.18rem);
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .work-box.phase-calc .step-prompt {
+      color: var(--verde-oscuro);
+    }
+
+    /* Rejilla de 4 operaciones */
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 1.8vw, 12px);
+      width: 100%;
+    }
+
+    .op-btn {
+      width: 100%;
+      min-width: 0;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      background: #f8fafc;
+      color: var(--texto);
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(0.86rem, 2.1vw, 0.98rem);
+      padding: 11px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      min-height: 74px;
+    }
+
+    .op-btn .op-symbol {
+      font-size: clamp(1.45rem, 4vw, 1.85rem);
+      line-height: 1;
+      color: var(--azul-oscuro);
+      font-weight: 900;
+    }
+
+    .op-btn:hover:not(:disabled) {
+      border-color: var(--azul);
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+
+    .op-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .op-btn:disabled {
+      cursor: default;
+      opacity: 0.68;
+    }
+
+    .op-btn.correct {
+      opacity: 1;
+      border-color: var(--verde);
+      background: #dcfce7;
+      color: #14532d;
+      box-shadow: 0 4px 0 #86efac;
+    }
+    .op-btn.correct .op-symbol { color: var(--verde-oscuro); }
+
+    .op-btn.wrong {
+      border-color: var(--rojo);
+      background: #fee2e2;
+      color: #991b1b;
+      box-shadow: 0 4px 0 #fca5a5;
+      animation: shake 0.35s ease-in-out;
+    }
+    .op-btn.wrong .op-symbol { color: #dc2626; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    /* Cálculo y entrada numérica */
+    .calc-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .operation-visual {
+      background: #ffffff;
+      border: 3px solid #86efac;
+      border-radius: 16px;
+      padding: 10px clamp(16px, 4vw, 28px);
+      color: #14532d;
+      font-size: clamp(1.3rem, 4.2vw, 1.75rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-align: center;
+      max-width: 100%;
+    }
+
+    .answer-sentence {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 10px;
+      width: 100%;
+      font-size: clamp(0.98rem, 2.6vw, 1.16rem);
+      font-weight: 800;
+      color: var(--texto);
+      text-align: center;
+    }
+
+    .answer-input {
+      width: 116px;
+      max-width: 100%;
+      height: 52px;
+      border: 3px solid var(--azul);
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--azul-oscuro);
+      font-family: inherit;
+      font-size: clamp(1.25rem, 3.6vw, 1.5rem);
+      font-weight: 900;
+      text-align: center;
+      padding: 4px 10px;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .answer-input::-webkit-outer-spin-button,
+    .answer-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .answer-input:focus {
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22);
+    }
+
+    .answer-input:disabled {
+      background: #eff6ff;
+      color: var(--azul-oscuro);
+    }
+
+    .feedback-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-height: 30px;
+      width: 100%;
+    }
+
+    .feedback {
+      font-size: clamp(0.96rem, 2.5vw, 1.14rem);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.35;
+      max-width: 100%;
+    }
+
+    .feedback.ok { color: #15803d; }
+    .feedback.err { color: #dc2626; }
+    .feedback.warn { color: #d97706; }
+
+    .final-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .stat-chip {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #1e293b;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .signature {
+      margin: 2px 0 0;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    /* Móvil en vertical */
+    @media (max-width: 640px) {
+      .app {
+        border-width: 3px;
+        border-radius: 20px;
+        padding: 12px;
+      }
+
+      .top {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        gap: 8px;
+      }
+
+      .btn-home {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        padding: 8px 12px;
+      }
+
+      .badges-right {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+      }
+
+      .title-wrap {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .op-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .audio-controls {
+        width: 100%;
+      }
+
+      .btn-audio-es, .btn-audio-ar, .btn-hint {
+        flex: 1 1 auto;
+      }
+
+      .final-actions {
+        flex-direction: column;
+      }
+
+      .final-actions .btn-primary,
+      .final-actions .btn-secondary {
+        width: 100%;
+        max-width: 280px;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .app { padding: 10px; }
+      .problem-card, .work-box { padding: 11px 10px; }
+      .op-btn { padding: 9px 4px; font-size: 0.84rem; min-height: 68px; }
+      .answer-input { width: 96px; height: 48px; }
+      .step-pill { font-size: 0.78rem; padding: 7px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <a class="btn-home" href="../index.html" target="_top" onclick="stopAllAudio()">← Inicio</a>
+
+      <div class="title-wrap">
+        <h1>🧠 Matemáticas 3 · Retos de Dos Pasos</h1>
+        <p class="subtitle">3.º de Primaria · By ChetyMoiron</p>
+      </div>
+
+      <div class="badges-right">
+        <div class="stars-pill" id="starsBadge" aria-live="polite">⭐ 0</div>
+        <div class="counter" id="counter" aria-live="polite">1 / 10</div>
+      </div>
+    </header>
+
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Pantalla inicial -->
+    <section class="start-screen" id="startScreen">
+      <div class="hero-emoji" aria-hidden="true">🚀🧮✨</div>
+      <h2>Problemas de dos pasos (3.º Primaria)</h2>
+      <p>
+        Subimos un poco el nivel: cada problema se resuelve en <strong>dos pasos seguidos</strong> combinando sumas, restas, multiplicaciones y divisiones exactas.
+      </p>
+      <div class="feature-pills">
+        <span class="f-pill">🔢 10 retos reales</span>
+        <span class="f-pill">🪜 Paso 1 + Paso 2</span>
+        <span class="f-pill">💡 Pistas de cálculo mental</span>
+        <span class="f-pill">🔊 Español y Árabe</span>
+      </div>
+      <button type="button" class="btn-primary" id="btnStart" onclick="startGame()">
+        ▶️ Empezar retos
+      </button>
+    </section>
+
+    <!-- Área de juego -->
+    <section class="hidden-screen" id="gameArea">
+      <article class="problem-card">
+        <div class="problem-head">
+          <div class="problem-meta">
+            <div class="problem-emoji" id="pEmoji" aria-hidden="true">🚌</div>
+            <span class="topic-tag" id="pTopic">Suma y resta</span>
+          </div>
+          <div class="audio-controls">
+            <button type="button" class="btn-audio-es" onclick="speakProblemEs()">🔊 Escuchar</button>
+            <button type="button" class="btn-audio-ar" onclick="showAndSpeakArabic()">🌐 Árabe / صوت</button>
+            <button type="button" class="btn-hint" onclick="toggleHint()">💡 Pista</button>
+          </div>
+        </div>
+
+        <p class="problem-text" id="pText"></p>
+        <div class="problem-arabic" id="pArabic" lang="ar" dir="rtl"></div>
+        <div class="hint-box" id="pHint"></div>
+      </article>
+
+      <!-- Indicador de los 2 pasos -->
+      <div class="stepper" aria-label="Progreso del problema">
+        <div class="step-pill active" id="pillStep1">1.º Primera operación</div>
+        <div class="step-pill" id="pillStep2">2.º Segunda operación</div>
+      </div>
+
+      <!-- Resumen cuando ya se ha completado el Paso 1 -->
+      <div class="step1-summary hidden-screen" id="step1Summary">
+        <span id="step1SummaryLabel">✅ Paso 1 resuelto</span>
+        <span class="summary-eq" id="step1SummaryEq">148 + 136 = 284</span>
+      </div>
+
+      <!-- Caja activa (sirve para Paso 1 y luego para Paso 2) -->
+      <section class="work-box" id="workBox">
+        <h2 class="step-prompt" id="stepPrompt">Paso 1: ¿Qué operación hacemos primero?</h2>
+
+        <!-- Selección de operación -->
+        <div class="op-grid" id="opGrid">
+          <button type="button" class="op-btn" data-op="suma" onclick="chooseOperation('suma', this)">
+            <span class="op-symbol" aria-hidden="true">+</span>
+            <span class="op-label">Sumar</span>
+          </button>
+          <button type="button" class="op-btn" data-op="resta" onclick="chooseOperation('resta', this)">
+            <span class="op-symbol" aria-hidden="true">−</span>
+            <span class="op-label">Restar</span>
+          </button>
+          <button type="button" class="op-btn" data-op="multi" onclick="chooseOperation('multi', this)">
+            <span class="op-symbol" aria-hidden="true">×</span>
+            <span class="op-label">Multiplicar</span>
+          </button>
+          <button type="button" class="op-btn" data-op="divi" onclick="chooseOperation('divi', this)">
+            <span class="op-symbol" aria-hidden="true">÷</span>
+            <span class="op-label">Dividir</span>
+          </button>
+        </div>
+
+        <!-- Panel de cálculo del paso actual -->
+        <div class="calc-panel hidden-screen" id="calcPanel">
+          <div class="operation-visual" id="opVisual">148 + 136 = ?</div>
+          <div class="answer-sentence">
+            <span id="ansPrefix">Salen en total</span>
+            <input
+              type="number"
+              id="ansInput"
+              class="answer-input"
+              placeholder="?"
+              inputmode="numeric"
+              aria-label="Escribe el resultado"
+            />
+            <span id="ansSuffix">alumnos.</span>
+          </div>
+          <button type="button" class="btn-primary" id="btnCheck" onclick="checkAnswer()">
+            Comprobar ✅
+          </button>
+        </div>
+      </section>
+
+      <!-- Feedback y botón siguiente -->
+      <div class="feedback-area">
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <button type="button" class="btn-primary hidden-screen" id="btnNext" onclick="nextProblem()">
+          Siguiente reto ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- Pantalla final -->
+    <section class="final-screen hidden-screen" id="finalScreen">
+      <div class="hero-emoji" aria-hidden="true">🏆🧠🎉</div>
+      <h2>¡Campeón de Matemáticas 3!</h2>
+      <p>Has superado los 10 problemas de dos pasos de 3.º de Primaria con éxito.</p>
+      <div class="final-stats">
+        <div class="stat-chip" id="finalStars">⭐ 10 / 10 retos completados</div>
+        <div class="stat-chip" id="finalMistakes">🎯 0 fallos</div>
+      </div>
+      <div class="final-actions">
+        <a class="btn-secondary" href="../index.html" target="_top" onclick="stopAllAudio()">
+          Volver al menú
+        </a>
+        <button type="button" class="btn-primary" onclick="resetGame()">
+          Volver a jugar 🔄
+        </button>
+      </div>
+    </section>
+
+    <p class="signature">By ChetyMoiron</p>
+    <audio id="arabicAudio" preload="none"></audio>
+  </main>
+
+  <script>
+    const problems = [
+      {
+        emoji: '🚌',
+        topic: 'Suma y resta',
+        textHtml:
+          'En un colegio salen de excursión <span class="num">148</span> alumnos de 3.º y <span class="num">136</span> alumnos de 4.º. Si al final <span class="num">29</span> alumnos se quedan en clase, <span class="question">¿cuántos alumnos van a la excursión?</span>',
+        speechEs:
+          'En un colegio salen de excursión 148 alumnos de tercero y 136 alumnos de cuarto. Si al final 29 alumnos se quedan en clase, ¿cuántos alumnos van a la excursión?',
+        arabic:
+          'يخرج في رحلة مدرسية 148 تلميذًا من الصف الثالث و136 تلميذًا من الصف الرابع. إذا بقي 29 تلميذًا في الصف، فكم تلميذًا يذهب إلى الرحلة؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Primero junta los alumnos de 3.º y 4.º. ¿Qué operación eliges?',
+            op: 'suma',
+            visual: '148 + 136 = ?',
+            solvedEq: '148 + 136 = 284',
+            answer: 284,
+            prefix: 'Entre los dos cursos hay',
+            suffix: 'alumnos.',
+            hint: '💡 Pista: suma 140 + 130 = 270 y luego 8 + 6 = 14. Al juntarlo da 284.'
+          },
+          {
+            prompt: 'Paso 2: Ahora quita los 29 que se quedan en clase. ¿Qué operación haces?',
+            op: 'resta',
+            visual: '284 − 29 = ?',
+            answer: 255,
+            prefix: 'Van a la excursión',
+            suffix: 'alumnos.',
+            hint: '💡 Pista: restar 29 es como restar 30 y devolver 1 (284 − 30 = 254, más 1 = 255).'
+          }
+        ]
+      },
+      {
+        emoji: '📚',
+        topic: 'Multiplicación y suma',
+        textHtml:
+          'En la biblioteca de clase hay <span class="num">6</span> estanterías con <span class="num">24</span> libros en cada una. Hoy la maestra trae <span class="num">35</span> libros nuevos. <span class="question">¿Cuántos libros hay ahora en total?</span>',
+        speechEs:
+          'En la biblioteca de clase hay 6 estanterías con 24 libros en cada una. Hoy la maestra trae 35 libros nuevos. ¿Cuántos libros hay ahora en total?',
+        arabic:
+          'توجد في مكتبة الصف 6 أرفف، في كل رف 24 كتابًا. أحضرت المعلمة اليوم 35 كتابًا جديدًا. كم كتابًا يوجد الآن في المجموع؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Averigua cuántos libros había en las 6 estanterías.',
+            op: 'multi',
+            visual: '6 × 24 = ?',
+            solvedEq: '6 × 24 = 144',
+            answer: 144,
+            prefix: 'En las estanterías había',
+            suffix: 'libros.',
+            hint: '💡 Pista: calcula 6 × 20 = 120 y 6 × 4 = 24. Después suma 120 + 24.'
+          },
+          {
+            prompt: 'Paso 2: Añade los 35 libros nuevos que trae la maestra.',
+            op: 'suma',
+            visual: '144 + 35 = ?',
+            answer: 179,
+            prefix: 'Ahora hay',
+            suffix: 'libros en total.',
+            hint: '💡 Pista: suma decenas con decenas (40 + 30 = 70) y unidades con unidades (4 + 5 = 9).'
+          }
+        ]
+      },
+      {
+        emoji: '🍎',
+        topic: 'Multiplicación y resta',
+        textHtml:
+          'En el comedor escolar compran <span class="num">8</span> cajas con <span class="num">16</span> manzanas en cada caja. En el recreo se reparten <span class="num">75</span> manzanas. <span class="question">¿Cuántas manzanas quedan sin repartir?</span>',
+        speechEs:
+          'En el comedor escolar compran 8 cajas con 16 manzanas en cada caja. En el recreo se reparten 75 manzanas. ¿Cuántas manzanas quedan sin repartir?',
+        arabic:
+          'اشترى مطعم المدرسة 8 صناديق، في كل صندوق 16 تفاحة. تم توزيع 75 تفاحة في الاستراحة. كم تفاحة بقيت؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Calcula cuántas manzanas compraron en total en las 8 cajas.',
+            op: 'multi',
+            visual: '8 × 16 = ?',
+            solvedEq: '8 × 16 = 128',
+            answer: 128,
+            prefix: 'Compraron',
+            suffix: 'manzanas.',
+            hint: '💡 Pista: haz 8 × 10 = 80 y 8 × 6 = 48. Luego suma 80 + 48.'
+          },
+          {
+            prompt: 'Paso 2: Quita las 75 manzanas que ya se han repartido.',
+            op: 'resta',
+            visual: '128 − 75 = ?',
+            answer: 53,
+            prefix: 'Quedan',
+            suffix: 'manzanas sin repartir.',
+            hint: '💡 Pista: resta primero 128 − 70 = 58 y después quita 5.'
+          }
+        ]
+      },
+      {
+        emoji: '🤝',
+        topic: 'Suma y división',
+        textHtml:
+          'En 3.º A hay <span class="num">23</span> niños y niñas, y en 3.º B hay <span class="num">25</span>. Si se juntan todos y forman equipos de <span class="num">6</span> personas, <span class="question">¿cuántos equipos salen?</span>',
+        speechEs:
+          'En tercero A hay 23 niños y niñas, y en tercero B hay 25. Si se juntan todos y forman equipos de 6 personas, ¿cuántos equipos salen?',
+        arabic:
+          'يوجد في الصف الثالث أ 23 تلميذًا، وفي الصف الثالث ب 25 تلميذًا. إذا اجتمعوا جميعًا وكوّنوا فرقًا من 6 أشخاص، فكم فريقًا يتشكل؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Junta a todos los alumnos de 3.º A y 3.º B.',
+            op: 'suma',
+            visual: '23 + 25 = ?',
+            solvedEq: '23 + 25 = 48',
+            answer: 48,
+            prefix: 'En total se juntan',
+            suffix: 'alumnos.',
+            hint: '💡 Pista: 20 + 20 = 40 y 3 + 5 = 8.'
+          },
+          {
+            prompt: 'Paso 2: Reparte los 48 alumnos en equipos de 6 personas.',
+            op: 'divi',
+            visual: '48 ÷ 6 = ?',
+            answer: 8,
+            prefix: 'Salen',
+            suffix: 'equipos.',
+            hint: '💡 Pista: piensa en la tabla del 6: ¿qué número por 6 da 48?'
+          }
+        ]
+      },
+      {
+        emoji: '💶',
+        topic: 'Euros y cambio',
+        textHtml:
+          'Sofía compra en la papelería <span class="num">4</span> cuadernos que cuestan <span class="num">7</span> euros cada uno. Si paga con un billete de <span class="num">50</span> euros, <span class="question">¿cuántos euros le devuelven?</span>',
+        speechEs:
+          'Sofía compra en la papelería 4 cuadernos que cuestan 7 euros cada uno. Si paga con un billete de 50 euros, ¿cuántos euros le devuelven?',
+        arabic:
+          'اشترت صوفيا من المكتبة 4 دفاتر، ثمن كل دفتر 7 يورو. إذا دفعت ورقة نقدية بقيمة 50 يورو، فكم يورو يُعاد إليها؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Calcula cuánto cuestan los 4 cuadernos juntos.',
+            op: 'multi',
+            visual: '4 × 7 = ?',
+            solvedEq: '4 × 7 = 28',
+            answer: 28,
+            prefix: 'Los cuadernos cuestan',
+            suffix: 'euros.',
+            hint: '💡 Pista: repasa la tabla del 4: 4 × 7.'
+          },
+          {
+            prompt: 'Paso 2: Calcula cuánto dinero le sobra al pagar con 50 euros.',
+            op: 'resta',
+            visual: '50 − 28 = ?',
+            answer: 22,
+            prefix: 'Le devuelven',
+            suffix: 'euros.',
+            hint: '💡 Pista: de 28 hasta 30 van 2, y de 30 hasta 50 van 20.'
+          }
+        ]
+      },
+      {
+        emoji: '🃏',
+        topic: 'Resta y división',
+        textHtml:
+          'Marcos tiene <span class="num">78</span> cromos. Guarda <span class="num">14</span> cromos especiales en un sobre y reparte el resto a partes iguales entre sus <span class="num">8</span> amigos. <span class="question">¿Cuántos cromos recibe cada amigo?</span>',
+        speechEs:
+          'Marcos tiene 78 cromos. Guarda 14 cromos especiales en un sobre y reparte el resto a partes iguales entre sus 8 amigos. ¿Cuántos cromos recibe cada amigo?',
+        arabic:
+          'لدى ماركوس 78 ملصقًا. حفظ 14 ملصقًا مميزًا في ظرف، ووزع الباقي بالتساوي على أصدقائه الثمانية. كم ملصقًا يحصل عليه كل صديق؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Primero aparta los 14 cromos especiales que guarda.',
+            op: 'resta',
+            visual: '78 − 14 = ?',
+            solvedEq: '78 − 14 = 64',
+            answer: 64,
+            prefix: 'Le quedan para repartir',
+            suffix: 'cromos.',
+            hint: '💡 Pista: resta 78 − 10 = 68 y luego quita 4.'
+          },
+          {
+            prompt: 'Paso 2: Ahora reparte esos 64 cromos entre 8 amigos por igual.',
+            op: 'divi',
+            visual: '64 ÷ 8 = ?',
+            answer: 8,
+            prefix: 'Cada amigo recibe',
+            suffix: 'cromos.',
+            hint: '💡 Pista: en la tabla del 8, ¿qué número multiplicado por 8 da 64?'
+          }
+        ]
+      },
+      {
+        emoji: '🏊',
+        topic: 'Tiempo (minutos)',
+        textHtml:
+          'Lucía entrena natación <span class="num">3</span> tardes a la semana durante <span class="num">45</span> minutos cada tarde, y el sábado nada <span class="num">30</span> minutos más. <span class="question">¿Cuántos minutos entrena en toda la semana?</span>',
+        speechEs:
+          'Lucía entrena natación 3 tardes a la semana durante 45 minutos cada tarde, y el sábado nada 30 minutos más. ¿Cuántos minutos entrena en toda la semana?',
+        arabic:
+          'تتدرب لوسيا على السباحة 3 أمسيات في الأسبوع لمدة 45 دقيقة كل مرة، وفي يوم السبت تسبح 30 دقيقة إضافية. كم دقيقة تتدرب في الأسبوع؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Calcula cuántos minutos entrena en las 3 tardes.',
+            op: 'multi',
+            visual: '3 × 45 = ?',
+            solvedEq: '3 × 45 = 135',
+            answer: 135,
+            prefix: 'En las 3 tardes entrena',
+            suffix: 'minutos.',
+            hint: '💡 Pista: calcula 3 × 40 = 120 y 3 × 5 = 15. Al sumarlo da 135.'
+          },
+          {
+            prompt: 'Paso 2: Añade los 30 minutos del sábado.',
+            op: 'suma',
+            visual: '135 + 30 = ?',
+            answer: 165,
+            prefix: 'Entrena',
+            suffix: 'minutos en total.',
+            hint: '💡 Pista: solo tienes que sumar 3 decenas a 135.'
+          }
+        ]
+      },
+      {
+        emoji: '🍅',
+        topic: 'El doble y suma',
+        textHtml:
+          'En el huerto escolar han recogido <span class="num">125</span> tomates en la primera fila y el <strong>doble</strong> (<span class="num">2</span> veces) en la segunda fila. <span class="question">¿Cuántos tomates han recogido entre las dos filas?</span>',
+        speechEs:
+          'En el huerto escolar han recogido 125 tomates en la primera fila y el doble en la segunda fila. ¿Cuántos tomates han recogido entre las dos filas?',
+        arabic:
+          'في حديقة المدرسة جمعوا 125 حبة طماطم في الصف الأول، وضعف هذا العدد في الصف الثاني. كم حبة طماطم جمعوا من الصفين معًا؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Averigua cuántos tomates hay en la segunda fila (el doble).',
+            op: 'multi',
+            visual: '125 × 2 = ?',
+            solvedEq: '125 × 2 = 250',
+            answer: 250,
+            prefix: 'En la segunda fila hay',
+            suffix: 'tomates.',
+            hint: '💡 Pista: el doble de 100 es 200 y el doble de 25 es 50.'
+          },
+          {
+            prompt: 'Paso 2: Suma los tomates de la primera fila y los de la segunda.',
+            op: 'suma',
+            visual: '125 + 250 = ?',
+            answer: 375,
+            prefix: 'Han recogido',
+            suffix: 'tomates en total.',
+            hint: '💡 Pista: suma 100 + 200 = 300 y 25 + 50 = 75.'
+          }
+        ]
+      },
+      {
+        emoji: '🏛️',
+        topic: 'División y suma',
+        textHtml:
+          'En una visita al museo reparten <span class="num">56</span> entradas por igual entre <span class="num">7</span> grupos. Al primer grupo le dan además <span class="num">5</span> entradas extra para sus acompañantes. <span class="question">¿Cuántas entradas tiene el primer grupo?</span>',
+        speechEs:
+          'En una visita al museo reparten 56 entradas por igual entre 7 grupos. Al primer grupo le dan además 5 entradas extra para sus acompañantes. ¿Cuántas entradas tiene el primer grupo?',
+        arabic:
+          'في زيارة إلى المتحف وزعوا 56 تذكرة بالتساوي على 7 مجموعات. وأعطوا المجموعة الأولى 5 تذاكر إضافية للمرافقين. كم تذكرة لدى المجموعة الأولى؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Reparte las 56 entradas entre los 7 grupos por igual.',
+            op: 'divi',
+            visual: '56 ÷ 7 = ?',
+            solvedEq: '56 ÷ 7 = 8',
+            answer: 8,
+            prefix: 'A cada grupo le tocan',
+            suffix: 'entradas.',
+            hint: '💡 Pista: busca en la tabla del 7 qué número multiplicado por 7 da 56.'
+          },
+          {
+            prompt: 'Paso 2: Suma las 5 entradas extra que recibe el primer grupo.',
+            op: 'suma',
+            visual: '8 + 5 = ?',
+            answer: 13,
+            prefix: 'El primer grupo tiene',
+            suffix: 'entradas.',
+            hint: '💡 Pista: 8 + 2 = 10, y faltan 3 más.'
+          }
+        ]
+      },
+      {
+        emoji: '🎬',
+        topic: 'Tres cifras (dos pasos)',
+        textHtml:
+          'Una sala de cine tiene <span class="num">320</span> butacas. Primero se vendieron <span class="num">185</span> entradas por internet y luego <span class="num">68</span> en taquilla. <span class="question">¿Cuántas butacas quedaron libres?</span>',
+        speechEs:
+          'Una sala de cine tiene 320 butacas. Primero se vendieron 185 entradas por internet y luego 68 en taquilla. ¿Cuántas butacas quedaron libres?',
+        arabic:
+          'تضم قاعة سينما 320 مقعدًا. تم بيع 185 تذكرة عبر الإنترنت ثم 68 تذكرة في الشباك. كم مقعدًا بقي فارغًا؟',
+        steps: [
+          {
+            prompt: 'Paso 1: Averigua cuántas entradas se vendieron en total.',
+            op: 'suma',
+            visual: '185 + 68 = ?',
+            solvedEq: '185 + 68 = 253',
+            answer: 253,
+            prefix: 'Se vendieron',
+            suffix: 'entradas en total.',
+            hint: '💡 Pista: suma 185 + 60 = 245 y luego suma 8 más.'
+          },
+          {
+            prompt: 'Paso 2: Resta las entradas vendidas a las 320 butacas del cine.',
+            op: 'resta',
+            visual: '320 − 253 = ?',
+            answer: 67,
+            prefix: 'Quedaron',
+            suffix: 'butacas libres.',
+            hint: '💡 Pista: de 253 hasta 260 van 7, y de 260 hasta 320 van 60.'
+          }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+    let currentStep = 0; // 0 = Paso 1, 1 = Paso 2
+    let opSolved = false;
+    let problemCompleted = false;
+    let stars = 0;
+    let mistakes = 0;
+
+    const startScreen = document.getElementById('startScreen');
+    const gameArea = document.getElementById('gameArea');
+    const finalScreen = document.getElementById('finalScreen');
+    const counterEl = document.getElementById('counter');
+    const starsBadge = document.getElementById('starsBadge');
+    const progressFill = document.getElementById('progressFill');
+    const pEmoji = document.getElementById('pEmoji');
+    const pTopic = document.getElementById('pTopic');
+    const pText = document.getElementById('pText');
+    const pArabic = document.getElementById('pArabic');
+    const pHint = document.getElementById('pHint');
+    const pillStep1 = document.getElementById('pillStep1');
+    const pillStep2 = document.getElementById('pillStep2');
+    const step1Summary = document.getElementById('step1Summary');
+    const step1SummaryLabel = document.getElementById('step1SummaryLabel');
+    const step1SummaryEq = document.getElementById('step1SummaryEq');
+    const workBox = document.getElementById('workBox');
+    const stepPrompt = document.getElementById('stepPrompt');
+    const calcPanel = document.getElementById('calcPanel');
+    const opVisual = document.getElementById('opVisual');
+    const ansPrefix = document.getElementById('ansPrefix');
+    const ansInput = document.getElementById('ansInput');
+    const ansSuffix = document.getElementById('ansSuffix');
+    const btnCheck = document.getElementById('btnCheck');
+    const feedbackEl = document.getElementById('feedback');
+    const btnNext = document.getElementById('btnNext');
+    const arabicAudio = document.getElementById('arabicAudio');
+    const opButtons = Array.from(document.querySelectorAll('.op-btn'));
+
+    // Sonidos suaves con Web Audio API
+    const audioCtx = (window.AudioContext || window.webkitAudioContext)
+      ? new (window.AudioContext || window.webkitAudioContext)()
+      : null;
+
+    function playTone(type) {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime;
+      function note(freq, offset, dur) {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq, now + offset);
+        g.gain.setValueAtTime(0.14, now + offset);
+        g.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+        o.start(now + offset);
+        o.stop(now + offset + dur);
+      }
+      if (type === 'ok') { note(523.25, 0, 0.16); note(783.99, 0.09, 0.22); }
+      else if (type === 'err') { note(220, 0, 0.16); note(175, 0.08, 0.18); }
+      else if (type === 'win') { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(f, i * 0.1, 0.3)); }
+    }
+
+    function getVoicesSafe() {
+      if (!('speechSynthesis' in window)) return [];
+      try { return window.speechSynthesis.getVoices() || []; } catch (e) { return []; }
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = getVoicesSafe;
+      getVoicesSafe();
+    }
+
+    function stopAllAudio() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (arabicAudio) {
+        try { arabicAudio.pause(); arabicAudio.currentTime = 0; } catch (e) {}
+      }
+    }
+
+    function sayEs(text) {
+      stopAllAudio();
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-ES';
+        u.rate = 0.92;
+        const voices = getVoicesSafe();
+        const v = voices.find((x) => x.lang && x.lang.toLowerCase() === 'es-es') ||
+                  voices.find((x) => x.lang && x.lang.toLowerCase().startsWith('es'));
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function speakProblemEs() {
+      const p = problems[currentIdx];
+      if (p) sayEs(p.speechEs);
+    }
+
+    function showAndSpeakArabic() {
+      const p = problems[currentIdx];
+      if (!p) return;
+      pArabic.textContent = p.arabic;
+      pArabic.classList.add('visible');
+      stopAllAudio();
+
+      const voices = getVoicesSafe();
+      const arVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ar'));
+      if ('speechSynthesis' in window && arVoice) {
+        try {
+          const u = new SpeechSynthesisUtterance(p.arabic);
+          u.lang = arVoice.lang || 'ar-SA';
+          u.rate = 0.85;
+          u.voice = arVoice;
+          window.speechSynthesis.speak(u);
+          return;
+        } catch (e) {}
+      }
+      if (arabicAudio) {
+        try {
+          arabicAudio.src =
+            'https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text=' +
+            encodeURIComponent(p.arabic);
+          const pr = arabicAudio.play();
+          if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function toggleHint() {
+      const stepObj = problems[currentIdx].steps[currentStep];
+      pHint.textContent = stepObj.hint;
+      pHint.classList.toggle('visible');
+    }
+
+    function updateProgress() {
+      counterEl.textContent = `${currentIdx + 1} / ${problems.length}`;
+      starsBadge.textContent = `⭐ ${stars}`;
+      const pct = Math.round((stars / problems.length) * 100);
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function startGame() {
+      currentIdx = 0;
+      stars = 0;
+      mistakes = 0;
+      startScreen.classList.add('hidden-screen');
+      finalScreen.classList.add('hidden-screen');
+      gameArea.classList.remove('hidden-screen');
+      loadProblem();
+    }
+
+    function resetGame() {
+      stopAllAudio();
+      startGame();
+    }
+
+    function loadProblem() {
+      stopAllAudio();
+      currentStep = 0;
+      problemCompleted = false;
+
+      const p = problems[currentIdx];
+      updateProgress();
+      pEmoji.textContent = p.emoji;
+      pTopic.textContent = p.topic;
+      pText.innerHTML = p.textHtml;
+      pArabic.textContent = p.arabic;
+      pArabic.classList.remove('visible');
+      pHint.classList.remove('visible');
+      step1Summary.classList.add('hidden-screen');
+      btnNext.classList.add('hidden-screen');
+
+      setupStepUI();
+    }
+
+    function setupStepUI() {
+      opSolved = false;
+      const stepObj = problems[currentIdx].steps[currentStep];
+
+      pillStep1.className = 'step-pill ' + (currentStep === 0 ? 'active' : 'done');
+      pillStep1.textContent = currentStep === 0 ? '1.º Primera operación' : '✅ 1.º Hecho';
+      pillStep2.className = 'step-pill ' + (currentStep === 1 ? 'active' : '');
+      pillStep2.textContent = '2.º Segunda operación';
+
+      workBox.classList.remove('phase-calc');
+      stepPrompt.textContent = stepObj.prompt;
+      pHint.textContent = stepObj.hint;
+      pHint.classList.remove('visible');
+
+      opButtons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('correct', 'wrong');
+      });
+
+      calcPanel.classList.add('hidden-screen');
+      opVisual.textContent = stepObj.visual;
+      ansPrefix.textContent = stepObj.prefix;
+      ansSuffix.textContent = stepObj.suffix;
+      ansInput.value = '';
+      ansInput.disabled = false;
+      btnCheck.classList.remove('hidden-screen');
+
+      if (currentStep === 0) {
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'feedback';
+      }
+    }
+
+    function chooseOperation(op, btn) {
+      if (opSolved || problemCompleted) return;
+      const stepObj = problems[currentIdx].steps[currentStep];
+
+      if (op === stepObj.op) {
+        opSolved = true;
+        playTone('ok');
+        btn.classList.add('correct');
+        opButtons.forEach((b) => { b.disabled = true; });
+        workBox.classList.add('phase-calc');
+        calcPanel.classList.remove('hidden-screen');
+
+        feedbackEl.textContent = '✅ ¡Bien elegido! Ahora haz el cálculo.';
+        feedbackEl.className = 'feedback ok';
+        setTimeout(() => ansInput.focus(), 120);
+      } else {
+        mistakes++;
+        playTone('err');
+        btn.classList.remove('wrong');
+        void btn.offsetWidth;
+        btn.classList.add('wrong');
+        setTimeout(() => btn.classList.remove('wrong'), 550);
+
+        feedbackEl.textContent = '❌ Piensa bien en este paso y vuelve a probar (puedes usar 💡 Pista).';
+        feedbackEl.className = 'feedback err';
+      }
+    }
+
+    function checkAnswer() {
+      if (!opSolved || problemCompleted) return;
+      const stepObj = problems[currentIdx].steps[currentStep];
+      const val = parseInt(ansInput.value, 10);
+
+      if (isNaN(val)) {
+        feedbackEl.textContent = '✏️ Escribe un número en la casilla.';
+        feedbackEl.className = 'feedback warn';
+        ansInput.focus();
+        return;
+      }
+
+      if (val === stepObj.answer) {
+        playTone('ok');
+        if (currentStep === 0) {
+          // Mostrar resumen del Paso 1 y pasar al Paso 2
+          step1SummaryLabel.textContent = `✅ Paso 1: ${stepObj.prefix} ${stepObj.answer} ${stepObj.suffix}`;
+          step1SummaryEq.textContent = stepObj.solvedEq;
+          step1Summary.classList.remove('hidden-screen');
+
+          currentStep = 1;
+          feedbackEl.textContent = '👏 ¡Paso 1 superado! Ahora vamos con el Paso 2.';
+          feedbackEl.className = 'feedback ok';
+          sayEs('¡Muy bien! Ahora vamos con el segundo paso.');
+          setupStepUI();
+        } else {
+          // Problema completo
+          problemCompleted = true;
+          stars++;
+          updateProgress();
+          ansInput.disabled = true;
+          btnCheck.classList.add('hidden-screen');
+          pillStep2.className = 'step-pill done';
+          pillStep2.textContent = '✅ 2.º Hecho';
+
+          const fullSentence = `${stepObj.prefix} ${stepObj.answer} ${stepObj.suffix}`;
+          feedbackEl.textContent = `🌟 ¡Reto resuelto! ${fullSentence}`;
+          feedbackEl.className = 'feedback ok';
+          btnNext.classList.remove('hidden-screen');
+          btnNext.textContent =
+            currentIdx === problems.length - 1 ? 'Ver resultado final 🏆' : 'Siguiente reto ➡️';
+          sayEs(`¡Genial! ${fullSentence}`);
+        }
+      } else {
+        mistakes++;
+        playTone('err');
+        feedbackEl.textContent = '🤔 Revisa la cuenta e inténtalo otra vez (pulsa 💡 Pista si la necesitas).';
+        feedbackEl.className = 'feedback err';
+        ansInput.focus();
+      }
+    }
+
+    function nextProblem() {
+      if (!problemCompleted) return;
+      currentIdx++;
+      if (currentIdx < problems.length) {
+        loadProblem();
+      } else {
+        playTone('win');
+        gameArea.classList.add('hidden-screen');
+        finalScreen.classList.remove('hidden-screen');
+        document.getElementById('finalStars').textContent = `⭐ ${stars} / ${problems.length} retos completados`;
+        document.getElementById('finalMistakes').textContent =
+          `🎯 ${mistakes} ${mistakes === 1 ? 'fallo' : 'fallos'}`;
+        sayEs('¡Enhorabuena! Has completado todos los retos de Matemáticas 3.');
+      }
+    }
+
+    ansInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        checkAnswer();
+      }
+    });
+  </script>
+
+  <!-- GoatCounter: estadísticas de visitas -->
+  <script data-goatcounter="https://chetymoiron.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
